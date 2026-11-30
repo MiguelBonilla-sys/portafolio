@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Command } from "@langchain/langgraph";
+import { chatOwner } from "./chat.ts";
 import { CHANNEL_LABEL, STATUS_LABEL, WAITING_FOR_AUTHOR, isTerminal, type Channel, type EditorialStatus } from "./editorial.ts";
 import { blockers } from "./graph.ts";
 import { widgetHint } from "../lib/explainers/index.ts";
@@ -54,7 +55,7 @@ Para sumar un archivo a una propuesta, respóndele al mensaje de la propuesta co
 Opciones al empezar: /es (LinkedIn en español), /carrusel (además un carrusel PDF), «con imagen» (el post lleva la portada).`;
 
 export interface Runtime {
-  env: { TELEGRAM_CHAT_ID: string; AGENT_TIMEZONE: string; SITE_URL: string };
+  env: { TELEGRAM_CHAT_ID: string; AGENT_TIMEZONE: string; SITE_URL: string; AGENT_CHAT_OWNER?: string };
   store: ContentStore;
   telegram: TelegramClient;
   graph: {
@@ -779,6 +780,8 @@ export function createHandlers(rt: Runtime) {
   /** Cron diario (13:00 UTC = 8:00 a. m. en Bogotá; ver CRON_UTC_HOUR) */
   async function runDaily(now = new Date()) {
     const report: string[] = [];
+    // With Hermes on the chat nobody can answer this bot: publishing and notices stay, the conversation does not
+    const conversing = chatOwner(rt.env) === "vercel";
     for (const row of await rt.store.dueScheduled(now)) {
       const { values } = await snapshot(row.content_id);
       await resume(row.content_id, { action: "approve", hash: row.content_hash ?? undefined, channels: values.approvedChannels?.length ? values.approvedChannels : undefined });
@@ -788,7 +791,8 @@ export function createHandlers(rt: Runtime) {
       await resume(row.content_id, { action: "retry" });
       report.push(`reintento de deploy: ${row.content_id}`);
     }
-    for (const row of await rt.store.staleAwaiting(new Date(now.getTime() - 48 * 3600_000))) {
+    // A draft waiting for a reply must not expire when the reply cannot arrive (it is still there on rollback)
+    for (const row of conversing ? await rt.store.staleAwaiting(new Date(now.getTime() - 48 * 3600_000)) : []) {
       await resume(row.content_id, { action: "expire" });
       report.push(`expirado: ${row.content_id}`);
     }
@@ -805,7 +809,7 @@ export function createHandlers(rt: Runtime) {
     }
 
     const weekday = new Intl.DateTimeFormat("en-US", { timeZone: rt.env.AGENT_TIMEZONE, weekday: "short" }).format(now);
-    if (weekday === "Mon") {
+    if (weekday === "Mon" && conversing) {
       await tg.sendMessage("¿Qué construiste, arreglaste o aprendiste la semana pasada? Mándame notas, un documento o un enlace y te propongo un artículo.");
       report.push("pedido de material");
     }

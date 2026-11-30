@@ -24,6 +24,8 @@ const envSchema = z.object({
   ADMIN_SECRET: z.string().min(16),
   /** Optional, with no format check: an invalid value here must not take down the whole engine. handleInbox validates it. */
   AGENT_INBOX_TOKEN: z.string().optional(),
+  /** Who answers the Telegram chat: unset or "vercel" (this deploy), or "hermes". Read through agent/chat.ts. */
+  AGENT_CHAT_OWNER: z.string().optional(),
 
   GITHUB_TOKEN: z.string().min(1),
   GITHUB_REPO: z.string().regex(/^[\w.-]+\/[\w.-]+$/).default("MiguelBonilla-sys/portafolio"),
