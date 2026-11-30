@@ -2,6 +2,16 @@
 
 Portafolio bilingüe (español/inglés) de Miguel Bonilla, Full Stack Engineer (Python, React y sistemas con IA) en Bogotá. Incluye proyectos, blog, CV, una capa de SEO/GEO para buscadores y navegadores con IA, y el **Content Engine**: un agente en LangGraph.js que convierte notas enviadas por Telegram en artículos del blog y posts de LinkedIn, con aprobación humana.
 
+## Content Engine: quién hace qué
+
+| Capa | Dónde | Contenido |
+|---|---|---|
+| Conversación y redacción (por defecto) | Vercel | Bot de Telegram, grafo de LangGraph, modelo, `PostgresSaver` |
+| Conversación y redacción (con `AGENT_CHAT_OWNER=hermes`) | Perfil Hermes `lux`, en su propio host | El gateway de `lux` atiende el chat, redacta y envía borradores a `PUT /api/agent/drafts/{id}` |
+| Publicación determinista | Vercel, siempre | MDX del blog por GitHub, LinkedIn Posts API, IndexNow, cron diario y reporte semanal |
+
+La variable está apagada por defecto: sin ella todo funciona en Vercel, como hasta ahora. El endpoint de borradores está cerrado hasta elegir su credencial, y con Hermes atendiendo el chat todavía no hay forma de aprobar una publicación. Detalle, cambio de webhook y rollback en [`docs/setup.md` §11](docs/setup.md#11-perfil-hermes-lux-migración).
+
 ## Stack
 
 - **Framework:** Next.js 16 (App Router, generación estática), React 19, TypeScript
