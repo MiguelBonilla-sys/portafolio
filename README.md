@@ -6,11 +6,11 @@ Portafolio bilingüe (español/inglés) de Miguel Bonilla, Full Stack Engineer (
 
 | Capa | Dónde | Contenido |
 |---|---|---|
-| Conversación y redacción (por defecto) | Vercel | Bot de Telegram, grafo de LangGraph, modelo, `PostgresSaver` |
-| Conversación y redacción (con `AGENT_CHAT_OWNER=hermes`) | Perfil Hermes `lux`, en su propio host | El gateway de `lux` atiende el chat, redacta y envía borradores a `PUT /api/agent/drafts/{id}` |
+| Bot del Content Engine: redacción, revisión y aprobación | Vercel | Bot de Telegram, grafo de LangGraph, modelo, `PostgresSaver` |
+| Redacción desde Hermes (opcional) | Perfil `lux`, en su propio host y con su propio chat | Envía borradores a `PUT /api/agent/drafts/{id}`; no aprueba ni publica |
 | Publicación determinista | Vercel, siempre | MDX del blog por GitHub, LinkedIn Posts API, IndexNow, cron diario y reporte semanal |
 
-La variable está apagada por defecto: sin ella todo funciona en Vercel, como hasta ahora. El endpoint de borradores está cerrado hasta elegir su credencial, y con Hermes atendiendo el chat todavía no hay forma de aprobar una publicación. Detalle, cambio de webhook y rollback en [`docs/setup.md` §11](docs/setup.md#11-perfil-hermes-lux-migración).
+El endpoint de borradores está cerrado hasta elegir su credencial. Existe además un relevo completo del bot (`AGENT_CHAT_OWNER=hermes`), apagado por defecto: con él todavía no hay forma de aprobar una publicación. Conexión, cambio de webhook y rollback en [`docs/setup.md` §11](docs/setup.md#11-perfil-hermes-lux-migración).
 
 ## Stack
 

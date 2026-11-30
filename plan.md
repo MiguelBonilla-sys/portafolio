@@ -12,7 +12,7 @@
 | SEO técnico y navegadores con IA | 🟢 Lighthouse móvil: SEO 100, accesibilidad 100, buenas prácticas 100, rendimiento 97 |
 | Fase 2: Content Engine (LangGraph.js, Telegram, LinkedIn, GitHub, cron, IndexNow) | 🟡 Variables configuradas en producción (2026-10-23: el webhook responde 401 sin secreto, no 503). Ampliado en `docs/phase-2/`: entradas PDF/Markdown/imagen/URL, propuesta conversacional, aprobación por versión y canal, visuales por código. Aún no ha publicado contenido real |
 | Fase 3: carruseles PDF, evals, reporte semanal | 🟢 Código listo. El caso de estudio se escribe tras 4 semanas de uso real |
-| Migración a perfil Hermes `lux` (2026-11-30) | 🟡 Lado repo preparado y apagado por defecto (`AGENT_CHAT_OWNER`). Faltan la credencial del endpoint de borradores, una vía de aprobación fuera de Vercel y la configuración del host. Ver `docs/setup.md` §11 |
+| Migración a perfil Hermes `lux` (2026-11-30) | 🟡 Lado repo preparado. Faltan la credencial del endpoint de borradores, el despliegue y un chat propio para `lux`. Ver `docs/setup.md` §11 |
 | Perfil de LinkedIn | 🟡 Textos en `docs/linkedin-profile.md`, falta pegarlos |
 | Línea base de métricas | 🔴 Pendiente (Miguel): `docs/baseline.md` |
 
@@ -84,17 +84,14 @@ Decisiones tomadas tras el devil's advocate:
 
 ### Migración a Hermes `lux` (2026-11-30)
 
-Con `AGENT_CHAT_OWNER=hermes`, la conversación y la redacción pasan al perfil Hermes `lux` en su host y Vercel queda con la publicación determinista y los endpoints para el agente. Sin la variable, el diagrama de arriba sigue vigente.
+`lux` redacta desde su propio chat en el fleet y deja borradores aquí. La revisión y la publicación siguen en el bot del Content Engine, y el diagrama de arriba sigue vigente.
 
 ```
-Telegram ──► gateway Hermes «lux» (host) ── redacta ──► PUT /api/agent/drafts/{id}
-                                                          │ comprobaciones deterministas
-                                                          ▼
-                                            borrador en revisión humana (Postgres)
-Cron diario de Vercel ──► programados y reintentos ──► GitHub / LinkedIn / IndexNow
+Chat de lux (host) ── redacta ──► PUT /api/agent/drafts/{id} ──► borrador en revisión (Postgres)
+Bot del Content Engine ── /preview id, aprobar ──► GitHub / LinkedIn / IndexNow
 ```
 
-Pendiente: elegir la credencial del endpoint, decidir cómo se aprueba una publicación con Hermes atendiendo el chat (hoy se vuelve a Vercel) y configurar gateway, SOUL y routine semanal en el host.
+Pendiente: elegir la credencial del endpoint, desplegar, darle chat y routine semanal a `lux`. El relevo completo del bot (`AGENT_CHAT_OWNER=hermes`) queda como alternativa apagada (`docs/setup.md` §11.3).
 
 ## 4. Fases
 

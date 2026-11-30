@@ -196,52 +196,25 @@ Con `AGENT_CHAT_OWNER=hermes` (§11) el cron sigue publicando lo programado, rei
 
 ## 11. Perfil Hermes `lux` (migración)
 
-Opcional y apagado por defecto. Traslada la conversación y la redacción a un perfil Hermes llamado `lux`, que corre en su propio host. El repo conserva la publicación determinista y los endpoints para ese agente. El gateway, el SOUL y las routines de `lux` se configuran en el host, fuera de este repo.
+Opcional. Un perfil Hermes llamado `lux`, que corre en su propio host, redacta artículos y posts y los deja como borradores aquí. El repo conserva la publicación determinista y los endpoints para ese agente. El perfil, su chat y sus routines se configuran fuera de este repo.
 
-> **Estado.** Dos cosas faltan antes de hacer el cambio en producción:
-> 1. El endpoint de borradores responde 404 a todo, porque todavía no se eligió su credencial (`app/api/agent/drafts/[id]/credential.ts`).
-> 2. Con Hermes atendiendo el chat no hay forma de aprobar una publicación. Para publicar hay que volver a Vercel (§11.5).
+> **Estado.** Antes de que funcione falta elegir la credencial del endpoint de borradores (`app/api/agent/drafts/[id]/credential.ts`; hoy responde 404 a todo), desplegar y darle a `lux` un chat propio en el host.
 
-### 11.1 La frontera
+### 11.1 Cómo se conectan
 
-| Conversacional (se apaga con la variable) | Se queda en Vercel |
-|---|---|
-| `POST /api/telegram`: mensajes, comandos y botones | `GET /api/cron/daily`: programados, reintentos de deploy, aviso del token, resumen semanal |
-| Registro del webhook y mensaje de prueba en `/api/agent/setup` | Resto de `/api/agent/setup`: tablas, diagnóstico, enlace de LinkedIn |
-| Petición de material del lunes y vencimiento a las 48 h | OAuth de LinkedIn, GitHub, IndexNow |
+```
+Chat propio de lux (bot del fleet) ──► lux redacta ──► PUT /api/agent/drafts/{id}
+                                                          │ comprobaciones deterministas
+Bot del Content Engine ◄── /preview id ── borrador en revisión humana (Postgres)
+        └── aprobar ──► GitHub / LinkedIn / IndexNow
+```
 
-El grafo de LangGraph y `PostgresSaver` **no** se apagan: los pasos de publicación (`publishBlog`, `waitDeploy`, `publishLinkedIn`, `indexNow`) son nodos del mismo grafo. La variable apaga la entrada conversacional, así que en ese modo Vercel no llama al modelo. Las variables `LLM_*` siguen siendo obligatorias.
+- `lux` usa el bot de su fleet, no el del Content Engine. No se toca el webhook y `AGENT_CHAT_OWNER` queda sin definir.
+- Revisas y publicas donde siempre: escribe `/preview` y los primeros 8 caracteres del `id` en el bot del Content Engine. Ese bot no avisa cuando llega un borrador; `/drafts` los lista.
+- Los borradores del agente no expiran.
+- El cron de Vercel sigue igual, incluida la petición de material del lunes.
 
-### 11.2 Variables
-
-| Variable | Valor | Efecto |
-|---|---|---|
-| `AGENT_CHAT_OWNER` | sin definir o `vercel` | Comportamiento actual |
-| `AGENT_CHAT_OWNER` | `hermes` | Vercel responde 200 al webhook sin procesarlo y no registra el webhook |
-
-Cualquier otro valor se comporta como `vercel`, y `/api/agent/setup` responde 503 para no quitarle el chat a Hermes por un error de escritura.
-
-El gateway de `lux` necesita el token del bot (`TELEGRAM_BOT_TOKEN`) y debe responder solo a tu chat id. Deja las variables de Telegram en Vercel: se usan para los avisos de publicación y para el rollback.
-
-### 11.3 Cambiar el canal
-
-1. Deja listo el perfil `lux` en el host.
-2. Mueve el webhook. Si el gateway usa long polling, borra el webhook (Telegram no entrega `getUpdates` mientras exista uno). Si usa webhook propio, regístralo con `setWebhook` hacia su URL.
-
-   ```bash
-   curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/deleteWebhook"
-   curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getWebhookInfo"   # comprueba a dónde quedó
-   ```
-
-3. En Vercel agrega `AGENT_CHAT_OWNER=hermes` y redespliega.
-4. Corre `/api/agent/setup` (§8): `telegramWebhook` debe decir `sin cambios`.
-
-Lo que no funciona mientras Hermes atiende el chat:
-- Los botones de los mensajes que envía Vercel (Reintentar, vista previa, Desarrollar y Descartar) no responden.
-- Un post de LinkedIn que falle queda en pausa hasta volver a Vercel. Los deploys pendientes sí se reintentan con el cron.
-- No se puede aprobar ni programar un borrador. Lo programado antes del cambio sí se publica.
-
-### 11.4 Borradores desde `lux`
+### 11.2 Borradores desde `lux`
 
 `PUT /api/agent/drafts/{id}` crea el borrador `{id}` (un UUID que elige el agente) o lo reescribe. Usa el mismo hilo del grafo y la misma fila de `content_log` que un borrador hecho en Vercel, y lo deja en pausa en la revisión humana. No llama al modelo, no envía mensajes y no puede aprobar ni publicar.
 
@@ -277,11 +250,54 @@ Lo que no funciona mientras Hermes atiende el chat:
 
 No hay un endpoint para consultar el estado: el `status` se conoce en la respuesta de cada envío.
 
-**Routine semanal (en el host).** Reemplaza la petición de material del lunes. Prográmala los lunes a las 8:00 a. m. de Bogotá (`0 13 * * 1` en UTC): que `lux` pregunte qué construiste, arreglaste o aprendiste, redacte el artículo y el post a partir de tus respuestas y envíe el borrador con las fuentes de cada cifra.
+**Routine semanal (en el host).** Que `lux` pregunte los lunes a las 8:00 a. m. de Bogotá (`0 13 * * 1` en UTC) qué construiste, arreglaste o aprendiste, redacte el artículo y el post con tus respuestas y envíe el borrador con la fuente de cada cifra. Vercel pide material ese mismo día: sin el relevo completo tendrás las dos preguntas.
 
-### 11.5 Rollback y publicación
+### 11.3 Relevo completo del bot (alternativa)
 
-Sirve para abandonar la migración y, mientras no exista otra vía, para publicar un borrador.
+Hace que el gateway de Hermes tome el bot del Content Engine y que Vercel deje de conversar. Úsalo solo si tu fleet permite compartir ese bot: si su regla es tener un bot propio, quédate con 11.1. Está apagado por defecto.
+
+#### La frontera
+
+| Conversacional (se apaga con la variable) | Se queda en Vercel |
+|---|---|
+| `POST /api/telegram`: mensajes, comandos y botones | `GET /api/cron/daily`: programados, reintentos de deploy, aviso del token, resumen semanal |
+| Registro del webhook y mensaje de prueba en `/api/agent/setup` | Resto de `/api/agent/setup`: tablas, diagnóstico, enlace de LinkedIn |
+| Petición de material del lunes y vencimiento a las 48 h | OAuth de LinkedIn, GitHub, IndexNow |
+
+El grafo de LangGraph y `PostgresSaver` **no** se apagan: los pasos de publicación (`publishBlog`, `waitDeploy`, `publishLinkedIn`, `indexNow`) son nodos del mismo grafo. La variable apaga la entrada conversacional, así que en ese modo Vercel no llama al modelo. Las variables `LLM_*` siguen siendo obligatorias.
+
+#### Variable
+
+| Variable | Valor | Efecto |
+|---|---|---|
+| `AGENT_CHAT_OWNER` | sin definir o `vercel` | Comportamiento actual |
+| `AGENT_CHAT_OWNER` | `hermes` | Vercel responde 200 al webhook sin procesarlo y no registra el webhook |
+
+Cualquier otro valor se comporta como `vercel`, y `/api/agent/setup` responde 503 para no quitarle el chat a Hermes por un error de escritura.
+
+El gateway de `lux` necesita el token del bot (`TELEGRAM_BOT_TOKEN`) y debe responder solo a tu chat id. Deja las variables de Telegram en Vercel: se usan para los avisos de publicación y para el rollback.
+
+#### Cambiar el canal
+
+1. Deja listo el perfil `lux` en el host.
+2. Mueve el webhook. Si el gateway usa long polling, borra el webhook (Telegram no entrega `getUpdates` mientras exista uno). Si usa webhook propio, regístralo con `setWebhook` hacia su URL.
+
+   ```bash
+   curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/deleteWebhook"
+   curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getWebhookInfo"   # comprueba a dónde quedó
+   ```
+
+3. En Vercel agrega `AGENT_CHAT_OWNER=hermes` y redespliega.
+4. Corre `/api/agent/setup` (§8): `telegramWebhook` debe decir `sin cambios`.
+
+Lo que no funciona mientras Hermes atiende el chat:
+- Los botones de los mensajes que envía Vercel (Reintentar, vista previa, Desarrollar y Descartar) no responden.
+- Un post de LinkedIn que falle queda en pausa hasta volver a Vercel. Los deploys pendientes sí se reintentan con el cron.
+- No se puede aprobar ni programar un borrador. Lo programado antes del cambio sí se publica.
+
+#### Rollback
+
+Sirve para deshacer el relevo y, mientras dure, es la única forma de publicar un borrador.
 
 1. Detén el gateway de `lux` o quítale el canal de Telegram. Si sigue activo, puede volver a quitar el webhook.
 2. En Vercel borra `AGENT_CHAT_OWNER` (o pon `vercel`) y redespliega.
