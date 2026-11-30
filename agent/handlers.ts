@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Command } from "@langchain/langgraph";
 import { chatOwner } from "./chat.ts";
+import { DRAFT_SOURCE_TYPE } from "./drafts.ts";
 import { CHANNEL_LABEL, STATUS_LABEL, WAITING_FOR_AUTHOR, isTerminal, type Channel, type EditorialStatus } from "./editorial.ts";
 import { blockers } from "./graph.ts";
 import { widgetHint } from "../lib/explainers/index.ts";
@@ -793,6 +794,8 @@ export function createHandlers(rt: Runtime) {
     }
     // A draft waiting for a reply must not expire when the reply cannot arrive (it is still there on rollback)
     for (const row of conversing ? await rt.store.staleAwaiting(new Date(now.getTime() - 48 * 3600_000)) : []) {
+      // This bot never showed an agent draft to the author, so silence does not mean anything
+      if (row.source_type === DRAFT_SOURCE_TYPE) continue;
       await resume(row.content_id, { action: "expire" });
       report.push(`expirado: ${row.content_id}`);
     }

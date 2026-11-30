@@ -83,6 +83,8 @@ export type ContentStatus = EditorialStatus;
 export interface ContentRow {
   content_id: string;
   status: EditorialStatus;
+  /** Where the piece came from: telegram_*, agent_inbox or agent_draft */
+  source_type?: string;
   title: string | null;
   scheduled_for: string | null;
   preview_message_id: number | null;
