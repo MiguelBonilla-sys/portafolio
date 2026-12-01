@@ -17,6 +17,13 @@ const LOCK_TTL = 5 * 60_000;
 
 const line = (max: number) => z.string().trim().min(1).max(max);
 
+// The graph schemas drop unknown keys, which suits model output. A caller is told instead
+const articleSchema = z.strictObject({
+  ...blogSchema.shape,
+  faq: z.array(z.strictObject(blogSchema.shape.faq.unwrap().element.shape)).default([]),
+});
+const slideSchema = z.strictObject(slidesSchema.shape.slides.element.shape);
+
 const sourceSchema = z.strictObject({
   id: z.string().regex(/^S\d{1,2}$/),
   title: line(200),
@@ -38,12 +45,12 @@ const claimSchema = z.strictObject({
 export const draftSchema = z.strictObject({
   category: z.enum(CATEGORIES),
   article_type: z.enum(ARTICLE_TYPES),
-  blog_es: blogSchema,
-  blog_en: blogSchema,
+  blog_es: articleSchema,
+  blog_en: articleSchema,
   linkedin: line(3000),
   linkedin_lang: z.enum(["es", "en"]).default("en"),
   linkedin_media: z.enum(["none", "card"]).default("none"),
-  slides: slidesSchema.shape.slides.optional(),
+  slides: z.array(slideSchema).min(3).max(10).optional(),
   // No trust field: material sent by an agent is external, it cannot vouch for itself
   sources: z
     .array(sourceSchema)
@@ -52,6 +59,12 @@ export const draftSchema = z.strictObject({
     .refine((s) => new Set(s.map((x) => x.id)).size === s.length, "duplicated source id")
     .refine((s) => s.reduce((n, x) => n + x.text.length, 0) <= LIMITS.totalChars, "sources too long"),
   claims: z.array(claimSchema).max(60),
+}).superRefine(({ sources, claims }, ctx) => {
+  // traceClaims would silently drop a citation of a source that was not sent
+  const sent = new Set(sources.map((s) => s.id));
+  claims.forEach((claim, i) => {
+    if (claim.sources.some((id) => !sent.has(id))) ctx.addIssue({ code: "custom", path: ["claims", i, "sources"], message: "unknown source id" });
+  });
 });
 
 export type DraftInput = z.infer<typeof draftSchema>;
@@ -79,7 +92,8 @@ export type DraftResult =
 /** Creates the draft `id`, or rewrites it if this module created it and it is still waiting for review */
 export async function saveDraft(engine: DraftEngine, id: string, input: DraftInput, now = new Date()): Promise<DraftResult> {
   const { store, graph } = engine;
-  // The same lock the Telegram handlers take, so an approval cannot interleave with a rewrite
+  // The same lock every graph run from the chat takes, so an approval cannot interleave with a rewrite.
+  // The writes below are not atomic: confirmPublish stays safe by requiring the hash a preview showed
   if (!(await store.tryLock(`lock:${id}`, LOCK_TTL))) return { ok: false, reason: "busy" };
   try {
     const config = { configurable: { thread_id: id }, recursionLimit: 80 };
@@ -167,7 +181,7 @@ export async function saveDraft(engine: DraftEngine, id: string, input: DraftInp
       format: input.slides ? "carousel" : "text",
       version: sealed.version,
       content_hash: hash,
-      // This version has not been shown to the owner yet (see confirmPublish in handlers.ts)
+      // A reply to the earlier preview must not apply to this text
       preview_message_id: null,
     });
     const path: EditorialStatus[] = row ? [row.status, "revising", "validating", status] : ["received", "validating", status];

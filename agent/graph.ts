@@ -643,7 +643,10 @@ export function buildGraph(deps: AgentDeps) {
       await deps.telegram.sendDocument(pdf, `${s.slug || "carrusel"}.pdf`, "Carrusel");
     }
     const messageId = await deps.telegram.sendMessage(lines.join("\n"), { buttons: reviewButtons(s, blocked) });
-    const st = await to(s, status, { title: s.blogEs?.title ?? r?.topic, preview_message_id: messageId });
+    // One write records what the author has just been shown (see confirmPublish in handlers.ts). It also
+    // brings version and content_hash up to date if a rewrite by agent/drafts.ts stopped before the row
+    const shown = { preview_message_id: messageId, previewed_hash: s.contentHash, version: s.version, content_hash: s.contentHash };
+    const st = await to(s, status, { title: s.blogEs?.title ?? r?.topic, ...shown });
     return { ...st, review: null, changeNote: "" };
   }
 

@@ -214,7 +214,7 @@ Bot del Content Engine ◄── /preview id ── borrador en revisión humana
 - `lux` usa el bot de su fleet, no el del Content Engine. No se toca el webhook y `AGENT_CHAT_OWNER` queda sin definir.
 - Revisas y publicas donde siempre: escribe `/preview` y los primeros 8 caracteres del `id` en el bot del Content Engine. Ese bot no avisa cuando llega un borrador; `/drafts` los lista.
 - Los borradores del agente no expiran.
-- Cada vez que el agente crea o reescribe un borrador, «publica» y `/publish` piden revisar primero la versión actual con `/preview`.
+- Cada vez que el agente crea o reescribe un borrador, «publica» y `/publish` piden revisar primero la versión actual con `/preview`. La confirmación sale solo para la versión exacta que te mostró la última vista previa, también si un envío del agente falló a medias o sigue en curso.
 - El cron de Vercel sigue igual, incluida la petición de material del lunes.
 
 ### 11.2 Borradores desde `lux`
@@ -238,18 +238,20 @@ Bot del Content Engine ◄── /preview id ── borrador en revisión humana
 - `category` y `article_type` usan los valores de `lib/taxonomy.ts`. `linkedin_lang` (`en` por defecto), `linkedin_media` (`none` por defecto o `card`), `url` y `slides` (3 a 10, activa el carrusel) son opcionales.
 - `support` es `code`, `test`, `doc`, `citation` o `none`.
 - Cada cifra del texto (salvo las de un solo dígito y las que van dentro de código) necesita una afirmación con `support` distinto de `none`, y todas las fuentes que cite deben contenerla en su `text`. Las demás salen como `[DATO?: n]` y bloquean el borrador.
-- Las fuentes del agente son siempre externas. Su `url` debe ser `https` y sin credenciales. La comprobación es contra el `text` enviado, no contra la `url`: revisa las fuentes (`/sources id`) antes de publicar. Solo las fuentes con `url` aparecen en el artículo.
+- Las fuentes del agente son siempre externas. Su `url` debe ser `https` y sin credenciales. La comprobación es contra el `text` enviado, no contra la `url`: revisa las fuentes antes de publicar. En estos borradores, `/sources id` muestra la dirección completa de cada fuente con `url` (en varios mensajes si no cabe en uno). Solo las fuentes con `url` aparecen en el artículo.
+- Se rechazan con 400, sin guardar nada: un campo que no está en el esquema (también dentro de `blog_es`, `blog_en`, `faq` o `slides`; el tipo de artículo va solo en `article_type`) y una afirmación que cite un `id` de fuente que no enviaste. Al publicar siguen valiendo los límites del artículo: se conservan como máximo 5 etiquetas y 70 caracteres de título, y una descripción de más de 170 caracteres se recorta.
 - Solo se reescriben borradores creados por este endpoint que estén `awaiting_review` o `blocked`. Cada reescritura sube la versión y anula los botones de aprobación anteriores. Reemplaza también los cambios de texto que hayas pedido en el chat.
 
 | Respuesta | Significado |
 |---|---|
 | 201 / 200 | Creado o reescrito: `id`, `status`, `version`, `content_hash`, `blockers`, `missing_facts` |
-| 400 | `id`, JSON o esquema inválido (`fields` lista los campos) |
+| 400 | `id`, JSON o esquema inválido. `fields` lista los campos; un campo desconocido se indica con el objeto que lo contiene (`blog_es`, `slides.2`) y uno en la raíz del cuerpo no aporta ninguna ruta a `fields`; una cita a una fuente no enviada se indica como `claims.0.sources` |
 | 401 | Falta el token o es incorrecto |
 | 404 | `AGENT_INBOX_TOKEN` sin configurar o mal configurado |
 | 409 | `busy` (se está procesando) o `not_editable` (con su `status`) |
 | 413 | Más de 512 KB |
 | 429 | Más de 30 envíos en una hora |
+| 500 | Error interno. El borrador puede haber quedado a medias: vuelve a enviarlo. Lo que se publique tiene que haber salido antes en una vista previa |
 
 No hay un endpoint para consultar el estado: el `status` se conoce en la respuesta de cada envío.
 

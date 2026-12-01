@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { draftsCredential } from "../../app/api/agent/drafts/[id]/credential.ts";
 import { handleDraft } from "../../app/api/agent/drafts/[id]/handler.ts";
 import type { AgentEnv } from "../config.ts";
+import { blogSchema } from "../graph.ts";
 import { createHandlers } from "../handlers.ts";
 import type { Claim } from "../state.ts";
 import { BODY_ES, invalidTransitions, setup } from "./helpers.ts";
@@ -246,4 +247,77 @@ test("the cron never expires an agent draft the bot has not shown to the author"
   const report = await a.owner().h.runDaily(new Date("2026-11-04T13:00:00Z"));
   assert.equal(report.some((r) => r.startsWith("expirado")), false);
   assert.equal(a.rows.get(ID)!.status, "awaiting_review");
+});
+
+for (const step of ["store.upsert", "graph.invoke"] as const) {
+  test(`after a rewrite fails at ${step}, a new preview lets the owner schedule exactly what it showed`, async (t) => {
+    t.mock.method(console, "error", () => undefined);
+    const a = api();
+    await a.save();
+    const owner = a.owner();
+    const preview = () => owner.say(`/preview ${ID.slice(0, 8)}`);
+    await preview();
+    const { upsert } = a.store;
+    const { invoke } = a.graph;
+    if (step === "store.upsert") {
+      a.store.upsert = async (id, fields) => {
+        if (fields.source_type === "agent_draft") throw new Error("db down");
+        return upsert(id, fields);
+      };
+    } else {
+      a.graph.invoke = (async () => {
+        throw new Error("checkpoint down");
+      }) as typeof invoke;
+    }
+    const linkedin = "El token de acceso dura 30 minutos.\n\n#FastAPI";
+    assert.equal((await a.put({ ...DRAFT, linkedin })).status, 500);
+    a.store.upsert = upsert;
+    a.graph.invoke = invoke;
+
+    await preview();
+    await owner.press(a.buttonData().filter((d) => d.startsWith("s:")).at(-1)!);
+    await owner.say("2099-01-05 8:00 am");
+    assert.equal(a.rows.get(ID)!.status, "scheduled");
+    a.store.dueScheduled = async () => [a.rows.get(ID)!];
+    await owner.h.runDaily(new Date("2099-01-05T13:00:00Z"));
+    assert.deepEqual([a.rows.get(ID)!.status, a.posts.map((p) => p.text)], ["published", [linkedin]]);
+  });
+}
+
+test("/sources shows every address of an agent draft in full, in as many messages as needed", async () => {
+  const a = api();
+  const urls = Array.from({ length: 20 }, (_, i) => `https://example.com/${i}?${"a=1&".repeat(450)}end=${i}`);
+  const sources = urls.map((url, i) => ({ ...DRAFT.sources[0], id: `S${i + 1}`, url }));
+  assert.equal((await a.save({ ...DRAFT, sources })).code, 201);
+  await a.owner().say(`/sources ${ID.slice(0, 8)}`);
+
+  assert.ok(a.messages.every((m) => m.text.length <= 3900), "nothing left for Telegram to clip");
+  const shown = a.messages.map((m) => m.text).join("").replaceAll("\n", "").replaceAll("&amp;", "&");
+  for (const url of urls) assert.ok(shown.includes(url), url.slice(0, 30));
+});
+
+test("other pieces keep /sources without addresses and publish orders without a recorded preview", async () => {
+  const a = api();
+  await a.save();
+  a.rows.set(ID, { ...a.rows.get(ID)!, source_type: "telegram_note" });
+  const owner = a.owner();
+  await owner.say(`/sources ${ID.slice(0, 8)}`);
+  assert.equal(a.messages.length, 1);
+  assert.match(a.last().text, /S1 · README del gateway \(url, externa\)\n\nAfirmaciones/);
+  await owner.say("publica");
+  assert.match(a.last().text, /^Vas a publicar/);
+});
+
+test("a refused value is named by its path, and the schema the model writes against stays lenient", async () => {
+  const a = api();
+  const cases: [unknown, string][] = [
+    [{ ...DRAFT, blog_es: { ...ARTICLE, slug: "mi-slug" } }, "blog_es"],
+    [{ ...DRAFT, claims: [DRAFT.claims[0], { ...DRAFT.claims[1], sources: ["S1", "S9"] }] }, "claims.1.sources"],
+  ];
+  for (const [body, field] of cases) {
+    const res = await a.put(body);
+    assert.deepEqual([res.status, await res.json()], [400, { error: "invalid_draft", fields: [field] }]);
+  }
+  assert.equal(a.opened(), 0);
+  assert.deepEqual(blogSchema.parse({ ...ARTICLE, slug: "mi-slug" }), ARTICLE);
 });
