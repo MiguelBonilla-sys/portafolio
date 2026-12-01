@@ -10,7 +10,7 @@ Portafolio bilingüe (español/inglés) de Miguel Bonilla, Full Stack Engineer (
 | Redacción desde Hermes (opcional) | Perfil `lux`, en su propio host y con su propio chat | Envía borradores a `PUT /api/agent/drafts/{id}`; no aprueba ni publica |
 | Publicación determinista | Vercel, siempre | MDX del blog por GitHub, LinkedIn Posts API, IndexNow, cron diario y reporte semanal |
 
-El endpoint de borradores está cerrado hasta elegir su credencial. Existe además un relevo completo del bot (`AGENT_CHAT_OWNER=hermes`), apagado por defecto: con él todavía no hay forma de aprobar una publicación. Conexión, cambio de webhook y rollback en [`docs/setup.md` §11](docs/setup.md#11-perfil-hermes-lux-migración).
+El endpoint de borradores usa `AGENT_INBOX_TOKEN`; rótalo antes de desplegarlo ([`docs/setup.md` §8.1](docs/setup.md#81-puente-de-ideas-opcional)). Existe además un relevo completo del bot (`AGENT_CHAT_OWNER=hermes`), apagado por defecto: con él todavía no hay forma de aprobar una publicación. Conexión, cambio de webhook y rollback en [`docs/setup.md` §11](docs/setup.md#11-perfil-hermes-lux-migración).
 
 ## Stack
 

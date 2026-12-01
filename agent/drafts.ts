@@ -167,6 +167,8 @@ export async function saveDraft(engine: DraftEngine, id: string, input: DraftInp
       format: input.slides ? "carousel" : "text",
       version: sealed.version,
       content_hash: hash,
+      // This version has not been shown to the owner yet (see confirmPublish in handlers.ts)
+      preview_message_id: null,
     });
     const path: EditorialStatus[] = row ? [row.status, "revising", "validating", status] : ["received", "validating", status];
     if (!row) await store.event(id, { from: null, to: "received", detail: "draft sent by an agent" });

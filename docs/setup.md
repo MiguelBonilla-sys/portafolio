@@ -99,15 +99,17 @@ El token de LinkedIn dura 60 días. El cron diario te avisa por Telegram 10 día
 
 Con `AGENT_CHAT_OWNER=hermes` (§11) el aviso se sigue enviando, pero sus botones no responden y la idea queda pendiente.
 
-Para activarlo, genera un token y guárdalo en Vercel como `AGENT_INBOX_TOKEN`:
+Para activarlo, genera un token y guárdalo en Vercel como `AGENT_INBOX_TOKEN`. Ese mismo token abre `PUT /api/agent/drafts/{id}` (§11.2): con él se ponen ideas en cola y se crean o reescriben los borradores del propio agente, nunca se aprueba ni se publica.
 
 ```bash
 openssl rand -hex 24   # AGENT_INBOX_TOKEN
 ```
 
-La variable es opcional. Sin ella, el endpoint responde 404 y el resto del agente funciona igual. También responde 404, y deja el error en el log, si el token tiene menos de 16 caracteres o es igual a `ADMIN_SECRET`: nunca reutilices ese secreto.
+La variable es opcional. Sin ella, los dos endpoints responden 404 y el resto del agente funciona igual. También responden 404, y dejan el error en el log, si el token tiene menos de 16 caracteres o es igual a `ADMIN_SECRET`: nunca reutilices ese secreto.
 
-Para rotarlo, genera uno nuevo, cámbialo en Vercel y en el sistema que llama, y redespliega. El anterior deja de valer con el deploy.
+Para rotarlo, genera uno nuevo, cámbialo en Vercel y en cada sistema que llama, y redespliega. El anterior deja de valer con el deploy.
+
+> **Rota el token antes de desplegar el endpoint de borradores.** Si la variable ya está en Vercel, el despliegue lo abre de inmediato con el valor actual, y ese valor pasa a permitir más de lo que permitía. Rótalo también siempre que haya salido de Vercel y del sistema que llama (por ejemplo, pegado en un chat).
 
 ```
 curl -X POST https://mangel14.dev/api/agent/inbox \
@@ -198,7 +200,7 @@ Con `AGENT_CHAT_OWNER=hermes` (§11) el cron sigue publicando lo programado, rei
 
 Opcional. Un perfil Hermes llamado `lux`, que corre en su propio host, redacta artículos y posts y los deja como borradores aquí. El repo conserva la publicación determinista y los endpoints para ese agente. El perfil, su chat y sus routines se configuran fuera de este repo.
 
-> **Estado.** Antes de que funcione falta elegir la credencial del endpoint de borradores (`app/api/agent/drafts/[id]/credential.ts`; hoy responde 404 a todo), desplegar y darle a `lux` un chat propio en el host.
+> **Estado.** El endpoint de borradores usa `AGENT_INBOX_TOKEN` (§8.1). Antes de desplegarlo, rota ese token. Después falta darle a `lux` un chat propio en el host.
 
 ### 11.1 Cómo se conectan
 
@@ -212,11 +214,12 @@ Bot del Content Engine ◄── /preview id ── borrador en revisión humana
 - `lux` usa el bot de su fleet, no el del Content Engine. No se toca el webhook y `AGENT_CHAT_OWNER` queda sin definir.
 - Revisas y publicas donde siempre: escribe `/preview` y los primeros 8 caracteres del `id` en el bot del Content Engine. Ese bot no avisa cuando llega un borrador; `/drafts` los lista.
 - Los borradores del agente no expiran.
+- Cada vez que el agente crea o reescribe un borrador, «publica» y `/publish` piden revisar primero la versión actual con `/preview`.
 - El cron de Vercel sigue igual, incluida la petición de material del lunes.
 
 ### 11.2 Borradores desde `lux`
 
-`PUT /api/agent/drafts/{id}` crea el borrador `{id}` (un UUID que elige el agente) o lo reescribe. Usa el mismo hilo del grafo y la misma fila de `content_log` que un borrador hecho en Vercel, y lo deja en pausa en la revisión humana. No llama al modelo, no envía mensajes y no puede aprobar ni publicar.
+`PUT /api/agent/drafts/{id}` crea el borrador `{id}` (un UUID que elige el agente) o lo reescribe. Usa el mismo hilo del grafo y la misma fila de `content_log` que un borrador hecho en Vercel, y lo deja en pausa en la revisión humana. No llama al modelo, no envía mensajes y no puede aprobar ni publicar. Se autentica con `Authorization: Bearer $AGENT_INBOX_TOKEN` (§8.1).
 
 ```json
 {
@@ -242,8 +245,8 @@ Bot del Content Engine ◄── /preview id ── borrador en revisión humana
 |---|---|
 | 201 / 200 | Creado o reescrito: `id`, `status`, `version`, `content_hash`, `blockers`, `missing_facts` |
 | 400 | `id`, JSON o esquema inválido (`fields` lista los campos) |
-| 401 | Token incorrecto |
-| 404 | Endpoint sin credencial |
+| 401 | Falta el token o es incorrecto |
+| 404 | `AGENT_INBOX_TOKEN` sin configurar o mal configurado |
 | 409 | `busy` (se está procesando) o `not_editable` (con su `status`) |
 | 413 | Más de 512 KB |
 | 429 | Más de 30 envíos en una hora |

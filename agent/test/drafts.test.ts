@@ -65,14 +65,28 @@ function api(token: string | null = TOKEN) {
   return { ...ctx, put, save, thread, owner, opened: () => opened };
 }
 
-test("while no credential is chosen the endpoint is closed to every secret", async () => {
-  const env = { ADMIN_SECRET: "admin", AGENT_INBOX_TOKEN: "inbox", CRON_SECRET: "cron" } as AgentEnv;
-  assert.equal(draftsCredential(env), null);
-  const a = api(draftsCredential(env));
-  for (const secret of [env.ADMIN_SECRET, env.AGENT_INBOX_TOKEN, env.CRON_SECRET, "", "null"]) {
-    assert.equal((await a.put(DRAFT, { headers: { authorization: `Bearer ${secret}` } })).status, 404, secret);
+const ADMIN = "admin";
+const bridge = (AGENT_INBOX_TOKEN?: string) => draftsCredential({ AGENT_INBOX_TOKEN, ADMIN_SECRET: ADMIN } as AgentEnv);
+
+test("without a usable AGENT_INBOX_TOKEN the endpoint is closed to every secret", async (t) => {
+  t.mock.method(console, "error", () => undefined);
+  // Unset, too short, or the admin secret itself
+  for (const [value, secret] of [[undefined, ADMIN], ["", ""], ["short", "short"], [ADMIN, ADMIN]] as const) {
+    const a = api(bridge(value));
+    assert.equal((await a.put(DRAFT, { headers: { authorization: `Bearer ${secret}` } })).status, 404, String(value));
+    assert.equal(a.opened(), 0);
+  }
+  const reused = draftsCredential({ AGENT_INBOX_TOKEN: TOKEN, ADMIN_SECRET: TOKEN } as AgentEnv);
+  assert.equal(reused, null, "a long token equal to ADMIN_SECRET is refused too");
+});
+
+test("the inbox token opens the endpoint, and no other secret does", async () => {
+  const a = api(bridge(TOKEN));
+  for (const secret of [ADMIN, "cron", `${TOKEN}x`]) {
+    assert.equal((await a.put(DRAFT, { headers: { authorization: `Bearer ${secret}` } })).status, 401, secret);
   }
   assert.equal(a.opened(), 0);
+  assert.equal((await a.put(DRAFT)).status, 201);
 });
 
 test("a missing or wrong token answers 401 without opening the database", async () => {
@@ -178,6 +192,30 @@ test("a rewrite invalidates the approval button of the previous version", async 
   await owner.press(stale);
   assert.equal(a.posts.length + a.files.size, 0);
   assert.match(a.last().text, /versión anterior/);
+});
+
+test("a typed publish order never confirms a version the owner has not been shown", async () => {
+  const a = api();
+  const owner = a.owner();
+  const confirmations = () => a.messages.filter((m) => m.text.startsWith("Vas a publicar"));
+  await a.save();
+  // Made active without a preview
+  await owner.say(`/status ${ID.slice(0, 8)}`);
+  await owner.say("publica");
+  assert.equal(confirmations().length, 0);
+  assert.match(a.last().text, /\/preview/);
+
+  await owner.say(`/preview ${ID.slice(0, 8)}`);
+  await a.save({ ...DRAFT, linkedin: "El token de acceso dura 30 minutos.\n\n#FastAPI" });
+  for (const order of ["publica", "/publish"]) await owner.say(order);
+  assert.equal(confirmations().length, 0);
+  assert.equal(a.posts.length + a.files.size, 0);
+
+  await owner.say(`/preview ${ID.slice(0, 8)}`);
+  await owner.say("publica");
+  assert.equal(confirmations().length, 1);
+  await owner.press(confirmations()[0].buttons![0][0].callback_data);
+  assert.equal(a.posts[0].text.startsWith("El token de acceso"), true);
 });
 
 test("an agent cannot rewrite a piece it did not create, one that is scheduled or one being worked on", async () => {

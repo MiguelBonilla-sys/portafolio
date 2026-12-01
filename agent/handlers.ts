@@ -479,6 +479,10 @@ export function createHandlers(rt: Runtime) {
 
   /** Antes de publicar: qué versión, qué canales y qué enlaces. El botón lleva el hash de esa versión. */
   async function confirmPublish(row: ContentRow, wanted: Channel[]) {
+    // An agent can rewrite its draft at any time: only a version the owner has been shown can be confirmed
+    if (row.source_type === DRAFT_SOURCE_TYPE && !row.preview_message_id) {
+      return void (await tg.sendMessage(`Todavía no has visto la versión actual de ese borrador. Revísala con /preview <code>${row.content_id.slice(0, 8)}</code> y publica desde ahí.`));
+    }
     const { values: v, waitingAt } = await snapshot(row.content_id);
     if (waitingAt !== "humanReview") {
       await tg.sendMessage(`Ese borrador está ${STATUS_LABEL[row.status] ?? row.status}; ahora no se puede publicar.`);

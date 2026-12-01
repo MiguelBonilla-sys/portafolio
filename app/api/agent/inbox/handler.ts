@@ -1,13 +1,12 @@
 import { z } from "zod";
 import type { AgentEnv } from "../../../../agent/config.ts";
 import { LIMITS } from "../../../../agent/inputs.ts";
-import { hasBearer, safeEqual } from "../../../../agent/lib/auth.ts";
+import { bridgeToken, hasBearer } from "../../../../agent/lib/auth.ts";
 import type { ContentStore, IdeaInput } from "../../../../agent/lib/db.ts";
 import { logError } from "../../../../agent/lib/redact.ts";
 
 // Four short fields; leaves room for JSON-escaped text at the field limits.
 const MAX_BODY = 16 * 1024;
-const MIN_TOKEN = 16;
 const RATE_KEY = "agent_inbox";
 // ponytail: rateHit (agent/lib/db.ts) checks then inserts, so it is not atomic. The real ceiling is
 // IDEAS_PER_HOUR plus whatever is in flight when the limit is reached. Accepted because only one
@@ -33,19 +32,9 @@ export interface InboxDeps {
   notify: (id: string, idea: IdeaInput) => void;
 }
 
-/** Validated here and not in the env schema: getEnv() throws for the whole engine on one invalid variable. */
-function usableToken({ AGENT_INBOX_TOKEN: token, ADMIN_SECRET }: InboxDeps["env"]): string | null {
-  if (!token) return null;
-  if (token.length < MIN_TOKEN || safeEqual(token, ADMIN_SECRET)) {
-    logError("agent-inbox", new Error("AGENT_INBOX_TOKEN is misconfigured: too short or equal to ADMIN_SECRET"));
-    return null;
-  }
-  return token;
-}
-
 /** Queues an external idea for the owner to decide on. No LLM, no graph: nothing here can publish. */
 export async function handleInbox(req: Request, deps: InboxDeps): Promise<Response> {
-  const token = usableToken(deps.env);
+  const token = bridgeToken(deps.env);
   if (!token) return new Response("Not found", { status: 404 });
   if (!hasBearer(req, token)) return new Response("Unauthorized", { status: 401 });
   if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return new Response("Payload too large", { status: 413 });
