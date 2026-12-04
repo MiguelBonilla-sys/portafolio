@@ -8,6 +8,7 @@ import type { Collection, CollectedPart, ContentRow, ContentStore, IdeaInput } f
 import { logError, toPublicError } from "./lib/redact.ts";
 import { callback, esc, parseCallback, type TelegramClient, type TelegramMessage, type TelegramUpdate } from "./lib/telegram.ts";
 import { describeSlot, parseBogotaDateTime } from "./lib/text.ts";
+import { planMessage, planWeek } from "./plan.ts";
 import type { Review, State } from "./state.ts";
 
 // Telegram como mesa de edición: comandos para lo explícito y conversación para lo demás.
@@ -806,8 +807,9 @@ export function createHandlers(rt: Runtime) {
 
     const weekday = new Intl.DateTimeFormat("en-US", { timeZone: rt.env.AGENT_TIMEZONE, weekday: "short" }).format(now);
     if (weekday === "Mon") {
-      await tg.sendMessage("¿Qué construiste, arreglaste o aprendiste la semana pasada? Mándame notas, un documento o un enlace y te propongo un artículo.");
-      report.push("pedido de material");
+      const week = planWeek(now, rt.env.AGENT_TIMEZONE);
+      await tg.sendMessage(week ? planMessage(week) : "¿Qué construiste, arreglaste o aprendiste la semana pasada? Mándame notas, un documento o un enlace y te propongo un artículo.");
+      report.push(week ? `plan semana ${week.n}` : "pedido de material");
     }
     if (weekday === "Sun") {
       await tg.sendMessage(await weeklyReport(now));

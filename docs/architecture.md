@@ -142,7 +142,7 @@ Reglas del grafo:
 | Mensaje de Telegram | `POST /api/telegram` | Valida el secreto y el chat ID → crea `content_id` → `graph.invoke` hasta `humanReview` → envía la vista previa con botones |
 | Botón de Telegram | `POST /api/telegram` (`callback_query`) | Valida → `graph.invoke(new Command({ resume: { action, ... } }), { thread_id })` |
 | Respuesta de texto a un borrador | `POST /api/telegram` | Se toma como `edit` con esas instrucciones |
-| Cron diario 13:00 UTC (8:00 Bogotá) | `GET /api/cron/daily` | Valida `CRON_SECRET` y luego: (1) publica los hilos con `scheduled_for` vencido; (2) reintenta los que quedaron en `awaiting_deploy`; (3) marca como `expired` los borradores con más de 48 h sin respuesta; (4) avisa si al token de LinkedIn le quedan ≤ 10 días; (5) los lunes pide material; (6) los domingos envía el reporte semanal |
+| Cron diario 13:00 UTC (8:00 Bogotá) | `GET /api/cron/daily` | Valida `CRON_SECRET` y luego: (1) publica los hilos con `scheduled_for` vencido; (2) reintenta los que quedaron en `awaiting_deploy`; (3) marca como `expired` los borradores con más de 48 h sin respuesta; (4) avisa si al token de LinkedIn le quedan ≤ 10 días; (5) los lunes pide material y, entre 2026-12-07 y 2027-03-07, dice el foco de la semana del plan de 3 meses (`agent/plan.ts`); (6) los domingos envía el reporte semanal |
 
 `vercel.json`:
 ```json

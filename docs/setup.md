@@ -188,7 +188,7 @@ Si cambias la foto o el símbolo: `pnpm wallet-assets` regenera las imágenes de
 - Reintenta los artículos cuyo deploy no respondió.
 - Marca como expirado lo que lleva más de 48 h sin respuesta.
 - Avisa si el token de LinkedIn vence en 10 días o menos.
-- Los lunes te pide material; los domingos te manda el resumen semanal.
+- Los lunes te pide material (del 7 de dic. de 2026 al 7 de mar. de 2027 dice además el foco de la semana del plan de 3 meses, `agent/plan.ts`); los domingos te manda el resumen semanal.
 
 ## Si algo falla
 
