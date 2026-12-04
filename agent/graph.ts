@@ -106,11 +106,11 @@ function isListMarker(text: string, at: number, n: string, partStartsText: boole
 
 /**
  * Reemplaza en la prosa las cifras que no aparecen en el material verificable por [DATO?: cifra].
- * El código queda intacto.
+ * El código y los enlaces quedan intactos.
  */
 export function markUnknownNumbers(text: string, known: Set<string>): { text: string; unknown: string[] } {
   const unknown: string[] = [];
-  const parts = text.split(/(```[\s\S]*?```|`[^`\n]+`|\[DATO\?[^\]]*\])/g);
+  const parts = text.split(/(```[\s\S]*?```|`[^`\n]+`|\[DATO\?[^\]]*\]|https?:\/\/\S+)/g);
   const out = parts
     .map((part, i) => {
       if (i % 2 === 1) return part; // código o marcador existente
@@ -133,8 +133,8 @@ export function restoreKnownNumbers(text: string, known: Set<string>): string {
 
 /**
  * Trazabilidad de las afirmaciones: una afirmación de las notas del autor es suya; una de material
- * externo cuenta como respaldada solo si cita una fuente real y, si tiene cifras, la cifra está en esa fuente
- * y la fuente da un respaldo (código, prueba, documento o cita). Lo demás queda sin fuente.
+ * externo cuenta como respaldada solo si cita una fuente real y, si tiene cifras, una de las fuentes citadas
+ * las trae todas y la afirmación da un respaldo (código, prueba, documento o cita). Lo demás queda sin fuente.
  */
 export function traceClaims(raw: RawClaim[], sources: SourceDoc[]): Claim[] {
   const byId = new Map(sources.map((s) => [s.id, s]));
@@ -145,7 +145,7 @@ export function traceClaims(raw: RawClaim[], sources: SourceDoc[]): Claim[] {
     const inText = (s: SourceDoc) => nums.every((n) => numbersIn(s.text).includes(n));
     let status: Claim["status"] = "unsourced";
     if (cited.some((s) => s.trust === "author" && (!numeric || inText(s)))) status = "author";
-    else if (cited.length && cited.every((s) => !numeric || inText(s)) && (!numeric || c.support !== "none")) status = "sourced";
+    else if (cited.length && (!numeric || cited.some(inText)) && (!numeric || c.support !== "none")) status = "sourced";
     return { text: c.text, sources: cited.map((s) => s.id), status, numeric };
   });
 }

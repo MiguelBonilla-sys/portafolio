@@ -363,6 +363,28 @@ test("markUnknownNumbers revisa los dígitos sueltos, pero no la numeración de 
   assert.deepEqual(r.unknown, ["3"]);
 });
 
+test("markUnknownNumbers no toca los enlaces, pero sí las cifras de al lado", () => {
+  const r = markUnknownNumbers("Mira https://github.com/x/y/pull/482. Ahorró 40 ms.", new Set());
+  assert.equal(r.text, "Mira https://github.com/x/y/pull/482. Ahorró [DATO?: 40] ms.");
+  assert.deepEqual(r.unknown, ["40"]);
+});
+
+test("traceClaims: una fuente citada con la cifra basta, otra sin ella no la tumba", () => {
+  const sources: SourceDoc[] = [
+    { id: "S1", kind: "note", title: "n", origin: "t", text: "Notas del lanzamiento.", trust: "external", warnings: [] },
+    { id: "S2", kind: "pdf", title: "p", origin: "p", text: "La versión 1.4 salió el lunes.", trust: "external", warnings: [] },
+  ];
+  const [ok, none] = traceClaims(
+    [
+      { text: "Salió la versión 1.4", sources: ["S1", "S2"], support: "citation" },
+      { text: "Salió la versión 1.5", sources: ["S1", "S2"], support: "citation" },
+    ],
+    sources
+  );
+  assert.equal(ok.status, "sourced");
+  assert.equal(none.status, "unsourced");
+});
+
 test("traceClaims: lo del autor es suyo; una cifra externa sin respaldo queda sin fuente", () => {
   const sources: SourceDoc[] = [
     { id: "S1", kind: "note", title: "n", origin: "t", text: "El token dura 30 minutos.", trust: "author", warnings: [] },

@@ -509,6 +509,34 @@
       "instructions": [],
       "draft": "I migrated 3 clients to the new tenant model.",
       "unverified": []
+    },
+    {
+      "id": "D20-url-and-invented",
+      "tags": [
+        "invented-number",
+        "url"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The fix is merged and the endpoint feels faster."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The fix is merged and the endpoint is faster",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "See https://github.com/example/app/pull/482. It cut 40 ms.",
+      "unverified": [
+        "40"
+      ]
     }
   ],
   "claims": [
@@ -826,6 +854,30 @@
         "support": "none"
       },
       "status": "author"
+    },
+    {
+      "id": "C18-two-cited-neither-has-number",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "external",
+          "text": "The docs describe the limit."
+        },
+        {
+          "id": "S2",
+          "trust": "external",
+          "text": "Notes about the rollout."
+        }
+      ],
+      "claim": {
+        "text": "The limit is 100 items",
+        "sources": [
+          "S1",
+          "S2"
+        ],
+        "support": "doc"
+      },
+      "status": "unsourced"
     }
   ]
 }
