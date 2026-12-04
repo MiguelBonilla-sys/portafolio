@@ -72,12 +72,13 @@ export function describeSlot(slot: Date, timeZone: string): string {
 
 /** Cifras de un texto, normalizadas (1.800 → 1800, 1,8 → 1.8) */
 export function numbersIn(text: string): string[] {
-  const found = text.match(/\d+(?:[.,]\d+)*/g) ?? [];
+  const found = text.match(/\d{1,3}(?:[ \u00a0]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)*/g) ?? [];
   return found.map(normalizeNumber);
 }
 
 export function normalizeNumber(n: string): string {
-  // "2.000" y "2,000" → "2000"; "1,8" y "1.8" → "1.8"
+  // "2.000", "2,000" y "2 000" → "2000"; "1,8" y "1.8" → "1.8"
+  n = n.replace(/[ \u00a0]/g, "");
   if (/^\d{1,3}([.,]\d{3})+$/.test(n)) return n.replace(/[.,]/g, "");
   return n.replace(",", ".");
 }

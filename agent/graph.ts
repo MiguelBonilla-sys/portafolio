@@ -95,26 +95,32 @@ export function blockers(s: Pick<State, "lint" | "missingFacts" | "seo">): strin
   return out;
 }
 
-/** Un dígito solo al inicio de línea seguido de "." o ")": numeración, no una cifra */
+/**
+ * Una cifra en la prosa: "2.000", "2 000", "1,8", "500ms", "3x", "v0.99". Sigue fuera lo que lleva letras
+ * pegadas que no son una unidad ("2FA", "k8s", "OAuth2") y lo que sigue a una letra ("S1", "H2").
+ */
+const FIGURE = /(?:(?<![\w.,])|(?<=\bv))(?:\d{1,3}(?:[ \u00a0]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)*)(?=(?:ms|min|[kmgt]b|[smhxk])?(?!\w))/gi;
+
+/** Un dígito solo al inicio de línea (o tras "##") seguido de "." o ")": numeración, no una cifra */
 function isListMarker(text: string, at: number, n: string, partStartsText: boolean): boolean {
   if (!/^\d$/.test(n)) return false;
   const lineStart = text.lastIndexOf("\n", at - 1) + 1;
   // Un fragmento que empieza tras código en línea no empieza una línea
   if (lineStart === 0 && !partStartsText) return false;
-  return /^[ \t]*$/.test(text.slice(lineStart, at)) && /^[.)]\s/.test(text.slice(at + n.length));
+  return /^[ \t]*(?:#{1,6}[ \t]+)?$/.test(text.slice(lineStart, at)) && /^[.)]\s/.test(text.slice(at + n.length));
 }
 
 /**
  * Reemplaza en la prosa las cifras que no aparecen en el material verificable por [DATO?: cifra].
- * El código y los enlaces quedan intactos.
+ * El código, los enlaces y las rutas de imagen quedan intactos.
  */
 export function markUnknownNumbers(text: string, known: Set<string>): { text: string; unknown: string[] } {
   const unknown: string[] = [];
-  const parts = text.split(/(```[\s\S]*?```|`[^`\n]+`|\[DATO\?[^\]]*\]|https?:\/\/\S+)/g);
+  const parts = text.split(/(```[\s\S]*?```|`[^`\n]+`|\[DATO\?[^\]]*\]|https?:\/\/\S+|\]\([^)\s]+)/g);
   const out = parts
     .map((part, i) => {
       if (i % 2 === 1) return part; // código o marcador existente
-      return part.replace(/(?<![\w.,])\d+(?:[.,]\d+)*(?![\w])/g, (n, at: number) => {
+      return part.replace(FIGURE, (n, at: number) => {
         const norm = normalizeNumber(n);
         // Pasan las cifras del material verificable y los números de lista ("1. ", "2) ")
         if (known.has(norm) || isListMarker(part, at, n, i === 0)) return n;
@@ -128,7 +134,7 @@ export function markUnknownNumbers(text: string, known: Set<string>): { text: st
 
 /** Quita los marcadores [DATO?: n] cuya cifra ya está en el material conocido. */
 export function restoreKnownNumbers(text: string, known: Set<string>): string {
-  return text.replace(/\[DATO\?:\s*([\d.,]+)\]/g, (m, n: string) => (known.has(normalizeNumber(n)) ? n : m));
+  return text.replace(/\[DATO\?:\s*(\d[\d.,\u00a0 ]*)\]/g, (m, n: string) => (known.has(normalizeNumber(n)) ? n : m));
 }
 
 /**

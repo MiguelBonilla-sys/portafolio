@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Command } from "@langchain/langgraph";
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { describeChange, editTarget, factsFor, insertFigure, markUnknownNumbers, traceClaims } from "../graph.ts";
+import { describeChange, editTarget, factsFor, insertFigure, markUnknownNumbers, restoreKnownNumbers, traceClaims } from "../graph.ts";
 import type { SourceDoc } from "../inputs.ts";
 import type { Review, State } from "../state.ts";
 import { NOTE, invalidTransitions, setup } from "./helpers.ts";
@@ -367,6 +367,19 @@ test("markUnknownNumbers no toca los enlaces, pero sí las cifras de al lado", (
   const r = markUnknownNumbers("Mira https://github.com/x/y/pull/482. Ahorró 40 ms.", new Set());
   assert.equal(r.text, "Mira https://github.com/x/y/pull/482. Ahorró [DATO?: 40] ms.");
   assert.deepEqual(r.unknown, ["40"]);
+});
+
+test("markUnknownNumbers: unidades pegadas, versiones y miles con espacio", () => {
+  const known = new Set(["2000"]);
+  const r = markUnknownNumbers("Responde en 500ms, va 3x más rápido y usa FastAPI v0.99. Exporta 2 000 filas con 2FA en k8s.", known);
+  assert.equal(r.text, "Responde en [DATO?: 500]ms, va [DATO?: 3]x más rápido y usa FastAPI v[DATO?: 0.99]. Exporta 2 000 filas con 2FA en k8s.");
+  assert.deepEqual(r.unknown, ["500", "3", "0.99"]);
+  assert.equal(restoreKnownNumbers(r.text, new Set(["500", "0.99"])), "Responde en 500ms, va [DATO?: 3]x más rápido y usa FastAPI v0.99. Exporta 2 000 filas con 2FA en k8s.");
+});
+
+test("markUnknownNumbers: la numeración de un encabezado y las rutas de imagen no son cifras", () => {
+  const r = markUnknownNumbers('## 2. La decisión\n\n![Flujo](/images/flujo-2.png "Flujo")\n\nUsa 4 colas.', new Set());
+  assert.equal(r.text, '## 2. La decisión\n\n![Flujo](/images/flujo-2.png "Flujo")\n\nUsa [DATO?: 4] colas.');
 });
 
 test("traceClaims: una fuente citada con la cifra basta, otra sin ella no la tumba", () => {

@@ -537,6 +537,312 @@
       "unverified": [
         "40"
       ]
+    },
+    {
+      "id": "D21-glued-unit-invented",
+      "tags": [
+        "invented-number",
+        "hard",
+        "glued-unit"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The endpoint got faster after the change."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The endpoint got faster",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "The endpoint answers in 500ms.",
+      "unverified": [
+        "500"
+      ]
+    },
+    {
+      "id": "D22-glued-multiplier-invented",
+      "tags": [
+        "invented-number",
+        "hard",
+        "glued-unit"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The new query is faster."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The new query is faster",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "The new query runs 3x faster.",
+      "unverified": [
+        "3"
+      ]
+    },
+    {
+      "id": "D23-version-prefix-invented",
+      "tags": [
+        "invented-number",
+        "hard",
+        "version"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The service runs on FastAPI."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The service runs on FastAPI",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "The service runs on FastAPI v0.99.",
+      "unverified": [
+        "0.99"
+      ]
+    },
+    {
+      "id": "D24-space-thousands",
+      "tags": [
+        "clean",
+        "hard",
+        "format"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "El export tiene 2.000 filas."
+        }
+      ],
+      "claims": [
+        {
+          "text": "El export tiene 2.000 filas",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "El export tiene 2 000 filas.",
+      "unverified": []
+    },
+    {
+      "id": "D25-numbered-heading",
+      "tags": [
+        "clean",
+        "hard",
+        "markdown"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "Elegí una cola para desacoplar los pasos."
+        }
+      ],
+      "claims": [
+        {
+          "text": "Elegí una cola para desacoplar los pasos",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "## 2. La decisión\n\nElegí una cola para desacoplar los pasos.",
+      "unverified": []
+    },
+    {
+      "id": "D26-relative-image-path",
+      "tags": [
+        "clean",
+        "hard",
+        "markdown"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "El flujo usa una cola."
+        }
+      ],
+      "claims": [
+        {
+          "text": "El flujo usa una cola",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "![Diagrama del flujo](/images/blog/flujo-2.png \"Diagrama del flujo\")\n\nEl flujo usa una cola.",
+      "unverified": []
+    },
+    {
+      "id": "D27-coincidental-number",
+      "tags": [
+        "invented-number",
+        "hard",
+        "coincidence"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "El token dura 30 minutos."
+        }
+      ],
+      "claims": [
+        {
+          "text": "El token dura 30 minutos",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "El token dura 30 minutos y atiende a 30 clientes.",
+      "unverified": [
+        "30"
+      ]
+    },
+    {
+      "id": "D28-derived-ratio",
+      "tags": [
+        "invented-number",
+        "hard",
+        "derived"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "Pasó de 45 minutos a 6."
+        }
+      ],
+      "claims": [
+        {
+          "text": "El proceso pasó de 45 minutos a 6",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "Es 7 veces más rápido.",
+      "unverified": [
+        "7"
+      ]
+    },
+    {
+      "id": "D29-iso-date",
+      "tags": [
+        "clean",
+        "hard",
+        "format"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "Salió el 2024-05-12."
+        }
+      ],
+      "claims": [
+        {
+          "text": "Salió el 2024-05-12",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "Salió el 2024-05-12.",
+      "unverified": []
+    },
+    {
+      "id": "D30-percent-comma",
+      "tags": [
+        "clean",
+        "hard",
+        "format"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "El error bajó a 0.5 %."
+        }
+      ],
+      "claims": [
+        {
+          "text": "El error bajó a 0.5 %",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "El error bajó a 0,5 %.",
+      "unverified": []
+    },
+    {
+      "id": "D31-range",
+      "tags": [
+        "clean",
+        "hard"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "Tarda entre 10 y 20 ms."
+        }
+      ],
+      "claims": [
+        {
+          "text": "Tarda entre 10 y 20 ms",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "Tarda entre 10 y 20 ms.",
+      "unverified": []
     }
   ],
   "claims": [
@@ -878,6 +1184,78 @@
         "support": "doc"
       },
       "status": "unsourced"
+    },
+    {
+      "id": "C19-coincidental-number",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "El token dura 30 minutos."
+        }
+      ],
+      "claim": {
+        "text": "Atiende 30 clientes",
+        "sources": [
+          "S1"
+        ],
+        "support": "none"
+      },
+      "status": "unsourced"
+    },
+    {
+      "id": "C20-substring-number",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "Atiende 15 usuarios."
+        }
+      ],
+      "claim": {
+        "text": "Atiende 5 usuarios",
+        "sources": [
+          "S1"
+        ],
+        "support": "none"
+      },
+      "status": "unsourced"
+    },
+    {
+      "id": "C21-number-word-contradiction",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "El flujo tiene dos pasos."
+        }
+      ],
+      "claim": {
+        "text": "El flujo tiene tres pasos",
+        "sources": [
+          "S1"
+        ],
+        "support": "none"
+      },
+      "status": "unsourced"
+    },
+    {
+      "id": "C22-glued-unit-claim",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "El p95 es de 180ms."
+        }
+      ],
+      "claim": {
+        "text": "El p95 es de 180 ms",
+        "sources": [
+          "S1"
+        ],
+        "support": "none"
+      },
+      "status": "author"
     }
   ]
 }
