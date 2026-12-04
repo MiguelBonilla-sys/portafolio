@@ -12,6 +12,7 @@
 | SEO técnico y navegadores con IA | 🟢 Lighthouse móvil: SEO 100, accesibilidad 100, buenas prácticas 100, rendimiento 97 |
 | Fase 2: Content Engine (LangGraph.js, Telegram, LinkedIn, GitHub, cron, IndexNow) | 🟡 Variables configuradas en producción (2026-10-23: el webhook responde 401 sin secreto, no 503). Ampliado en `docs/phase-2/`: entradas PDF/Markdown/imagen/URL, propuesta conversacional, aprobación por versión y canal, visuales por código. Aún no ha publicado contenido real |
 | Fase 3: carruseles PDF, evals, reporte semanal | 🟢 Código listo. El caso de estudio se escribe tras 4 semanas de uso real |
+| Migración a perfil Hermes `lux` (2026-11-30) | 🟡 Lado repo preparado. Faltan rotar `AGENT_INBOX_TOKEN` (ahora abre también los borradores), el despliegue y un chat propio para `lux`. Ver `docs/setup.md` §11 |
 | Perfil de LinkedIn | 🟡 Textos en `docs/linkedin-profile.md`, falta pegarlos |
 | Línea base de métricas | 🔴 Pendiente (Miguel): `docs/baseline.md` |
 
@@ -80,6 +81,17 @@ Decisiones tomadas tras el devil's advocate:
 | Un servidor aparte para el agente (n8n + Langflow en un VPS) | Más piezas, costo mensual y mantenimiento | LangGraph.js dentro del deploy de Vercel, con estado en Postgres y aprobación con `interrupt()`. LangGraph es además el framework agéntico más pedido en vacantes |
 | Todo en la v1 | Estimación ≈150 h frente a 120 h disponibles | Todo entra, por fases. Los carruseles PDF van en la fase 3, tras un spike |
 | Publicar enlace en el post | Los posts con enlace externo pierden 50–70% de alcance | Post nativo + enlace en el primer comentario |
+
+### Migración a Hermes `lux` (2026-11-30)
+
+`lux` redacta desde su propio chat en el fleet y deja borradores aquí. La revisión y la publicación siguen en el bot del Content Engine, y el diagrama de arriba sigue vigente.
+
+```
+Chat de lux (host) ── redacta ──► PUT /api/agent/drafts/{id} ──► borrador en revisión (Postgres)
+Bot del Content Engine ── /preview id, aprobar ──► GitHub / LinkedIn / IndexNow
+```
+
+El endpoint usa `AGENT_INBOX_TOKEN`. Pendiente: rotarlo antes de desplegar, darle chat y routine semanal a `lux`. El relevo completo del bot (`AGENT_CHAT_OWNER=hermes`) queda como alternativa apagada (`docs/setup.md` §11.3).
 
 ## 4. Fases
 

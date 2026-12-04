@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Command } from "@langchain/langgraph";
+import { chatOwner } from "./chat.ts";
+import { DRAFT_SOURCE_TYPE } from "./drafts.ts";
 import { CHANNEL_LABEL, STATUS_LABEL, WAITING_FOR_AUTHOR, isTerminal, type Channel, type EditorialStatus } from "./editorial.ts";
 import { blockers } from "./graph.ts";
 import { widgetHint } from "../lib/explainers/index.ts";
@@ -54,7 +56,7 @@ Para sumar un archivo a una propuesta, respóndele al mensaje de la propuesta co
 Opciones al empezar: /es (LinkedIn en español), /carrusel (además un carrusel PDF), «con imagen» (el post lleva la portada).`;
 
 export interface Runtime {
-  env: { TELEGRAM_CHAT_ID: string; AGENT_TIMEZONE: string; SITE_URL: string };
+  env: { TELEGRAM_CHAT_ID: string; AGENT_TIMEZONE: string; SITE_URL: string; AGENT_CHAT_OWNER?: string };
   store: ContentStore;
   telegram: TelegramClient;
   graph: {
@@ -197,6 +199,16 @@ export function describeCollection(c: Collection): string {
   ].filter(Boolean);
   if (!parts.length) return "nada todavía";
   return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}`;
+}
+
+/** Packs whole lines into as few messages as possible, each short enough for Telegram not to clip it (lib/telegram.ts) */
+function inMessages(lines: string[], max = 3900): string[] {
+  const out: string[] = [];
+  for (const line of lines) {
+    if (out.length && out[out.length - 1].length + line.length < max) out[out.length - 1] += `\n${line}`;
+    else out.push(line);
+  }
+  return out;
 }
 
 /** Solo el chat privado de Miguel: mismo id de chat y de remitente, y no un bot */
@@ -462,17 +474,23 @@ export function createHandlers(rt: Runtime) {
 
   async function sources(row: ContentRow) {
     const { values } = await snapshot(row.content_id);
+    // The addresses of an agent draft come from outside and get published: the author reads them first
+    const fromAgent = row.source_type === DRAFT_SOURCE_TYPE;
     const src = values.sources ?? [];
     if (!src.length) return void (await tg.sendMessage("Este borrador todavía no tiene fuentes extraídas."));
     const claims = values.claims ?? [];
     const lines = [
       "<b>Fuentes</b>",
-      ...src.map((s) => `${s.id} · ${esc(s.title)} (${s.kind}, ${s.trust === "author" ? "tuya" : "externa"})${s.warnings.length ? ` — ${esc(s.warnings.join("; "))}` : ""}`),
+      ...src.flatMap((s) => [
+        `${s.id} · ${esc(s.title)} (${s.kind}, ${s.trust === "author" ? "tuya" : "externa"})${s.warnings.length ? ` — ${esc(s.warnings.join("; "))}` : ""}`,
+        // Sliced before escaping, so that no single line is longer than a message
+        ...(fromAgent && s.kind === "url" ? s.origin.match(/.{1,700}/g)!.map(esc) : []),
+      ]),
       "",
       `Afirmaciones: ${claims.filter((c) => c.status === "author").length} tuyas, ${claims.filter((c) => c.status === "sourced").length} con fuente, ${claims.filter((c) => c.status === "unsourced").length} sin fuente.`,
       ...claims.filter((c) => c.status === "unsourced").slice(0, 6).map((c) => `· sin fuente: ${esc(c.text)}`),
     ];
-    await tg.sendMessage(lines.join("\n"));
+    for (const text of fromAgent ? inMessages(lines) : [lines.join("\n")]) await tg.sendMessage(text);
   }
 
   /** Antes de publicar: qué versión, qué canales y qué enlaces. El botón lleva el hash de esa versión. */
@@ -481,6 +499,10 @@ export function createHandlers(rt: Runtime) {
     if (waitingAt !== "humanReview") {
       await tg.sendMessage(`Ese borrador está ${STATUS_LABEL[row.status] ?? row.status}; ahora no se puede publicar.`);
       return;
+    }
+    // An agent can rewrite its draft at any time, even halfway: the button only carries a hash that a preview showed
+    if (row.source_type === DRAFT_SOURCE_TYPE && row.previewed_hash !== v.contentHash) {
+      return void (await tg.sendMessage(`Todavía no has visto la versión actual de ese borrador. Revísala con /preview <code>${row.content_id.slice(0, 8)}</code> y publica desde ahí.`));
     }
     const blocking = blockers({ lint: v.lint ?? {}, missingFacts: v.missingFacts ?? [], seo: v.seo ?? null });
     if (blocking.length) {
@@ -779,6 +801,8 @@ export function createHandlers(rt: Runtime) {
   /** Cron diario (13:00 UTC = 8:00 a. m. en Bogotá; ver CRON_UTC_HOUR) */
   async function runDaily(now = new Date()) {
     const report: string[] = [];
+    // With Hermes on the chat nobody can answer this bot: publishing and notices stay, the conversation does not
+    const conversing = chatOwner(rt.env) === "vercel";
     for (const row of await rt.store.dueScheduled(now)) {
       const { values } = await snapshot(row.content_id);
       await resume(row.content_id, { action: "approve", hash: row.content_hash ?? undefined, channels: values.approvedChannels?.length ? values.approvedChannels : undefined });
@@ -788,7 +812,10 @@ export function createHandlers(rt: Runtime) {
       await resume(row.content_id, { action: "retry" });
       report.push(`reintento de deploy: ${row.content_id}`);
     }
-    for (const row of await rt.store.staleAwaiting(new Date(now.getTime() - 48 * 3600_000))) {
+    // A draft waiting for a reply must not expire when the reply cannot arrive (it is still there on rollback)
+    for (const row of conversing ? await rt.store.staleAwaiting(new Date(now.getTime() - 48 * 3600_000)) : []) {
+      // This bot never showed an agent draft to the author, so silence does not mean anything
+      if (row.source_type === DRAFT_SOURCE_TYPE) continue;
       await resume(row.content_id, { action: "expire" });
       report.push(`expirado: ${row.content_id}`);
     }
@@ -805,7 +832,7 @@ export function createHandlers(rt: Runtime) {
     }
 
     const weekday = new Intl.DateTimeFormat("en-US", { timeZone: rt.env.AGENT_TIMEZONE, weekday: "short" }).format(now);
-    if (weekday === "Mon") {
+    if (weekday === "Mon" && conversing) {
       await tg.sendMessage("¿Qué construiste, arreglaste o aprendiste la semana pasada? Mándame notas, un documento o un enlace y te propongo un artículo.");
       report.push("pedido de material");
     }

@@ -31,7 +31,7 @@ const MAX_EDIT_PASSES = 2;
 const DATO = /\[DATO\?[^\]]*\]/g;
 const ALL_CHANNELS: Channel[] = ["blog", "linkedin"];
 
-const blogSchema = z.object({
+export const blogSchema = z.object({
   title: z.string().min(5),
   description: z.string().min(20),
   summary: z.string().min(20),
@@ -60,7 +60,7 @@ const researchSchema = z.object({
   flow: z.object({ title: z.string(), steps: z.array(z.string()) }).nullable().catch(null),
 });
 
-const slidesSchema = z.object({
+export const slidesSchema = z.object({
   slides: z.array(z.object({ title: z.string(), body: z.string() })).min(3).max(10),
 });
 
@@ -203,6 +203,76 @@ export function insertFigure(body: string, markdown: string): string {
 
 /** Explicador interactivo que pide el material ("Widget: id"); null si no pide ninguno o el id no está en la lista */
 export const widgetOf = (s: Pick<State, "sources">) => widgetHint(s.sources.map((x) => x.text).join("\n"));
+
+// ── Deterministic steps shared by the graph and agent/drafts.ts (no I/O) ──
+
+/** Portada siempre; diagrama de flujo solo si el material describe un flujo ordenado */
+export function buildVisuals(s: Pick<State, "research" | "blogEs" | "notices">) {
+  const r = s.research!;
+  const visuals: VisualSpec[] = [
+    {
+      kind: "cover",
+      name: "portada",
+      title: s.blogEs?.title ?? r.topic,
+      category: r.category,
+      kicker: `${CATEGORY_LABEL[r.category].es} · ${ARTICLE_TYPE_LABEL[r.articleType].es}`,
+    },
+  ];
+  const notices: string[] = [];
+  if (r.flow) {
+    const flow: VisualSpec = { kind: "flow", name: "flujo", title: r.flow.title, steps: r.flow.steps };
+    try {
+      renderSvg(flow); // valida que el texto quepa sin recortes
+      visuals.push(flow);
+    } catch (e) {
+      if (!(e instanceof VisualFitError)) throw e;
+      notices.push(`No generé el diagrama de flujo: ${e.message}. Si es importante, envíame una imagen o simplifica los pasos.`);
+    }
+  }
+  return { visuals, notices: [...s.notices, ...notices] };
+}
+
+/** Marca como [DATO?] toda cifra sin fuente verificable y pasa el linter */
+export function checkFacts(s: Pick<State, "claims" | "sources" | "instructions" | "blogEs" | "blogEn" | "linkedin" | "slides">) {
+  const known = knownNumbers(s);
+  const unknown: string[] = [];
+  const fixDraft = (d: BlogDraft | null): BlogDraft | null => {
+    if (!d) return d;
+    const mark = (t: string) => {
+      const r = markUnknownNumbers(t, known);
+      unknown.push(...r.unknown);
+      return r.text;
+    };
+    return {
+      ...d,
+      title: mark(d.title),
+      summary: mark(d.summary),
+      description: mark(d.description),
+      body: mark(d.body),
+      faq: d.faq.map((f) => ({ q: mark(f.q), a: mark(f.a) })),
+    };
+  };
+  const blogEs = fixDraft(s.blogEs);
+  const blogEn = fixDraft(s.blogEn);
+  const li = markUnknownNumbers(s.linkedin, known);
+  const slides = s.slides.map((sl) => ({ title: markUnknownNumbers(sl.title, known).text, body: markUnknownNumbers(sl.body, known).text }));
+  const all = [blogText(blogEs), blogText(blogEn), li.text, ...slides.map((x) => `${x.title} ${x.body}`)].join("\n");
+  const missingFacts = [...new Set(all.match(DATO) ?? [])];
+  const next = { blogEs, blogEn, linkedin: li.text, slides };
+  return { ...next, missingFacts, lint: lintAll(next) };
+}
+
+/** Informe SEO, número de versión siguiente y el hash que una aprobación tiene que repetir */
+export function sealDraft(s: Pick<State, "blogEs" | "blogEn" | "linkedin" | "slides" | "visuals" | "version">) {
+  // Título de imagen siempre: se completa con el alt; un alt que falta bloquea en el informe SEO
+  const titled = (d: BlogDraft | null): BlogDraft | null => (d ? { ...d, body: ensureImageTitles(d.body) } : d);
+  const blogEs = titled(s.blogEs);
+  const blogEn = titled(s.blogEn);
+  const seo = blogEs ? seoReport(blogEs, "es") : null;
+  const version = s.version + 1;
+  const hash = contentHash({ es: blogEs, en: blogEn, li: s.linkedin, slides: s.slides, visuals: s.visuals });
+  return { blogEs, blogEn, seo, version, contentHash: hash, relatedProjects: seo?.relatedProjects ?? [] };
+}
 
 export function buildGraph(deps: AgentDeps) {
   // ── Utilidades de estado ──
@@ -473,75 +543,18 @@ export function buildGraph(deps: AgentDeps) {
     return { slides: r.slides };
   }
 
-  /** Portada siempre; diagrama de flujo solo si el material describe un flujo ordenado */
-  async function buildVisuals(s: State): Promise<Update> {
-    const r = s.research!;
-    const visuals: VisualSpec[] = [
-      {
-        kind: "cover",
-        name: "portada",
-        title: s.blogEs?.title ?? r.topic,
-        category: r.category,
-        kicker: `${CATEGORY_LABEL[r.category].es} · ${ARTICLE_TYPE_LABEL[r.articleType].es}`,
-      },
-    ];
-    const notices: string[] = [];
-    if (r.flow) {
-      const flow: VisualSpec = { kind: "flow", name: "flujo", title: r.flow.title, steps: r.flow.steps };
-      try {
-        renderSvg(flow); // valida que el texto quepa sin recortes
-        visuals.push(flow);
-      } catch (e) {
-        if (!(e instanceof VisualFitError)) throw e;
-        notices.push(`No generé el diagrama de flujo: ${e.message}. Si es importante, envíame una imagen o simplifica los pasos.`);
-      }
-    }
-    return { visuals, notices: [...s.notices, ...notices] };
-  }
-
   // ── Validación ──
 
   async function verifyFacts(s: State): Promise<Update> {
     const st = await to(s, "validating");
-    const known = knownNumbers(s);
-    const unknown: string[] = [];
-    const fixDraft = (d: BlogDraft | null): BlogDraft | null => {
-      if (!d) return d;
-      const mark = (t: string) => {
-        const r = markUnknownNumbers(t, known);
-        unknown.push(...r.unknown);
-        return r.text;
-      };
-      return {
-        ...d,
-        title: mark(d.title),
-        summary: mark(d.summary),
-        description: mark(d.description),
-        body: mark(d.body),
-        faq: d.faq.map((f) => ({ q: mark(f.q), a: mark(f.a) })),
-      };
-    };
-    const blogEs = fixDraft(s.blogEs);
-    const blogEn = fixDraft(s.blogEn);
-    const li = markUnknownNumbers(s.linkedin, known);
-    const slides = s.slides.map((sl) => ({ title: markUnknownNumbers(sl.title, known).text, body: markUnknownNumbers(sl.body, known).text }));
-    const all = [blogText(blogEs), blogText(blogEn), li.text, ...slides.map((x) => `${x.title} ${x.body}`)].join("\n");
-    const missingFacts = [...new Set(all.match(DATO) ?? [])];
-    const next = { blogEs, blogEn, linkedin: li.text, slides };
-    return { ...st, ...next, missingFacts, lint: lintAll(next) };
+    return { ...st, ...checkFacts(s) };
   }
 
   async function validate(s: State): Promise<Update> {
-    // Título de imagen siempre: se completa con el alt; un alt que falta bloquea en el informe SEO
-    const titled = (d: BlogDraft | null): BlogDraft | null => (d ? { ...d, body: ensureImageTitles(d.body) } : d);
-    const blogEs = titled(s.blogEs);
-    const blogEn = titled(s.blogEn);
-    const seo = blogEs ? seoReport(blogEs, "es") : null;
-    const version = s.version + 1;
-    const hash = contentHash({ es: blogEs, en: blogEn, li: s.linkedin, slides: s.slides, visuals: s.visuals });
-    await deps.store.upsert(s.contentId, { version, content_hash: hash });
-    const pr = await progress(s, s.version === 0 ? "Borrador disponible. Validación completada." : `Versión ${version} lista. Validación completada.`);
-    return { ...pr, blogEs, blogEn, seo, version, contentHash: hash, relatedProjects: seo?.relatedProjects ?? [] };
+    const sealed = sealDraft(s);
+    await deps.store.upsert(s.contentId, { version: sealed.version, content_hash: sealed.contentHash });
+    const pr = await progress(s, s.version === 0 ? "Borrador disponible. Validación completada." : `Versión ${sealed.version} lista. Validación completada.`);
+    return { ...pr, ...sealed };
   }
 
   async function evaluate(s: State): Promise<Update> {
@@ -630,7 +643,10 @@ export function buildGraph(deps: AgentDeps) {
       await deps.telegram.sendDocument(pdf, `${s.slug || "carrusel"}.pdf`, "Carrusel");
     }
     const messageId = await deps.telegram.sendMessage(lines.join("\n"), { buttons: reviewButtons(s, blocked) });
-    const st = await to(s, status, { title: s.blogEs?.title ?? r?.topic, preview_message_id: messageId });
+    // One write records what the author has just been shown (see confirmPublish in handlers.ts). It also
+    // brings version and content_hash up to date if a rewrite by agent/drafts.ts stopped before the row
+    const shown = { preview_message_id: messageId, previewed_hash: s.contentHash, version: s.version, content_hash: s.contentHash };
+    const st = await to(s, status, { title: s.blogEs?.title ?? r?.topic, ...shown });
     return { ...st, review: null, changeNote: "" };
   }
 

@@ -1,3 +1,4 @@
+import { chatOwner, chatOwnerProblem, registerWebhook } from "@/agent/chat.ts";
 import { envReport, getEnv } from "@/agent/config.ts";
 import { hasBearer } from "@/agent/lib/auth.ts";
 import { redact } from "@/agent/lib/redact.ts";
@@ -17,30 +18,23 @@ export async function GET(req: Request) {
   const env = envReport();
   if (!env.ok) return Response.json({ ok: false, step: "variables de entorno", problems: env.problems }, { status: 503 });
   const cfg = getEnv();
+  const ownerProblem = chatOwnerProblem(cfg);
+  if (ownerProblem) return Response.json({ ok: false, step: "variables de entorno", problems: [ownerProblem] }, { status: 503 });
 
   const result: Record<string, unknown> = { ok: true };
   try {
     const rt = await getRuntime();
     result.database = "ok (tablas y checkpointer listos)";
 
-    const webhookUrl = `${cfg.SITE_URL}/api/telegram`;
-    const res = await fetch(`https://api.telegram.org/bot${cfg.TELEGRAM_BOT_TOKEN}/setWebhook`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        url: webhookUrl,
-        secret_token: cfg.TELEGRAM_WEBHOOK_SECRET,
-        allowed_updates: ["message", "callback_query"],
-        drop_pending_updates: true,
-      }),
-    });
-    result.telegramWebhook = res.ok ? webhookUrl : `error ${res.status}: ${redact((await res.text()).slice(0, 300))}`;
+    result.telegramWebhook = await registerWebhook(cfg);
 
     const token = await rt.store.kvGet<StoredLinkedInToken>(LINKEDIN_TOKEN_KEY);
     result.linkedin = token ? `conectado, vence el ${formatDateTime(new Date(token.expiresAt), cfg.AGENT_TIMEZONE)}` : `sin conectar: abre ${rt.linkedinAuthUrl()} (vence en 24 h)`;
 
-    await rt.telegram.sendMessage("Content Engine configurado. Escríbeme /help para empezar.");
-    result.telegramTest = "mensaje de prueba enviado";
+    if (chatOwner(cfg) === "vercel") {
+      await rt.telegram.sendMessage("Content Engine configurado. Escríbeme /help para empezar.");
+      result.telegramTest = "mensaje de prueba enviado";
+    }
   } catch (e) {
     result.ok = false;
     result.error = redact((e as Error).message);

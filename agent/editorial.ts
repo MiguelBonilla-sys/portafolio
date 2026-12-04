@@ -33,7 +33,8 @@ const TERMINAL: EditorialStatus[] = ["published", "cancelled", "expired"];
 
 /** Transiciones válidas. failed y cancelled se alcanzan desde cualquier estado no terminal. */
 const NEXT: Record<EditorialStatus, EditorialStatus[]> = {
-  received: ["extracting"],
+  // validating: a draft that arrives already written (agent/drafts.ts)
+  received: ["extracting", "validating"],
   extracting: ["researching", "awaiting_input"],
   researching: ["awaiting_input", "drafting"],
   awaiting_input: ["drafting", "researching", "expired"],

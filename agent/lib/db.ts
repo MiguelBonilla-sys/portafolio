@@ -32,6 +32,7 @@ ALTER TABLE content_log ADD COLUMN IF NOT EXISTS content_hash text;
 ALTER TABLE content_log ADD COLUMN IF NOT EXISTS progress_message_id bigint;
 ALTER TABLE content_log ADD COLUMN IF NOT EXISTS category text;
 ALTER TABLE content_log ADD COLUMN IF NOT EXISTS published_channels jsonb;
+ALTER TABLE content_log ADD COLUMN IF NOT EXISTS previewed_hash text;
 CREATE INDEX IF NOT EXISTS content_log_status_idx ON content_log (status, scheduled_for);
 ${Object.entries(LEGACY_STATUS)
   .map(([from, to]) => `UPDATE content_log SET status = '${to}' WHERE status = '${from}';`)
@@ -83,9 +84,13 @@ export type ContentStatus = EditorialStatus;
 export interface ContentRow {
   content_id: string;
   status: EditorialStatus;
+  /** Where the piece came from: telegram_*, agent_inbox or agent_draft */
+  source_type?: string;
   title: string | null;
   scheduled_for: string | null;
   preview_message_id: number | null;
+  /** content_hash of the last preview sent to the author; only saving a preview writes it */
+  previewed_hash?: string | null;
   progress_message_id?: number | null;
   version?: number;
   content_hash?: string | null;

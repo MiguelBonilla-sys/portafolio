@@ -97,15 +97,19 @@ El token de LinkedIn dura 60 días. El cron diario te avisa por Telegram 10 día
 - **Desarrollar** abre el borrador con ese texto marcado como material externo (sus cifras no cuentan como tuyas). Si ya tienes un borrador activo o estás juntando material, no lo toca: la idea sigue pendiente y te avisa. La publicación pide la misma confirmación de siempre.
 - **Descartar** la marca como descartada.
 
-Para activarlo, genera un token y guárdalo en Vercel como `AGENT_INBOX_TOKEN`:
+Con `AGENT_CHAT_OWNER=hermes` (§11) el aviso se sigue enviando, pero sus botones no responden y la idea queda pendiente.
+
+Para activarlo, genera un token y guárdalo en Vercel como `AGENT_INBOX_TOKEN`. Ese mismo token abre `PUT /api/agent/drafts/{id}` (§11.2): con él se ponen ideas en cola y se crean o reescriben los borradores del propio agente, nunca se aprueba ni se publica.
 
 ```bash
 openssl rand -hex 24   # AGENT_INBOX_TOKEN
 ```
 
-La variable es opcional. Sin ella, el endpoint responde 404 y el resto del agente funciona igual. También responde 404, y deja el error en el log, si el token tiene menos de 16 caracteres o es igual a `ADMIN_SECRET`: nunca reutilices ese secreto.
+La variable es opcional. Sin ella, los dos endpoints responden 404 y el resto del agente funciona igual. También responden 404, y dejan el error en el log, si el token tiene menos de 16 caracteres o es igual a `ADMIN_SECRET`: nunca reutilices ese secreto.
 
-Para rotarlo, genera uno nuevo, cámbialo en Vercel y en el sistema que llama, y redespliega. El anterior deja de valer con el deploy.
+Para rotarlo, genera uno nuevo, cámbialo en Vercel y en cada sistema que llama, y redespliega. El anterior deja de valer con el deploy.
+
+> **Rota el token antes de desplegar el endpoint de borradores.** Si la variable ya está en Vercel, el despliegue lo abre de inmediato con el valor actual, y ese valor pasa a permitir más de lo que permitía. Rótalo también siempre que haya salido de Vercel y del sistema que llama (por ejemplo, pegado en un chat).
 
 ```
 curl -X POST https://mangel14.dev/api/agent/inbox \
@@ -189,6 +193,122 @@ Si cambias la foto o el símbolo: `pnpm wallet-assets` regenera las imágenes de
 - Marca como expirado lo que lleva más de 48 h sin respuesta.
 - Avisa si el token de LinkedIn vence en 10 días o menos.
 - Los lunes te pide material; los domingos te manda el resumen semanal.
+
+Con `AGENT_CHAT_OWNER=hermes` (§11) el cron sigue publicando lo programado, reintentando deploys, avisando del token de LinkedIn y mandando el resumen del domingo. Deja de marcar borradores como expirados y de pedir material los lunes.
+
+## 11. Perfil Hermes `lux` (migración)
+
+Opcional. Un perfil Hermes llamado `lux`, que corre en su propio host, redacta artículos y posts y los deja como borradores aquí. El repo conserva la publicación determinista y los endpoints para ese agente. El perfil, su chat y sus routines se configuran fuera de este repo.
+
+> **Estado.** El endpoint de borradores usa `AGENT_INBOX_TOKEN` (§8.1). Antes de desplegarlo, rota ese token. Después falta darle a `lux` un chat propio en el host.
+
+### 11.1 Cómo se conectan
+
+```
+Chat propio de lux (bot del fleet) ──► lux redacta ──► PUT /api/agent/drafts/{id}
+                                                          │ comprobaciones deterministas
+Bot del Content Engine ◄── /preview id ── borrador en revisión humana (Postgres)
+        └── aprobar ──► GitHub / LinkedIn / IndexNow
+```
+
+- `lux` usa el bot de su fleet, no el del Content Engine. No se toca el webhook y `AGENT_CHAT_OWNER` queda sin definir.
+- Revisas y publicas donde siempre: escribe `/preview` y los primeros 8 caracteres del `id` en el bot del Content Engine. Ese bot no avisa cuando llega un borrador; `/drafts` los lista.
+- Los borradores del agente no expiran.
+- Cada vez que el agente crea o reescribe un borrador, «publica» y `/publish` piden revisar primero la versión actual con `/preview`. La confirmación sale solo para la versión exacta que te mostró la última vista previa, también si un envío del agente falló a medias o sigue en curso.
+- El cron de Vercel sigue igual, incluida la petición de material del lunes.
+
+### 11.2 Borradores desde `lux`
+
+`PUT /api/agent/drafts/{id}` crea el borrador `{id}` (un UUID que elige el agente) o lo reescribe. Usa el mismo hilo del grafo y la misma fila de `content_log` que un borrador hecho en Vercel, y lo deja en pausa en la revisión humana. No llama al modelo, no envía mensajes y no puede aprobar ni publicar. Se autentica con `Authorization: Bearer $AGENT_INBOX_TOKEN` (§8.1).
+
+```json
+{
+  "category": "backend",
+  "article_type": "case-study",
+  "blog_es": { "title": "…", "description": "…", "summary": "…", "tags": ["FastAPI"], "faq": [], "body": "## …" },
+  "blog_en": { "title": "…", "description": "…", "summary": "…", "tags": ["FastAPI"], "faq": [], "body": "## …" },
+  "linkedin": "…",
+  "linkedin_lang": "en",
+  "linkedin_media": "none",
+  "sources": [{ "id": "S1", "title": "README", "url": "https://example.com/repo", "text": "El token dura 30 minutos." }],
+  "claims": [{ "text": "El token dura 30 minutos", "sources": ["S1"], "support": "doc" }]
+}
+```
+
+- `category` y `article_type` usan los valores de `lib/taxonomy.ts`. `linkedin_lang` (`en` por defecto), `linkedin_media` (`none` por defecto o `card`), `url` y `slides` (3 a 10, activa el carrusel) son opcionales.
+- `support` es `code`, `test`, `doc`, `citation` o `none`.
+- Cada cifra del texto (salvo las de un solo dígito y las que van dentro de código) necesita una afirmación con `support` distinto de `none`, y todas las fuentes que cite deben contenerla en su `text`. Las demás salen como `[DATO?: n]` y bloquean el borrador.
+- Las fuentes del agente son siempre externas. Su `url` debe ser `https` y sin credenciales. La comprobación es contra el `text` enviado, no contra la `url`: revisa las fuentes antes de publicar. En estos borradores, `/sources id` muestra la dirección completa de cada fuente con `url` (en varios mensajes si no cabe en uno). Solo las fuentes con `url` aparecen en el artículo.
+- Se rechazan con 400, sin guardar nada: un campo que no está en el esquema (también dentro de `blog_es`, `blog_en`, `faq` o `slides`; el tipo de artículo va solo en `article_type`) y una afirmación que cite un `id` de fuente que no enviaste. Al publicar siguen valiendo los límites del artículo: se conservan como máximo 5 etiquetas y 70 caracteres de título, y una descripción de más de 170 caracteres se recorta.
+- Solo se reescriben borradores creados por este endpoint que estén `awaiting_review` o `blocked`. Cada reescritura sube la versión y anula los botones de aprobación anteriores. Reemplaza también los cambios de texto que hayas pedido en el chat.
+
+| Respuesta | Significado |
+|---|---|
+| 201 / 200 | Creado o reescrito: `id`, `status`, `version`, `content_hash`, `blockers`, `missing_facts` |
+| 400 | `id`, JSON o esquema inválido. `fields` lista los campos; un campo desconocido se indica con el objeto que lo contiene (`blog_es`, `slides.2`) y uno en la raíz del cuerpo no aporta ninguna ruta a `fields`; una cita a una fuente no enviada se indica como `claims.0.sources` |
+| 401 | Falta el token o es incorrecto |
+| 404 | `AGENT_INBOX_TOKEN` sin configurar o mal configurado |
+| 409 | `busy` (se está procesando) o `not_editable` (con su `status`) |
+| 413 | Más de 512 KB |
+| 429 | Más de 30 envíos en una hora |
+| 500 | Error interno. El borrador puede haber quedado a medias: vuelve a enviarlo. Lo que se publique tiene que haber salido antes en una vista previa |
+
+No hay un endpoint para consultar el estado: el `status` se conoce en la respuesta de cada envío.
+
+**Routine semanal (en el host).** Que `lux` pregunte los lunes a las 8:00 a. m. de Bogotá (`0 13 * * 1` en UTC) qué construiste, arreglaste o aprendiste, redacte el artículo y el post con tus respuestas y envíe el borrador con la fuente de cada cifra. Vercel pide material ese mismo día: sin el relevo completo tendrás las dos preguntas.
+
+### 11.3 Relevo completo del bot (alternativa)
+
+Hace que el gateway de Hermes tome el bot del Content Engine y que Vercel deje de conversar. Úsalo solo si tu fleet permite compartir ese bot: si su regla es tener un bot propio, quédate con 11.1. Está apagado por defecto.
+
+#### La frontera
+
+| Conversacional (se apaga con la variable) | Se queda en Vercel |
+|---|---|
+| `POST /api/telegram`: mensajes, comandos y botones | `GET /api/cron/daily`: programados, reintentos de deploy, aviso del token, resumen semanal |
+| Registro del webhook y mensaje de prueba en `/api/agent/setup` | Resto de `/api/agent/setup`: tablas, diagnóstico, enlace de LinkedIn |
+| Petición de material del lunes y vencimiento a las 48 h | OAuth de LinkedIn, GitHub, IndexNow |
+
+El grafo de LangGraph y `PostgresSaver` **no** se apagan: los pasos de publicación (`publishBlog`, `waitDeploy`, `publishLinkedIn`, `indexNow`) son nodos del mismo grafo. La variable apaga la entrada conversacional, así que en ese modo Vercel no llama al modelo. Las variables `LLM_*` siguen siendo obligatorias.
+
+#### Variable
+
+| Variable | Valor | Efecto |
+|---|---|---|
+| `AGENT_CHAT_OWNER` | sin definir o `vercel` | Comportamiento actual |
+| `AGENT_CHAT_OWNER` | `hermes` | Vercel responde 200 al webhook sin procesarlo y no registra el webhook |
+
+Cualquier otro valor se comporta como `vercel`, y `/api/agent/setup` responde 503 para no quitarle el chat a Hermes por un error de escritura.
+
+El gateway de `lux` necesita el token del bot (`TELEGRAM_BOT_TOKEN`) y debe responder solo a tu chat id. Deja las variables de Telegram en Vercel: se usan para los avisos de publicación y para el rollback.
+
+#### Cambiar el canal
+
+1. Deja listo el perfil `lux` en el host.
+2. Mueve el webhook. Si el gateway usa long polling, borra el webhook (Telegram no entrega `getUpdates` mientras exista uno). Si usa webhook propio, regístralo con `setWebhook` hacia su URL.
+
+   ```bash
+   curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/deleteWebhook"
+   curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getWebhookInfo"   # comprueba a dónde quedó
+   ```
+
+3. En Vercel agrega `AGENT_CHAT_OWNER=hermes` y redespliega.
+4. Corre `/api/agent/setup` (§8): `telegramWebhook` debe decir `sin cambios`.
+
+Lo que no funciona mientras Hermes atiende el chat:
+- Los botones de los mensajes que envía Vercel (Reintentar, vista previa, Desarrollar y Descartar) no responden.
+- Un post de LinkedIn que falle queda en pausa hasta volver a Vercel. Los deploys pendientes sí se reintentan con el cron.
+- No se puede aprobar ni programar un borrador. Lo programado antes del cambio sí se publica.
+
+#### Rollback
+
+Sirve para deshacer el relevo y, mientras dure, es la única forma de publicar un borrador.
+
+1. Detén el gateway de `lux` o quítale el canal de Telegram. Si sigue activo, puede volver a quitar el webhook.
+2. En Vercel borra `AGENT_CHAT_OWNER` (o pon `vercel`) y redespliega.
+3. Corre `/api/agent/setup` (§8): vuelve a registrar el webhook y descarta los mensajes pendientes.
+4. El mismo día, antes del cron de las 8:00 a. m., escribe `/drafts` y `/preview id` en cada borrador que quieras conservar. Un borrador hecho en el chat de Vercel y sin actividad en 48 h expira en el siguiente cron; `/preview` reinicia el plazo. Los borradores del agente no expiran.
+5. Aprueba desde la vista previa como siempre.
 
 ## Si algo falla
 
