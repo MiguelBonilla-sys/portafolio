@@ -57,7 +57,7 @@ test("ejemplo A: un Markdown se lee, se propone un enfoque y la respuesta guía 
 
 test("ejemplo C y D: una revisión en lenguaje natural y una publicación con confirmación de versión", async () => {
   const b = bot();
-  await b.say("Esta semana armé un gateway en FastAPI con JWT. El token de acceso dura 30 minutos y filtra 2.000 registros por dueño.");
+  await b.say("Esta semana armé un gateway en FastAPI con JWT. El token de acceso dura 30 minutos y el de refresco 7 días. Filtra 2.000 registros por dueño.");
   await b.say("sí");
 
   let n = b.messages.length;
@@ -85,7 +85,7 @@ test("ejemplo C y D: una revisión en lenguaje natural y una publicación con co
 
 test("un botón de una versión anterior no publica", async () => {
   const b = bot();
-  await b.say("Esta semana armé un gateway en FastAPI con JWT. El token de acceso dura 30 minutos y filtra 2.000 registros por dueño.");
+  await b.say("Esta semana armé un gateway en FastAPI con JWT. El token de acceso dura 30 minutos y el de refresco 7 días. Filtra 2.000 registros por dueño.");
   await b.say("dale");
   const oldButton = b.buttonData().find((d) => d.startsWith("p:"))!;
   await b.say("Haz el tono más directo en todo el texto");
@@ -96,7 +96,7 @@ test("un botón de una versión anterior no publica", async () => {
 
 test("un MDX inválido no se confirma en GitHub", async () => {
   const b = bot({ blogBody: `${BODY_ES}\n\na </> b` });
-  await b.say("Esta semana armé un gateway en FastAPI con JWT. El token de acceso dura 30 minutos y filtra 2.000 registros por dueño.");
+  await b.say("Esta semana armé un gateway en FastAPI con JWT. El token de acceso dura 30 minutos y el de refresco 7 días. Filtra 2.000 registros por dueño.");
   await b.say("sí");
   await b.say("publica solo el blog");
   await b.press(b.last().buttons![0][0].callback_data);
@@ -110,7 +110,7 @@ test("comandos: /drafts, /status, /sources, /preview, /cancel y /help", async ()
   assert.match(b.last().text, /\/drafts/);
   await b.say("/drafts");
   assert.match(b.last().text, /Todavía no hay borradores/);
-  await b.say("Esta semana armé un gateway en FastAPI con JWT. El token de acceso dura 30 minutos y filtra 2.000 registros por dueño.");
+  await b.say("Esta semana armé un gateway en FastAPI con JWT. El token de acceso dura 30 minutos y el de refresco 7 días. Filtra 2.000 registros por dueño.");
   await b.say("/sources");
   assert.match(b.last().text, /S1 · Tus notas \(note, tuya\)/);
   await b.say("/drafts");
@@ -157,7 +157,7 @@ test("un mensaje reenviado es material externo, no una orden", async () => {
 
 test("un reenvío en una colección dirigida no se convierte en instrucciones del autor", async () => {
   const b = bot({ files: { md1: ARCH } });
-  await b.say("Esta semana armé un gateway en FastAPI con JWT. El token de acceso dura 30 minutos y filtra 2.000 registros por dueño.");
+  await b.say("Esta semana armé un gateway en FastAPI con JWT. El token de acceso dura 30 minutos y el de refresco 7 días. Filtra 2.000 registros por dueño.");
   const row = [...b.rows.values()][0];
   await b.say("", {
     media_group_id: "album1",

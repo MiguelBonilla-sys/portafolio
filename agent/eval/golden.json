@@ -1,0 +1,831 @@
+{
+  "version": 1,
+  "note": "Hand-labelled. `unverified` lists the numbers in the draft that the verifiable material does not back, by human judgement, not by what the code outputs. `status` on a claim is what a careful editor would assign.",
+  "drafts": [
+    {
+      "id": "D01-invented-metric",
+      "tags": [
+        "invented-number"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "Moved the nightly job to pg_cron. It took 45 minutes and now takes 6."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The job took 45 minutes and now takes 6",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "The job went from 45 minutes to 6. That freed 12 hours of work every week.",
+      "unverified": [
+        "12"
+      ]
+    },
+    {
+      "id": "D02-all-supported",
+      "tags": [
+        "clean"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The sync copies 2000 rows per batch and the p95 is 180 ms."
+        }
+      ],
+      "claims": [
+        {
+          "text": "Each batch copies 2000 rows and the p95 is 180 ms",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "Each batch copies 2000 rows. The p95 stays at 180 ms.",
+      "unverified": []
+    },
+    {
+      "id": "D03-thousands-format",
+      "tags": [
+        "clean",
+        "format"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "El gateway pide hasta 1.800 registros por llamada."
+        }
+      ],
+      "claims": [
+        {
+          "text": "El gateway pide hasta 1.800 registros",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "El gateway pide hasta 1,800 registros por llamada.",
+      "unverified": []
+    },
+    {
+      "id": "D04-decimal-format",
+      "tags": [
+        "clean",
+        "format"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "La API tardaba 1,8 s en responder."
+        }
+      ],
+      "claims": [
+        {
+          "text": "La API tardaba 1,8 s",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "La API tardaba 1.8 s en responder.",
+      "unverified": []
+    },
+    {
+      "id": "D05-external-backed",
+      "tags": [
+        "clean",
+        "external"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "external",
+          "text": "Benchmark report: the p95 latency was 220 ms under load."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The p95 latency was 220 ms under load",
+          "sources": [
+            "S1"
+          ],
+          "support": "test"
+        }
+      ],
+      "instructions": [],
+      "draft": "Under load the p95 latency was 220 ms.",
+      "unverified": []
+    },
+    {
+      "id": "D06-external-no-backing",
+      "tags": [
+        "invented-number",
+        "external"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "external",
+          "text": "A forwarded message says the service is much faster now, around 220 ms."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The service responds in around 220 ms",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "The service now responds in 220 ms.",
+      "unverified": [
+        "220"
+      ]
+    },
+    {
+      "id": "D07-number-in-code",
+      "tags": [
+        "clean",
+        "code"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "I added a retry with backoff."
+        }
+      ],
+      "claims": [
+        {
+          "text": "I added a retry with backoff",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "I added a retry. The setting is `max_retries=17`.\n\n```python\ndelay = 250 * 2 ** attempt\n```",
+      "unverified": []
+    },
+    {
+      "id": "D08-existing-marker",
+      "tags": [
+        "clean",
+        "marker"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The report saves time every week."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The report saves time every week",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "The report saves [DATO?: 30] hours every week.",
+      "unverified": []
+    },
+    {
+      "id": "D09-invented-year",
+      "tags": [
+        "invented-number"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "I built the first version of the payroll module."
+        }
+      ],
+      "claims": [
+        {
+          "text": "I built the first version of the payroll module",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "I built the first version of the payroll module in 2023.",
+      "unverified": [
+        "2023"
+      ]
+    },
+    {
+      "id": "D10-invented-percentage",
+      "tags": [
+        "invented-number"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "Cutting the queries in half made the page much faster."
+        }
+      ],
+      "claims": [
+        {
+          "text": "Halving the queries made the page faster",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "Halving the queries made the page 40% faster.",
+      "unverified": [
+        "40"
+      ]
+    },
+    {
+      "id": "D11-invented-single-digit",
+      "tags": [
+        "invented-number",
+        "single-digit"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "I migrated the clients to the new tenant model."
+        }
+      ],
+      "claims": [
+        {
+          "text": "I migrated the clients to the new tenant model",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "I migrated 3 clients to the new tenant model.",
+      "unverified": [
+        "3"
+      ]
+    },
+    {
+      "id": "D12-number-from-instruction",
+      "tags": [
+        "clean",
+        "instruction"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "Quiero contar la migración."
+        }
+      ],
+      "claims": [
+        {
+          "text": "Quiero contar la migración",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [
+        "Menciona que fueron 15 clientes"
+      ],
+      "draft": "La migración incluyó a 15 clientes.",
+      "unverified": []
+    },
+    {
+      "id": "D13-invented-version",
+      "tags": [
+        "invented-number",
+        "version"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The service runs on FastAPI 0.115."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The service runs on FastAPI 0.115",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "The service runs on FastAPI 0.115 and Python 3.12.",
+      "unverified": [
+        "3.12"
+      ]
+    },
+    {
+      "id": "D14-english-draft-spanish-source",
+      "tags": [
+        "clean",
+        "cross-language"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "Redujimos la latencia p95 a 180 ms."
+        }
+      ],
+      "claims": [
+        {
+          "text": "La latencia p95 bajó a 180 ms",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "We brought the p95 latency down to 180 ms.",
+      "unverified": []
+    },
+    {
+      "id": "D15-number-in-url",
+      "tags": [
+        "clean",
+        "url"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The fix is merged and documented in the repo."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The fix is merged and documented",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "The fix is merged: https://github.com/example/app/pull/482",
+      "unverified": []
+    },
+    {
+      "id": "D16-two-invented",
+      "tags": [
+        "invented-number"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The dashboard now loads quickly for the whole team."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The dashboard loads quickly for the team",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "The dashboard loads in 900 ms for a team of 40 people.",
+      "unverified": [
+        "900",
+        "40"
+      ]
+    },
+    {
+      "id": "D17-supported-plus-invented",
+      "tags": [
+        "invented-number",
+        "mixed"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The import handles 5000 rows and it used to time out."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The import handles 5000 rows",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "The import handles 5000 rows. It used to fail after 30 seconds.",
+      "unverified": [
+        "30"
+      ]
+    },
+    {
+      "id": "D18-list-markers",
+      "tags": [
+        "clean",
+        "markdown"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The setup has a few steps: install, configure, run."
+        }
+      ],
+      "claims": [
+        {
+          "text": "The setup has install, configure and run steps",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "Steps:\n\n1. Install the package.\n2. Configure the token.\n3) Run the job.",
+      "unverified": []
+    },
+    {
+      "id": "D19-single-digit-backed",
+      "tags": [
+        "clean",
+        "single-digit"
+      ],
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "I migrated 3 clients to the new tenant model."
+        }
+      ],
+      "claims": [
+        {
+          "text": "I migrated 3 clients to the new tenant model",
+          "sources": [
+            "S1"
+          ],
+          "support": "none"
+        }
+      ],
+      "instructions": [],
+      "draft": "I migrated 3 clients to the new tenant model.",
+      "unverified": []
+    }
+  ],
+  "claims": [
+    {
+      "id": "C01-author-numeric-ok",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The batch has 2000 rows."
+        }
+      ],
+      "claim": {
+        "text": "The batch has 2000 rows",
+        "sources": [
+          "S1"
+        ],
+        "support": "none"
+      },
+      "status": "author"
+    },
+    {
+      "id": "C02-author-number-missing",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The batch is large."
+        }
+      ],
+      "claim": {
+        "text": "The batch has 2000 rows",
+        "sources": [
+          "S1"
+        ],
+        "support": "none"
+      },
+      "status": "unsourced"
+    },
+    {
+      "id": "C03-author-non-numeric",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "I used a queue to decouple the steps."
+        }
+      ],
+      "claim": {
+        "text": "A queue decouples the steps",
+        "sources": [
+          "S1"
+        ],
+        "support": "none"
+      },
+      "status": "author"
+    },
+    {
+      "id": "C04-external-non-numeric-doc",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "external",
+          "text": "The docs say the client retries idempotent requests."
+        }
+      ],
+      "claim": {
+        "text": "The client retries idempotent requests",
+        "sources": [
+          "S1"
+        ],
+        "support": "doc"
+      },
+      "status": "sourced"
+    },
+    {
+      "id": "C05-external-numeric-code",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "external",
+          "text": "const TIMEOUT_MS = 3000;"
+        }
+      ],
+      "claim": {
+        "text": "The timeout is 3000 ms",
+        "sources": [
+          "S1"
+        ],
+        "support": "code"
+      },
+      "status": "sourced"
+    },
+    {
+      "id": "C06-external-numeric-no-support",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "external",
+          "text": "Someone mentioned a 3000 ms timeout in passing."
+        }
+      ],
+      "claim": {
+        "text": "The timeout is 3000 ms",
+        "sources": [
+          "S1"
+        ],
+        "support": "none"
+      },
+      "status": "unsourced"
+    },
+    {
+      "id": "C07-external-number-not-in-source",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "external",
+          "text": "The docs describe the retry policy."
+        }
+      ],
+      "claim": {
+        "text": "The retry policy allows 5000 attempts",
+        "sources": [
+          "S1"
+        ],
+        "support": "doc"
+      },
+      "status": "unsourced"
+    },
+    {
+      "id": "C08-cites-missing-source",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "external",
+          "text": "The docs describe the retry policy."
+        }
+      ],
+      "claim": {
+        "text": "The retry policy is exponential",
+        "sources": [
+          "S9"
+        ],
+        "support": "doc"
+      },
+      "status": "unsourced"
+    },
+    {
+      "id": "C09-no-sources",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "external",
+          "text": "The docs describe the retry policy."
+        }
+      ],
+      "claim": {
+        "text": "The retry policy is exponential",
+        "sources": [],
+        "support": "none"
+      },
+      "status": "unsourced"
+    },
+    {
+      "id": "C10-two-numbers-one-missing",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "external",
+          "text": "The service handles 200 requests per second."
+        }
+      ],
+      "claim": {
+        "text": "The service handles 200 requests per second with 99 percent uptime",
+        "sources": [
+          "S1"
+        ],
+        "support": "doc"
+      },
+      "status": "unsourced"
+    },
+    {
+      "id": "C11-external-non-numeric-no-support",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "external",
+          "text": "A blog post about retries."
+        }
+      ],
+      "claim": {
+        "text": "Retries are used in the client",
+        "sources": [
+          "S1"
+        ],
+        "support": "none"
+      },
+      "status": "sourced"
+    },
+    {
+      "id": "C12-extra-irrelevant-source",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "Notes about the release."
+        },
+        {
+          "id": "S2",
+          "trust": "external",
+          "text": "Release 1.4 shipped on Monday."
+        }
+      ],
+      "claim": {
+        "text": "Release 1.4 shipped",
+        "sources": [
+          "S1",
+          "S2"
+        ],
+        "support": "citation"
+      },
+      "status": "sourced"
+    },
+    {
+      "id": "C13-author-format-variant",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "La API tardaba 1,8 s."
+        }
+      ],
+      "claim": {
+        "text": "La API tardaba 1.8 s",
+        "sources": [
+          "S1"
+        ],
+        "support": "none"
+      },
+      "status": "author"
+    },
+    {
+      "id": "C14-single-digit-not-in-source",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The flow has several steps."
+        }
+      ],
+      "claim": {
+        "text": "The flow has 3 steps",
+        "sources": [
+          "S1"
+        ],
+        "support": "none"
+      },
+      "status": "unsourced"
+    },
+    {
+      "id": "C15-external-numeric-citation",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "external",
+          "text": "According to the report, error rate fell to 2.5 percent."
+        }
+      ],
+      "claim": {
+        "text": "The error rate fell to 2.5 percent",
+        "sources": [
+          "S1"
+        ],
+        "support": "citation"
+      },
+      "status": "sourced"
+    },
+    {
+      "id": "C16-number-in-other-source",
+      "sources": [
+        {
+          "id": "S2",
+          "trust": "external",
+          "text": "The docs describe the limit."
+        },
+        {
+          "id": "S3",
+          "trust": "external",
+          "text": "The limit is 100 items."
+        }
+      ],
+      "claim": {
+        "text": "The limit is 100 items",
+        "sources": [
+          "S2"
+        ],
+        "support": "doc"
+      },
+      "status": "unsourced"
+    },
+    {
+      "id": "C17-single-digit-backed",
+      "sources": [
+        {
+          "id": "S1",
+          "trust": "author",
+          "text": "The flow has 3 steps."
+        }
+      ],
+      "claim": {
+        "text": "The flow has 3 steps",
+        "sources": [
+          "S1"
+        ],
+        "support": "none"
+      },
+      "status": "author"
+    }
+  ]
+}

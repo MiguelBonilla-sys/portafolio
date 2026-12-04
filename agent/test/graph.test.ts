@@ -353,8 +353,14 @@ test("un id de explicador desconocido se ignora: ni bloque en el artículo ni ca
 
 test("markUnknownNumbers respeta el código y las cifras conocidas", () => {
   const r = markUnknownNumbers("Tarda 30 min.\n\n```js\nconst x = 999;\n```\nAhorró 12 horas. Versión 3.", new Set(["30"]));
-  assert.equal(r.text, "Tarda 30 min.\n\n```js\nconst x = 999;\n```\nAhorró [DATO?: 12] horas. Versión 3.");
-  assert.deepEqual(r.unknown, ["12"]);
+  assert.equal(r.text, "Tarda 30 min.\n\n```js\nconst x = 999;\n```\nAhorró [DATO?: 12] horas. Versión [DATO?: 3].");
+  assert.deepEqual(r.unknown, ["12", "3"]);
+});
+
+test("markUnknownNumbers revisa los dígitos sueltos, pero no la numeración de listas", () => {
+  const r = markUnknownNumbers("Pasos:\n\n1. Instala.\n 2) Configura.\n\nMigré 3 clientes y usé `x 4. y` con 5 pruebas.", new Set(["5"]));
+  assert.equal(r.text, "Pasos:\n\n1. Instala.\n 2) Configura.\n\nMigré [DATO?: 3] clientes y usé `x 4. y` con 5 pruebas.");
+  assert.deepEqual(r.unknown, ["3"]);
 });
 
 test("traceClaims: lo del autor es suyo; una cifra externa sin respaldo queda sin fuente", () => {

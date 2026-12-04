@@ -95,6 +95,15 @@ export function blockers(s: Pick<State, "lint" | "missingFacts" | "seo">): strin
   return out;
 }
 
+/** Un dígito solo al inicio de línea seguido de "." o ")": numeración, no una cifra */
+function isListMarker(text: string, at: number, n: string, partStartsText: boolean): boolean {
+  if (!/^\d$/.test(n)) return false;
+  const lineStart = text.lastIndexOf("\n", at - 1) + 1;
+  // Un fragmento que empieza tras código en línea no empieza una línea
+  if (lineStart === 0 && !partStartsText) return false;
+  return /^[ \t]*$/.test(text.slice(lineStart, at)) && /^[.)]\s/.test(text.slice(at + n.length));
+}
+
 /**
  * Reemplaza en la prosa las cifras que no aparecen en el material verificable por [DATO?: cifra].
  * El código queda intacto.
@@ -105,10 +114,10 @@ export function markUnknownNumbers(text: string, known: Set<string>): { text: st
   const out = parts
     .map((part, i) => {
       if (i % 2 === 1) return part; // código o marcador existente
-      return part.replace(/(?<![\w.,])\d+(?:[.,]\d+)*(?![\w])/g, (n) => {
+      return part.replace(/(?<![\w.,])\d+(?:[.,]\d+)*(?![\w])/g, (n, at: number) => {
         const norm = normalizeNumber(n);
-        // Versiones de una cifra y números presentes en el material verificable pasan
-        if (known.has(norm) || /^\d$/.test(norm)) return n;
+        // Pasan las cifras del material verificable y los números de lista ("1. ", "2) ")
+        if (known.has(norm) || isListMarker(part, at, n, i === 0)) return n;
         unknown.push(n);
         return `[DATO?: ${n}]`;
       });
@@ -131,7 +140,7 @@ export function traceClaims(raw: RawClaim[], sources: SourceDoc[]): Claim[] {
   const byId = new Map(sources.map((s) => [s.id, s]));
   return raw.map((c) => {
     const cited = c.sources.map((id) => byId.get(id)).filter((s): s is SourceDoc => Boolean(s));
-    const nums = numbersIn(c.text).filter((n) => !/^\d$/.test(n));
+    const nums = numbersIn(c.text);
     const numeric = nums.length > 0;
     const inText = (s: SourceDoc) => nums.every((n) => numbersIn(s.text).includes(n));
     let status: Claim["status"] = "unsourced";
@@ -150,7 +159,7 @@ export function factsFor(s: Pick<State, "claims" | "unsourced" | "instructions">
 }
 
 /** Cifras que se pueden publicar: las del autor y las de afirmaciones con respaldo */
-function knownNumbers(s: Pick<State, "claims" | "sources" | "instructions">): Set<string> {
+export function knownNumbers(s: Pick<State, "claims" | "sources" | "instructions">): Set<string> {
   const known = new Set<string>();
   for (const src of s.sources) if (src.trust === "author") numbersIn(src.text).forEach((n) => known.add(n));
   for (const c of s.claims) if (c.status !== "unsourced") numbersIn(c.text).forEach((n) => known.add(n));
