@@ -63,8 +63,9 @@ test("la experiencia declarada es la misma en todas partes (años, cargos y empl
   const linkedin = read("docs/linkedin-profile.md");
   for (const job of experience.filter((e) => e.type === "work")) {
     const company = job.place.split(" · ")[0];
-    assert.ok(linkedin.includes(`${company} · ${job.title}`), `LinkedIn: ${company} · ${job.title}`);
-    assert.ok(linkedin.includes(job.date.replace(" — ", " – ").replace("Present", "Present")), `LinkedIn: fechas de ${company}`);
+    // Los cargos de una misma empresa van agrupados bajo un solo encabezado de empresa
+    assert.ok(linkedin.includes(`### ${company}`), `LinkedIn: empresa ${company}`);
+    assert.ok(linkedin.includes(`${job.title} · ${job.date.replace(" — ", " – ")}`), `LinkedIn: ${job.title} y sus fechas en ${company}`);
   }
 });
 

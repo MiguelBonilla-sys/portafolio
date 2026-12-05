@@ -1,5 +1,5 @@
 // Programación: horas en formato de 12 horas y la franja real del cron diario.
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CRON_UTC_HOUR, describeSlot, formatDateTime, nextCronSlot, parseBogotaDateTime } from "../lib/text.ts";
@@ -47,7 +47,10 @@ test("CRON_UTC_HOUR coincide con vercel.json", () => {
   assert.equal(cron.schedule, `0 ${CRON_UTC_HOUR} * * *`);
 });
 
-test("programar desde Telegram: pide la hora en 12 horas y dice el día real en que sale", async () => {
+test("programar desde Telegram: pide la hora en 12 horas y dice el día real en que sale", async (t) => {
+  // Las fechas del caso están en noviembre: con el reloj real, al pasar esa fecha el handler las rechaza por estar en el pasado
+  mock.timers.enable({ apis: ["Date"], now: new Date("2026-10-23T15:00:00Z") });
+  t.after(() => mock.timers.reset());
   const ctx = setup();
   const h = createHandlers({
     env: { TELEGRAM_CHAT_ID: "42", AGENT_TIMEZONE: TZ, SITE_URL: "https://mangel14.dev" },
@@ -62,7 +65,7 @@ test("programar desde Telegram: pide la hora en 12 horas y dice el día real en 
     h.handleUpdate({ update_id: u++, callback_query: { id: `cb${u}`, from: { id: 42 }, data, message: { message_id: 1, chat: { id: 42, type: "private" } } } });
 
   // Las cifras del borrador falso están en la nota: nada queda como [DATO?] y se puede programar
-  await say("Esta semana armé un gateway en FastAPI con JWT. El token de acceso dura 30 minutos y filtra 2.000 registros por dueño.");
+  await say("Esta semana armé un gateway en FastAPI con JWT. El token de acceso dura 30 minutos y el de refresco 7 días. Filtra 2.000 registros por dueño.");
   await say("Sí, adelante.");
   const schedule = ctx.messages.flatMap((m) => m.buttons?.flat() ?? []).map((b) => b.callback_data).find((d) => d.startsWith("s:"));
   assert.ok(schedule, "botón de programar");
