@@ -130,3 +130,23 @@ test("project pages keep one H2 per case-study section: the side panels and the 
   }
   assert.ok(h2.length >= 1);
 });
+
+const h2Texts = (html) => [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/gs)].map((m) => decode(m[1].replace(/<[^>]+>/g, "")));
+
+test("no H2 text repeats across the project pages of a language: the section names carry the project", async () => {
+  for (const locale of ["es", "en"]) {
+    const seen = new Map();
+    for (const path of await projectPaths(locale)) {
+      for (const h2 of h2Texts(await (await fetch(BASE + path)).text())) {
+        assert.ok(!seen.has(h2), `${path}: H2 "${h2}" repeats ${seen.get(h2)}`);
+        seen.set(h2, path);
+      }
+    }
+  }
+});
+
+test("the Spanish and English homes share no H2 text", async () => {
+  const es = h2Texts(await (await fetch(`${BASE}/es`)).text());
+  const en = h2Texts(await (await fetch(`${BASE}/en`)).text());
+  assert.deepEqual(es.filter((h2) => en.includes(h2)), []);
+});
