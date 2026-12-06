@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { securityHeaders } from "./lib/security-headers.ts";
+import { PDF_CANONICAL } from "./lib/site-url.ts";
 
 // Un solo dominio canónico: los demás hosts redirigen con 301 conservando la ruta.
 // Las previews de Vercel tienen otros hosts y no se tocan.
@@ -16,6 +18,12 @@ const nextConfig: NextConfig = {
       destination: "https://mangel14.dev/:path*",
       permanent: true,
     }));
+  },
+  async headers() {
+    return [
+      { source: "/:path*", headers: securityHeaders(process.env.NODE_ENV === "production", process.env.VERCEL_ENV === "preview") },
+      { source: "/cv/:file(.+\\.pdf)", headers: [PDF_CANONICAL] },
+    ];
   },
   images: {
     localPatterns: [

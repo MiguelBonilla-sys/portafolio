@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { getFeaturedProjects, getProject, getProjects } from "@/lib/content";
 import { breadcrumbSchema, projectSchema } from "@/lib/jsonld";
+import { metaDescription } from "@/lib/meta-description";
 import OrgText from "@/components/ui/OrgText";
 import { SITE_URL, absoluteUrl, alternatesFor, socialFor } from "@/lib/site";
 import styles from "./project.module.css";
@@ -26,14 +27,16 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/proyecto
   const project = getProject(locale, id);
   if (!project) return {};
   const href = { pathname: "/proyectos/[id]" as const, params: { id } };
+  // The page shows the full description; only the meta tags are cut to what search results display
+  const description = metaDescription(project.description);
   return {
     title: project.title,
-    description: project.description,
+    description,
     alternates: alternatesFor(locale, href),
     // openGraph reemplaza el objeto del layout: hay que repetir imagen, url y tipo
     ...socialFor(locale, href, {
       title: project.title,
-      description: project.description,
+      description,
       // La imagen vive bajo la ruta interna (/proyectos/): el prefijo localizado /projects/ solo cubre la página
       image: `${SITE_URL}/${locale}/proyectos/${id}/opengraph-image`,
       imageAlt: `${project.title}: Miguel Bonilla`,

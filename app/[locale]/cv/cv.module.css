@@ -21,6 +21,11 @@
   line-height: 1.5;
 }
 
+/* A long demo URL (dashdect.mangel.dpdns.org/extension.html) pushed the page 5px wide at 320px; links break only when they do not fit */
+.sheet a {
+  overflow-wrap: anywhere;
+}
+
 .head {
   text-align: center;
   padding-bottom: 1rem;

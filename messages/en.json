@@ -91,6 +91,7 @@
     "unverifiedNote": "This project has no public repository or demo. The description leaves out any result that can't be checked.",
     "case": {
       "overview": "Overview",
+      "overviewOf": "{title}: overview",
       "need": "The need",
       "constraints": "Constraints",
       "solution": "The solution",
@@ -114,6 +115,7 @@
   },
   "blog": {
     "title": "Blog",
+    "metaTitle": "Blog: agents, automation and backend",
     "lede": "Notes on what I build: agents, automation, backend, and what I learn along the way. Every post comes from a real project.",
     "empty": "No posts published yet. The first one is coming soon; in the meantime, take a look at the projects.",
     "emptyCta": "See projects",
@@ -180,7 +182,8 @@
   },
   "card": {
     "title": "Contact card",
-    "metaDescription": "Contact details for Miguel Ángel Bonilla Torres, Full Stack Engineer (Python, React & AI Systems) in Bogotá: email, phone and links. Save it to your phone or Wallet.",
+    "metaTitle": "Digital contact card",
+    "metaDescription": "Contact details for Miguel Ángel Bonilla Torres, Full Stack Engineer in Bogotá: email, phone and links. Save it to your phone or Wallet.",
     "save": "Save contact",
     "google": "Add to Google Wallet",
     "scan": "Scan the code with your phone camera to save the contact.",

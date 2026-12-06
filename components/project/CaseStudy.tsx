@@ -45,7 +45,7 @@ export default async function CaseStudy({ project }: { project: Project }) {
         {present.map((key) => (
           <section key={key} className={styles.section} aria-labelledby={id(key)}>
             <h2 id={id(key)} className={styles.heading}>
-              {t(`case.${key}`)}
+              {key === "overview" ? t("case.overviewOf", { title: project.title }) : t(`case.${key}`)}
             </h2>
             {key === "overview" && <RichText text={overview} />}
             {key === "need" && cs.need && <RichText text={cs.need} />}
