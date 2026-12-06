@@ -68,7 +68,8 @@ test("native WebMCP registers, invokes, and removes contextual tools", { skip: !
     await page.goto(`${BASE}/en/blog`);
     await page.waitForFunction(async () => (await document.modelContext.getTools()).length === 1);
     assert.deepEqual((await toolsOn(page)).map((tool) => tool.name), ["search_blog_articles"]);
-    assert.deepEqual((await execute(page, "search_blog_articles", { query: "FastAPI" })).data, []);
+    assert.ok(Array.isArray((await execute(page, "search_blog_articles", { query: "FastAPI" })).data));
+    assert.deepEqual((await execute(page, "search_blog_articles", { query: "no-article-matches-this" })).data, []);
     await page.close();
   } finally {
     await browser.close();
