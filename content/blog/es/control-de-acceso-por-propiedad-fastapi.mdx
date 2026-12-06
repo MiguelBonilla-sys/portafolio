@@ -1,5 +1,5 @@
 ---
-title: "Control de acceso por propiedad en un gateway FastAPI"
+title: "Acceso por propiedad en un gateway FastAPI"
 description: "Cómo un gateway en FastAPI con JWT decide qué activos ve cada usuario de una API de inventario externa, y qué límites tiene ese diseño."
 summary: "Un gateway en FastAPI recibe el token JWT del usuario, consulta la API de inventario externa y devuelve solo los activos cuyo campo DUEÑO_DE_ACTIVO coincide con el del usuario. Los superusuarios ven todo. La regla vive en el gateway, así la API original no necesita saber quién pregunta."
 date: "2026-12-08"

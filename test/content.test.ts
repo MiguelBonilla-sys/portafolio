@@ -78,6 +78,17 @@ test("un proyecto oculto queda sin evidencia, fuera de destacados y no lo cita n
   }
 });
 
+test("el título de cada artículo cabe en 60 caracteres con el sufijo de la plantilla", () => {
+  // app/[locale]/layout.tsx: template "%s | Miguel Bonilla"; Screaming Frog marca los títulos de más de 60
+  const dir = new URL("../content/blog/", import.meta.url);
+  for (const locale of readdirSync(dir)) {
+    for (const f of readdirSync(new URL(`${locale}/`, dir)).filter((x) => x.endsWith(".mdx"))) {
+      const title = /^title:\s*"(.*)"\s*$/m.exec(readFileSync(new URL(`${locale}/${f}`, dir), "utf8"))?.[1] ?? "";
+      assert.ok(title && `${title} | Miguel Bonilla`.length <= 60, `${locale}/${f}: "${title}" mide ${title.length + 17} con el sufijo`);
+    }
+  }
+});
+
 test("el repositorio con credenciales expuestas no se enlaza mientras siga sin limpiar", () => {
   // docs/phase-2/SECURITY_REMEDIATION.md: se vuelve a enlazar cuando el historial esté purgado y las cuentas rotadas
   const all = JSON.stringify([projectsEs, projectsEn]);
