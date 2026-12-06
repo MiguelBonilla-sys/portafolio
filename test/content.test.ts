@@ -21,6 +21,12 @@ function keys(obj: object, prefix = ""): string[] {
   );
 }
 
+// A link to this site's own home is per language (the bare domain only redirects), so it is compared without the locale; every other link must be identical
+const ownHomeAsLocale = <L extends { demo?: string | null }>(links: L): L => ({
+  ...links,
+  demo: links.demo && links.demo.replace(/^(https:\/\/mangel14\.dev)\/(?:es|en)$/, "$1/{locale}"),
+});
+
 test("los proyectos son los mismos, en el mismo orden y con el mismo estado en ES y EN", () => {
   assert.deepEqual(
     projectsEs.map((p) => p.id),
@@ -30,7 +36,7 @@ test("los proyectos son los mismos, en el mismo orden y con el mismo estado en E
     const en = projectsEn[i];
     assert.equal(es.status, en.status, es.id);
     assert.equal(es.featured, en.featured, es.id);
-    assert.deepEqual(es.links, en.links, es.id);
+    assert.deepEqual(ownHomeAsLocale(es.links), ownHomeAsLocale(en.links), es.id);
     assert.equal(es.tags.length, en.tags.length, `${es.id}: tags`);
     assert.equal(Boolean(es.solves), Boolean(en.solves), `${es.id}: solves`);
   }

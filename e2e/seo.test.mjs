@@ -150,3 +150,19 @@ test("the Spanish and English homes share no H2 text", async () => {
   const en = h2Texts(await (await fetch(`${BASE}/en`)).text());
   assert.deepEqual(es.filter((h2) => en.includes(h2)), []);
 });
+
+test("the bare root only switches language by 307, and nothing links to it", async () => {
+  for (const [accept, target] of [["es-CO,es;q=0.9", "/es"], ["en-US,en;q=0.9", "/en"]]) {
+    const res = await fetch(`${BASE}/`, { redirect: "manual", headers: { "accept-language": accept } });
+    assert.equal(res.status, 307, accept);
+    assert.equal(new URL(res.headers.get("location"), BASE).pathname, target, accept);
+  }
+  // Only the site's own host or a bare "/" counts: links to other domains (coordenadas.co, bikans.com) end in "/" too
+  const bareRoot = /href="(?:https:\/\/mangel14\.dev\/?|\/)"/;
+  for (const path of ["/es", "/en", "/es/blog", "/en/projects"]) {
+    assert.doesNotMatch(await (await fetch(BASE + path)).text(), bareRoot, `${path} links to /`);
+  }
+  const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
+  assert.doesNotMatch(sitemap, /<loc>https?:\/\/[^<\/]+\/?<\/loc>/, "the sitemap lists /");
+  assert.doesNotMatch(sitemap, bareRoot, "the sitemap hreflang points to /");
+});
