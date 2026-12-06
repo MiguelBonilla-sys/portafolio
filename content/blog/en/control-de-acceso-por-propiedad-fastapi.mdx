@@ -1,5 +1,5 @@
 ---
-title: "Ownership-based access control in a FastAPI gateway"
+title: "Ownership-based access in a FastAPI gateway"
 description: "How a FastAPI gateway with JWT decides which assets each user can see from an external inventory API, and where that design reaches its limits."
 summary: "A FastAPI gateway takes the user's JWT, queries the external inventory API and returns only the assets whose DUEÑO_DE_ACTIVO field matches the user's. Superusers see everything. The rule lives in the gateway, so the original API never needs to know who is asking."
 date: "2026-12-08"
