@@ -8,7 +8,7 @@ import { LIMITS } from "./inputs.ts";
 import { signToken } from "./lib/auth.ts";
 import { decrypt } from "./lib/crypto.ts";
 import { createContentStore, type ContentStore } from "./lib/db.ts";
-import { createGitHub } from "./lib/github.ts";
+import { createGitHub, type GitHubClient } from "./lib/github.ts";
 import { pingIndexNow } from "./lib/indexnow.ts";
 import { createLinkedIn, LinkedInAuthError } from "./lib/linkedin.ts";
 import { createLlm, providerFetch, textOf } from "./lib/llm.ts";
@@ -32,6 +32,7 @@ export interface Runtime {
   telegram: TelegramClient;
   graph: ReturnType<typeof compileGraph>;
   linkedinAuthUrl: () => string;
+  github: GitHubClient;
 }
 
 let runtime: Promise<Runtime> | null = null;
@@ -123,5 +124,5 @@ async function build(): Promise<Runtime> {
     now: () => new Date(),
   };
 
-  return { env, store, telegram, graph: compileGraph(deps, checkpointer), linkedinAuthUrl };
+  return { env, store, telegram, graph: compileGraph(deps, checkpointer), linkedinAuthUrl, github: deps.github };
 }

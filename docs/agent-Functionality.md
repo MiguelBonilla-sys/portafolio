@@ -238,14 +238,15 @@ Los botones llevan `callback_data` de menos de 64 bytes con la forma `<acción>:
 
 ## 7. Tareas automáticas (cron)
 
-`/api/cron/daily` corre una vez al día, entre las 8:00 y las 9:00 a. m. de Bogotá (en `vercel.json` es la 1:00 p. m. UTC; el código lo lee de `CRON_UTC_HOUR`), y se protege con `Bearer CRON_SECRET`. Hace cuatro cosas:
+`/api/cron/daily` corre una vez al día, entre las 8:00 y las 9:00 a. m. de Bogotá (en `vercel.json` es la 1:00 p. m. UTC; el código lo lee de `CRON_UTC_HOUR`), y se protege con `Bearer CRON_SECRET`. Hace cinco cosas:
 
 - publica **solo** lo que aprobaste y programaste, con el hash guardado. Al programar, la pieza se guarda en la primera franja del cron que la va a encontrar vencida, y el bot dice cuál es: si pides «2026-11-03 6:30 pm», responde que sale «el miércoles, 4 de noviembre, entre las 8:00 a. m. y las 9:00 a. m.». Las horas siempre van en formato de 12 horas;
 - reintenta los deploys pendientes;
 - vence las propuestas con más de 48 horas sin respuesta;
-- avisa si el token de LinkedIn vence en 10 días o menos.
+- avisa si el token de LinkedIn vence en 10 días o menos;
+- publica los posts escritos a mano que dejaste en `content/blog-schedule.json` (`[{ "slug": "...", "publishAt": "YYYY-MM-DD" }]`). Cuando llega la fecha cambia `draft: true` a `false` (y pone esa fecha) en `content/blog/{es,en}/<slug>.mdx` con un commit a la rama principal, que Vercel despliega, y te manda por Telegram el kit para tu LinkedIn: dónde publicar, un punto de partida tomado del resumen del post, hashtags (máx. 3, de las etiquetas), el primer comentario con el enlace y la lista de revisión. **El texto de LinkedIn no se genera ni se publica: lo escribes tú.** Un post con `[DATO?` no se publica y el bot te avisa. Sin el archivo, o con la lista vacía, no hace nada.
 
-**No existe publicación automática sin aprobación.**
+**No existe publicación automática sin aprobación.** En los posts escritos a mano, la aprobación es la entrada que agregas a `content/blog-schedule.json`.
 
 `/api/agent/setup` (con `Bearer ADMIN_SECRET`) crea las tablas, registra el webhook con su secreto, informa el estado de LinkedIn y manda un mensaje de prueba. Hay que correrlo después de cada deploy que cambie el agente.
 
