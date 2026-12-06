@@ -84,7 +84,7 @@ test("el título de cada artículo cabe en 60 caracteres con el sufijo de la pla
   for (const locale of readdirSync(dir)) {
     for (const f of readdirSync(new URL(`${locale}/`, dir)).filter((x) => x.endsWith(".mdx"))) {
       const title = /^title:\s*"(.*)"\s*$/m.exec(readFileSync(new URL(`${locale}/${f}`, dir), "utf8"))?.[1] ?? "";
-      assert.ok(title && `${title} | Miguel Bonilla`.length <= 60, `${locale}/${f}: "${title}" mide ${title.length + 16} con el sufijo`);
+      assert.ok(title && `${title} | Miguel Bonilla`.length <= 60, `${locale}/${f}: "${title}" mide ${title.length + 17} con el sufijo`);
     }
   }
 });
