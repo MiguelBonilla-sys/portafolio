@@ -452,6 +452,25 @@
     "status": "unverified",
     "description": "Pipeline RAG que ingiere documentos, genera embeddings, recupera el contexto relevante y responde citando las fuentes.",
     "longDescription": "Un pipeline de generación aumentada por recuperación (RAG): ingiere documentos, genera embeddings, recupera el contexto relevante y devuelve respuestas respaldadas con citas.\n\nEstá construido en Python con FastAPI, ChromaDB como base vectorial y modelos locales en Ollama.",
+    "caseStudy": {
+      "need": "Quien guarda su conocimiento en muchos documentos (manuales, políticas, informes) puede buscarlos por palabra clave, pero una búsqueda por palabras no responde una pregunta, y un modelo de lenguaje sin los documentos responde de memoria, sin forma de comprobarlo. Al final se leen archivos enteros o se confía en respuestas que no se pueden verificar.",
+      "solution": "Un asistente que responde preguntas sobre un conjunto propio de documentos y muestra los fragmentos de donde sale cada respuesta, para que quien lee pueda comprobarla. Usa modelos locales con Ollama en lugar de una API externa.",
+      "architecture": {
+        "summary": "Un servicio en Python con FastAPI. ChromaDB es la base vectorial y Ollama sirve los modelos locales.",
+        "flow": [
+          "Ingesta: se sube un documento al servicio FastAPI, que lo limpia y lo divide en fragmentos",
+          "Embeddings: cada fragmento se convierte en un vector con un modelo local servido por Ollama",
+          "Almacenamiento: los vectores se guardan en ChromaDB junto con el documento de origen y la posición de cada fragmento",
+          "Consulta: la pregunta se convierte en vector de la misma forma y ChromaDB devuelve los fragmentos más parecidos",
+          "Respuesta: un modelo local redacta la respuesta usando solo esos fragmentos como contexto",
+          "Citas: la respuesta incluye los fragmentos usados, así que cada afirmación se puede rastrear hasta su fuente"
+        ]
+      },
+      "limitations": [
+        "Es un proyecto de demostración para mostrar la arquitectura, no un sistema que un equipo use en producción.",
+        "Sigue en desarrollo: todavía no tiene repositorio público ni demo en línea."
+      ]
+    },
     "tags": [
       "Python",
       "FastAPI",
@@ -494,6 +513,24 @@
     "status": "unverified",
     "description": "Dashboard full stack que une un tablero kanban, el estado de los deploys de CI/CD vía webhooks y las notificaciones del equipo en una sola interfaz autenticada.",
     "longDescription": "Equipos de desarrollo pequeños suelen repartir su trabajo entre tres o más herramientas sueltas. TaskFlow las junta en una interfaz autenticada: un tablero kanban, el estado de los deploys de CI/CD recibido por webhooks y las notificaciones del equipo.\n\nEl frontend está en React con TypeScript y el backend en FastAPI con PostgreSQL; las actualizaciones en vivo llegan por WebSockets.",
+    "caseStudy": {
+      "need": "Los equipos pequeños de desarrollo suelen repartir su día entre un tablero de tareas, la herramienta de CI/CD que avisa si un despliegue salió bien y un chat donde se acumulan las notificaciones. Nadie ve en un solo lugar qué está en curso, qué se acaba de publicar y qué falló, así que se salta de una herramienta a otra para armar el panorama y un despliegue fallido puede pasar desapercibido hasta que alguien pregunta.",
+      "solution": "Un panel único y autenticado para el equipo: un tablero kanban donde se mueven las tareas entre columnas, un historial con el estado de cada despliegue recibido desde el sistema de CI/CD y un panel de notificaciones con los eventos del equipo. Cada cambio aparece a todas las personas conectadas sin recargar la página.",
+      "architecture": {
+        "summary": "React con TypeScript en el frontend; FastAPI con PostgreSQL en el backend. Los WebSockets mantienen sincronizadas todas las sesiones abiertas.",
+        "flow": [
+          "La persona inicia sesión y el frontend carga el tablero y el historial de despliegues desde la API REST de FastAPI",
+          "Al mover o editar una tarea, el frontend llama a la API, que valida el cambio y lo guarda en PostgreSQL",
+          "El sistema de CI/CD llama a un endpoint de webhook cuando un despliegue empieza, termina o falla; la API valida la llamada y guarda el evento",
+          "Tras cada cambio, la API genera la notificación para el equipo afectado y publica el evento a las conexiones WebSocket abiertas",
+          "El cliente React recibe el evento y actualiza el tablero, el historial y las notificaciones sin recargar"
+        ]
+      },
+      "limitations": [
+        "Es un proyecto de demostración para mostrar la arquitectura, no un sistema que un equipo use en producción.",
+        "Sigue en desarrollo: todavía no tiene repositorio público ni demo en línea."
+      ]
+    },
     "tags": [
       "React",
       "TypeScript",
