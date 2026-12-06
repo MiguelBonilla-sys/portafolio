@@ -1,7 +1,8 @@
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { SITE_URL } from "./site-url";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mangel14.dev").replace(/\/$/, "");
+export { SITE_URL };
 
 type Href = Parameters<typeof getPathname>[0]["href"];
 

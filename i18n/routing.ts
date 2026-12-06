@@ -4,6 +4,9 @@ export const routing = defineRouting({
   locales: ["es", "en"],
   defaultLocale: "es",
   localePrefix: "always",
+  // The HTML <link rel="alternate" hreflang> tags and the sitemap already say this. next-intl's extra
+  // `Link` header repeated it and pointed x-default at "/", which answers 307.
+  alternateLinks: false,
   pathnames: {
     "/": "/",
     "/blog": "/blog",

@@ -3,8 +3,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, PHONE, getExperience, getProjects, getSkills } from "@/lib/content";
+import { breadcrumbSchema } from "@/lib/jsonld";
+import { metaDescription } from "@/lib/meta-description";
+import JsonLd from "@/components/seo/JsonLd";
 import OrgText from "@/components/ui/OrgText";
-import { SITE_URL, alternatesFor, socialFor } from "@/lib/site";
+import { SITE_URL, absoluteUrl, alternatesFor, socialFor } from "@/lib/site";
 import styles from "./cv.module.css";
 
 // Proyectos y orden que lleva el CV (los demás quedan en el portafolio). Solo proyectos con código,
@@ -19,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/cv">): P
   const { locale } = (await params) as { locale: Locale };
   const t = await getTranslations({ locale, namespace: "cv" });
   const title = `${t("title")}: Miguel Ángel Bonilla Torres`;
-  const description = t("summaryText").slice(0, 160);
+  const description = metaDescription(t("summaryText"));
   return {
     title,
     description,
@@ -43,6 +46,12 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
 
   return (
     <div className={`shell ${styles.wrap}`}>
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Miguel Bonilla", url: absoluteUrl(locale, "/") },
+          { name: t("title"), url: absoluteUrl(locale, "/cv") },
+        ])}
+      />
       <div className={styles.toolbar}>
         <a href={`/cv/miguel-bonilla-cv-${locale}.pdf`} className="btn btn-primary" download>
           {t("download")}

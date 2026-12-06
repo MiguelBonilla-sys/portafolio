@@ -5,7 +5,7 @@ import Sigil from "@/components/brand/Sigil";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { CARD } from "@/lib/card";
-import { alternatesFor, socialFor } from "@/lib/site";
+import { absoluteUrl, socialFor } from "@/lib/site";
 import { googleWalletConfig } from "@/lib/wallet";
 import styles from "./card.module.css";
 
@@ -14,11 +14,14 @@ const SHOW_GOOGLE_WALLET = false;
 export async function generateMetadata({ params }: PageProps<"/[locale]/tarjeta">): Promise<Metadata> {
   const { locale } = (await params) as { locale: Locale };
   const t = await getTranslations({ locale, namespace: "card" });
-  const title = `${t("title")}: ${CARD.fullName}`;
+  // The name is already on the card itself; repeating it in the title made it 65 characters.
+  // "Contact card" alone is 29 with the site name, one short of the 30 that search tools expect.
+  const title = t("metaTitle");
   return {
     title,
     description: t("metaDescription"),
-    alternates: alternatesFor(locale, "/tarjeta"),
+    // noindex pages stay out of hreflang sets: a noindex return link makes search engines ignore the pair
+    alternates: { canonical: absoluteUrl(locale, "/tarjeta") },
     ...socialFor(locale, "/tarjeta", { title, description: t("metaDescription") }),
     // Página utilitaria para compartir en persona; el teléfono no necesita más exposición en buscadores
     robots: { index: false, follow: true },

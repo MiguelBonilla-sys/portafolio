@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Miguel Bonilla | Full Stack Engineer · Python, React y sistemas con IA",
-    "description": "Full Stack Engineer en Bogotá con más de 2 años de experiencia profesional. Construyo backends en Python, frontends en React e integraciones con LLM. Abierto a trabajo remoto.",
+    "description": "Full Stack Engineer en Bogotá, más de 2 años de experiencia. Backends en Python, frontends en React e integraciones con LLM. Abierto a trabajo remoto.",
     "ogLocale": "es_CO",
     "ogTag": "Bogotá · Remoto"
   },
@@ -91,6 +91,7 @@
     "unverifiedNote": "Este proyecto no tiene repositorio ni demo públicos. La descripción no incluye resultados que no se puedan revisar.",
     "case": {
       "overview": "Resumen",
+      "overviewOf": "Resumen de {title}",
       "need": "La necesidad",
       "constraints": "Restricciones",
       "solution": "La solución",
@@ -114,6 +115,7 @@
   },
   "blog": {
     "title": "Blog",
+    "metaTitle": "Blog: agentes, automatización y backend",
     "lede": "Notas de lo que construyo: agentes, automatización, backend y lo que aprendo en el camino. Cada artículo sale de un proyecto real.",
     "empty": "Todavía no hay artículos publicados. El primero sale pronto; mientras tanto, mira los proyectos.",
     "emptyCta": "Ver proyectos",
@@ -180,7 +182,8 @@
   },
   "card": {
     "title": "Tarjeta de contacto",
-    "metaDescription": "Contacto de Miguel Ángel Bonilla Torres, Full Stack Engineer (Python, React y sistemas con IA) en Bogotá: correo, teléfono y enlaces. Guárdalo en tu celular o en tu Wallet.",
+    "metaTitle": "Tarjeta de contacto digital",
+    "metaDescription": "Contacto de Miguel Ángel Bonilla Torres, Full Stack Engineer en Bogotá: correo, teléfono y enlaces. Guárdalo en tu celular o en tu Wallet.",
     "save": "Guardar contacto",
     "google": "Agregar a Google Wallet",
     "scan": "Escanea el código con la cámara del celular para guardar el contacto.",

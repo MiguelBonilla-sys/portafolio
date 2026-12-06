@@ -6,7 +6,8 @@ const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, ""
 const executablePath = process.env.WEBMCP_CHROME_PATH;
 
 async function toolsOn(page) {
-  return page.evaluate(async () => document.modelContext.getTools());
+  // Chrome 146+ returns native objects whose fields are prototype getters; they reach Node as {}, so copy the name in the page
+  return page.evaluate(async () => (await document.modelContext.getTools()).map((tool) => ({ name: tool.name })));
 }
 
 async function execute(page, name, input) {
