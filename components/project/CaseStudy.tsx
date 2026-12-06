@@ -89,9 +89,9 @@ export default async function CaseStudy({ project }: { project: Project }) {
       <div className={styles.side}>
         {showToc && (
           <nav className={styles.panel} aria-labelledby="cs-toc">
-            <h2 id="cs-toc" className={styles.panelTitle}>
+            <h3 id="cs-toc" className={styles.panelTitle}>
               {t("case.contents")}
-            </h2>
+            </h3>
             <ol className={styles.toc}>
               {present.map((key) => (
                 <li key={key}>
@@ -102,7 +102,7 @@ export default async function CaseStudy({ project }: { project: Project }) {
           </nav>
         )}
         <div className={styles.panel}>
-          <h2 className={styles.panelTitle}>{t("stack")}</h2>
+          <h3 className={styles.panelTitle}>{t("stack")}</h3>
           <ul className={styles.tags}>
             {project.tags.map((tag) => (
               <li key={tag} className="chip">

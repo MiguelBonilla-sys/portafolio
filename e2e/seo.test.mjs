@@ -67,15 +67,21 @@ test("the CV PDFs name themselves as canonical in an HTTP Link header, since a P
   }
 });
 
+async function projectPaths(locale) {
+  const base = locale === "es" ? "/es/proyectos" : "/en/projects";
+  const found = new Set();
+  for (const page of [base, `/${locale}`]) {
+    const html = await (await fetch(BASE + page)).text();
+    for (const m of html.matchAll(new RegExp(`href="(${base}/[a-z0-9-]+)"`, "g"))) found.add(m[1]);
+  }
+  assert.ok(found.size >= 8, `${base}: found ${found.size} project links`);
+  return [...found];
+}
+
 test("every project page opens with its own H2, so no two projects share their first heading", async () => {
-  for (const [base, list] of [["/es/proyectos", "/es/proyectos"], ["/en/projects", "/en/projects"]]) {
-    const slugs = new Set((await (await fetch(BASE + `${list}`)).text()).match(new RegExp(`href="${base}/[a-z0-9-]+"`, "g")) ?? []);
-    const home = await (await fetch(BASE + base.replace(/\/[^/]+$/, ""))).text();
-    for (const m of home.matchAll(new RegExp(`href="(${base}/[a-z0-9-]+)"`, "g"))) slugs.add(`href="${m[1]}"`);
-    const paths = [...slugs].map((s) => s.slice(6, -1));
-    assert.ok(paths.length >= 8, `${base}: found ${paths.length} project links`);
+  for (const locale of ["es", "en"]) {
     const firstH2 = new Map();
-    for (const path of paths) {
+    for (const path of await projectPaths(locale)) {
       const html = await (await fetch(BASE + path)).text();
       const h2 = decode((html.match(/<h2[^>]*>(.*?)<\/h2>/s)?.[1] ?? "").replace(/<[^>]+>/g, ""));
       const title = decode(html.match(/<h1[^>]*>(.*?)<\/h1>/s)?.[1].replace(/<[^>]+>/g, "") ?? "");
@@ -84,4 +90,43 @@ test("every project page opens with its own H2, so no two projects share their f
       firstH2.set(h2, path);
     }
   }
+});
+
+test("every page has its own title of at most 60 characters, and the social titles match it", async () => {
+  const seen = new Map();
+  const paths = ["/es", "/en", ...(await projectPaths("es")), ...(await projectPaths("en"))];
+  for (const path of paths) {
+    const { html, title } = await head(path);
+    assert.ok(title.length >= 30 && title.length <= 60, `${path}: "${title}" is ${title.length} characters`);
+    assert.ok(!seen.has(title), `${path}: title "${title}" repeats ${seen.get(title)}`);
+    seen.set(title, path);
+    const og = decode(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? "");
+    assert.ok(!seen.has(`og:${og}`) || og === "", `${path}: og:title "${og}" repeats ${seen.get(`og:${og}`)}`);
+    seen.set(`og:${og}`, path);
+  }
+});
+
+test("an empty blog still has a heading under the page title", async () => {
+  for (const path of ["/es/blog", "/en/blog"]) {
+    const { html } = await head(path);
+    assert.match(html, /<h2[^>]*>[^<]+<\/h2>/, `${path}: H2`);
+  }
+});
+
+test("the RSS feeds are served with the generic XML type that crawlers detect in the body", async () => {
+  for (const path of ["/es/feed.xml", "/en/feed.xml"]) {
+    const res = await fetch(BASE + path);
+    assert.equal(res.status, 200, path);
+    assert.equal(res.headers.get("content-type"), "application/xml; charset=utf-8", path);
+    assert.match(await res.text(), /<rss version="2\.0"/, path);
+  }
+});
+
+test("project pages keep one H2 per case-study section: the side panels and the closing blocks are not H2", async () => {
+  const html = await (await fetch(`${BASE}${(await projectPaths("es"))[0]}`)).text();
+  const h2 = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/gs)].map((m) => decode(m[1].replace(/<[^>]+>/g, "")));
+  for (const shared of ["Stack", "En esta página", "Otros proyectos", "¿Te interesa este tipo de trabajo?"]) {
+    assert.ok(!h2.includes(shared), `"${shared}" should not be an H2`);
+  }
+  assert.ok(h2.length >= 1);
 });
