@@ -452,6 +452,25 @@
     "status": "unverified",
     "description": "A RAG pipeline that ingests documents, generates embeddings, retrieves relevant context and returns citation-backed answers.",
     "longDescription": "A retrieval-augmented generation (RAG) pipeline: it ingests documents, generates embeddings, retrieves the relevant context and returns citation-backed answers.\n\nIt is built in Python with FastAPI, ChromaDB as the vector store and local models through Ollama.",
+    "caseStudy": {
+      "need": "Anyone who keeps their knowledge in many documents (manuals, policies, reports) can search them by keyword, but a keyword search does not answer a question, and a language model without the documents answers from memory with no way to check it. In the end people read whole files or trust answers they cannot verify.",
+      "solution": "An assistant that answers questions about a set of your own documents and shows the passages each answer comes from, so the reader can check it. It uses local models through Ollama instead of an outside API.",
+      "architecture": {
+        "summary": "A Python service built with FastAPI. ChromaDB is the vector store and Ollama serves the local models.",
+        "flow": [
+          "Ingestion: a document is uploaded to the FastAPI service, which cleans it and splits it into passages",
+          "Embeddings: each passage is turned into a vector with a local model served by Ollama",
+          "Storage: the vectors are saved in ChromaDB together with the source document and the position of each passage",
+          "Query: the question is turned into a vector the same way and ChromaDB returns the most similar passages",
+          "Answer: a local model writes the answer using only those passages as context",
+          "Citations: the response includes the passages it used, so every claim can be traced back to its source"
+        ]
+      },
+      "limitations": [
+        "It is a demo project that shows the architecture, not a system a team uses in production.",
+        "It is still in development: there is no public repository or hosted demo yet."
+      ]
+    },
     "tags": [
       "Python",
       "FastAPI",
@@ -494,6 +513,24 @@
     "status": "unverified",
     "description": "A full stack dashboard that brings a kanban board, CI/CD deploy status via webhooks and team notifications into one authenticated interface.",
     "longDescription": "Small dev teams often juggle three or more disconnected tools. TaskFlow brings them into one authenticated interface: a kanban board, CI/CD deploy status received through webhooks, and team notifications.\n\nThe frontend is React with TypeScript and the backend is FastAPI with PostgreSQL; live updates arrive over WebSockets.",
+    "caseStudy": {
+      "need": "Small development teams usually split their day between a task board, the CI/CD tool that says whether a deploy worked and a chat where notifications pile up. Nobody sees in one place what is in progress, what just shipped and what failed, so people switch between tools to piece the picture together and a failed deploy can go unnoticed until someone asks.",
+      "solution": "A single authenticated dashboard for the team: a kanban board where tasks move between columns, a history with the status of each deploy received from the CI/CD system, and a notification panel with the team's events. Every change shows up for everyone connected without reloading the page.",
+      "architecture": {
+        "summary": "React with TypeScript on the frontend; FastAPI with PostgreSQL on the backend. WebSockets keep every open session in sync.",
+        "flow": [
+          "The user signs in and the frontend loads the board and the deploy history from the FastAPI REST API",
+          "Moving or editing a task makes the frontend call the API, which validates the change and saves it in PostgreSQL",
+          "The CI/CD system calls a webhook endpoint when a deploy starts, finishes or fails; the API validates the call and stores the event",
+          "After each change, the API creates the notification for the affected team and publishes the event to the open WebSocket connections",
+          "The React client receives the event and updates the board, the history and the notifications without a reload"
+        ]
+      },
+      "limitations": [
+        "It is a demo project that shows the architecture, not a system a team uses in production.",
+        "It is still in development: there is no public repository or hosted demo yet."
+      ]
+    },
     "tags": [
       "React",
       "TypeScript",
