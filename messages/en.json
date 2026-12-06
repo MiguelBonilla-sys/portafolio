@@ -127,6 +127,8 @@
     "minutes": "{count} min read",
     "faq": "FAQ",
     "sources": "Sources",
+    "toc": "In this post",
+    "process": "Drafted with the help of an AI agent from my own projects. I review and approve every post before it is published.",
     "back": "Back to the blog",
     "otherLang": "Leer en español",
     "rss": "RSS",

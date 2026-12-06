@@ -9,6 +9,8 @@ import { logError, toPublicError } from "./lib/redact.ts";
 import { callback, esc, parseCallback, type TelegramClient, type TelegramMessage, type TelegramUpdate } from "./lib/telegram.ts";
 import { describeSlot, parseBogotaDateTime } from "./lib/text.ts";
 import { planMessage, planWeek } from "./plan.ts";
+import { publishDuePostsSafely } from "./scheduled-posts.ts";
+import type { GitHubClient } from "./lib/github.ts";
 import type { Review, State } from "./state.ts";
 
 // Telegram como mesa de edición: comandos para lo explícito y conversación para lo demás.
@@ -63,6 +65,8 @@ export interface Runtime {
     getState(config: unknown): Promise<{ values: Partial<State>; next: string[] }>;
   };
   linkedinAuthUrl: () => string;
+  /** Needed to publish the hand-written posts scheduled in content/blog-schedule.json; without it the daily cron skips them */
+  github?: GitHubClient;
 }
 
 const config = (contentId: string) => ({ configurable: { thread_id: contentId }, recursionLimit: 80 });
@@ -792,6 +796,10 @@ export function createHandlers(rt: Runtime) {
     for (const row of await rt.store.staleAwaiting(new Date(now.getTime() - 48 * 3600_000))) {
       await resume(row.content_id, { action: "expire" });
       report.push(`expirado: ${row.content_id}`);
+    }
+
+    if (rt.github) {
+      report.push(...(await publishDuePostsSafely({ github: rt.github, telegram: tg, siteUrl: rt.env.SITE_URL, timezone: rt.env.AGENT_TIMEZONE }, now)));
     }
 
     const token = await rt.store.kvGet<{ expiresAt: string }>("linkedin_token");

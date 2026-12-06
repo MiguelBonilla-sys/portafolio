@@ -5,6 +5,7 @@ import BlastRadius from "./BlastRadius";
 import RestoreCheck from "./RestoreCheck";
 import SecretRotation from "./SecretRotation";
 import UpdateDay from "./UpdateDay";
+import WidgetOutline from "./WidgetOutline";
 import { isWidgetId, type WidgetId } from "./ids";
 
 const WIDGETS: Record<WidgetId, (props: { locale: Locale }) => ReactElement> = {
@@ -19,5 +20,10 @@ const WIDGETS: Record<WidgetId, (props: { locale: Locale }) => ReactElement> = {
 export function renderWidget(id: string, locale: Locale): ReactElement | null {
   if (!isWidgetId(id)) return null;
   const Widget = WIDGETS[id];
-  return <Widget locale={locale} />;
+  return (
+    <>
+      <Widget locale={locale} />
+      <WidgetOutline id={id} locale={locale} />
+    </>
+  );
 }

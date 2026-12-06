@@ -41,6 +41,13 @@ export type Post = Omit<z.infer<typeof frontmatterSchema>, "category" | "pillar"
 
 const showDrafts = process.env.NODE_ENV === "development" || process.env.SHOW_DRAFTS === "true";
 
+// docs/content-style-guide.md: a pending-data marker blocks approval, so a published post must not carry one
+const PENDING_DATA = /\[DATO\?/;
+
+export function assertNoPendingData(raw: string, file: string): void {
+  if (PENDING_DATA.test(raw)) throw new Error(`${file} no es borrador pero aún tiene un marcador [DATO?]: complétalo o márcalo como draft: true`);
+}
+
 function readLocale(locale: Locale): Post[] {
   const dir = path.join(BLOG_DIR, locale);
   if (!fs.existsSync(dir)) return [];
@@ -61,6 +68,7 @@ function readLocale(locale: Locale): Post[] {
       if (`${parsed.data.slug}.mdx` !== file) {
         throw new Error(`content/blog/${locale}/${file}: el slug debe coincidir con el nombre del archivo`);
       }
+      if (!parsed.data.draft) assertNoPendingData(raw, `content/blog/${locale}/${file}`);
       const category = parsed.data.category ?? (parsed.data.pillar ? LEGACY_PILLAR[parsed.data.pillar] : undefined);
       if (!category) throw new Error(`content/blog/${locale}/${file}: falta category`);
       const { pillar: _legacy, ...fields } = parsed.data;

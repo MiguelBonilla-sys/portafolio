@@ -97,3 +97,26 @@
     font-size: 1.0625rem;
   }
 }
+
+.outline {
+  margin: 0.75rem 0 1.75rem;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.outline summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.outlineLabel {
+  margin-top: 0.75rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.outline ol {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}

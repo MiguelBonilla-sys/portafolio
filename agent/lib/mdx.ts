@@ -1,6 +1,7 @@
 import matter from "gray-matter";
 import { serialize } from "next-mdx-remote/serialize";
 import { frontmatterSchema } from "../../lib/blog.ts";
+import { slugifyHeading, uniqueHeadingId } from "../../lib/headings.ts";
 import { linkOrgsMarkdown } from "../../lib/orgs.ts";
 import { decodeEntities } from "./html.ts";
 import { UserFacingError } from "./redact.ts";
@@ -77,7 +78,30 @@ function blogMdxSafety() {
   };
 }
 
-export const blogMdxOptions = { remarkPlugins: [blogMdxSafety] };
+interface HastNode {
+  type: string;
+  tagName?: string;
+  properties?: Record<string, unknown>;
+  value?: string;
+  children?: HastNode[];
+}
+
+/** h2 and h3 get an id derived from their text (same rule as the contents list: lib/headings.ts) */
+function headingIds() {
+  return (tree: unknown) => {
+    const seen = new Map<string, number>();
+    const textOf = (node: HastNode): string => node.value ?? node.children?.map(textOf).join("") ?? "";
+    const visit = (node: HastNode): void => {
+      if (node.type === "element" && (node.tagName === "h2" || node.tagName === "h3")) {
+        node.properties = { ...node.properties, id: uniqueHeadingId(slugifyHeading(textOf(node)), seen) };
+      }
+      node.children?.forEach(visit);
+    };
+    visit(tree as HastNode);
+  };
+}
+
+export const blogMdxOptions = { remarkPlugins: [blogMdxSafety], rehypePlugins: [headingIds] };
 
 export async function validateBlogMdx(mdx: string): Promise<void> {
   try {

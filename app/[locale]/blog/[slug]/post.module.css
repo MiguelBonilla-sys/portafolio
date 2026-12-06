@@ -113,6 +113,33 @@
   color: var(--ink);
 }
 
+.process {
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.toc {
+  margin: 2rem 0 0;
+  padding: 1rem 1.25rem;
+  border: var(--border);
+}
+
+.toc p {
+  margin-bottom: 0.5rem;
+  color: var(--ink-2);
+}
+
+.toc ol {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.25rem;
+}
+
+.toc a {
+  color: var(--ink);
+}
+
 .links {
   list-style: none;
   border-top: var(--border);
