@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Miguel Bonilla | Full Stack Engineer · Python, React & AI Systems",
+    "title": "Miguel Bonilla | Full Stack Engineer · Python, React & AI",
     "description": "Full Stack Engineer in Bogotá with 2+ years of professional experience. I build Python backends, React frontends and LLM integrations. Open to remote work.",
     "ogLocale": "en_US",
     "ogTag": "Bogotá · Remote"
@@ -79,6 +79,7 @@
     "otherLede": "Course projects, prototypes and work without public code. Each one shows its status. The main ones are on the home page.",
     "readCase": "Read the case study",
     "solves": "What it does",
+    "titleWithLanguage": "{title} (EN)",
     "featuredProjects": "Featured projects",
     "status": {
       "commercial": "Commercial production",
@@ -117,6 +118,7 @@
     "title": "Blog",
     "metaTitle": "Blog: agents, automation and backend",
     "lede": "Notes on what I build: agents, automation, backend, and what I learn along the way. Every post comes from a real project.",
+    "emptyTitle": "No posts yet",
     "empty": "No posts published yet. The first one is coming soon; in the meantime, take a look at the projects.",
     "emptyCta": "See projects",
     "readMore": "Read post",

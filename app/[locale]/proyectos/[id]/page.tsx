@@ -29,13 +29,17 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/proyecto
   const href = { pathname: "/proyectos/[id]" as const, params: { id } };
   // The page shows the full description; only the meta tags are cut to what search results display
   const description = metaDescription(project.description);
+  // Some projects keep the same name in both languages; the tag keeps their titles, og:title and twitter:title unique
+  const otherLocale = routing.locales.find((l) => l !== locale);
+  const sameName = otherLocale !== undefined && getProject(otherLocale, id)?.title === project.title;
+  const title = sameName ? (await getTranslations({ locale, namespace: "projects" }))("titleWithLanguage", { title: project.title }) : project.title;
   return {
-    title: project.title,
+    title,
     description,
     alternates: alternatesFor(locale, href),
     // openGraph reemplaza el objeto del layout: hay que repetir imagen, url y tipo
     ...socialFor(locale, href, {
-      title: project.title,
+      title,
       description,
       // La imagen vive bajo la ruta interna (/proyectos/): el prefijo localizado /projects/ solo cubre la página
       image: `${SITE_URL}/${locale}/proyectos/${id}/opengraph-image`,
@@ -124,9 +128,9 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proye
       <CaseStudy project={project} />
 
       <section className={styles.cta} aria-labelledby="proyecto-cta">
-        <h2 id="proyecto-cta" className={styles.ctaTitle}>
+        <h3 id="proyecto-cta" className={styles.ctaTitle}>
           {t("ctaTitle")}
-        </h2>
+        </h3>
         <p className={styles.ctaBody}>{t("ctaBody")}</p>
         <div className={styles.links}>
           <Link href={{ pathname: "/", hash: "contacto" }} className="btn btn-primary">
@@ -140,9 +144,9 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proye
 
       {others.length > 0 && (
         <section className={styles.others} aria-labelledby="otros-proyectos">
-          <h2 id="otros-proyectos" className={styles.othersTitle}>
+          <h3 id="otros-proyectos" className={styles.othersTitle}>
             {t("otherProjects")}
-          </h2>
+          </h3>
           <ul className={styles.othersList}>
             {others.map((p) => (
               <li key={p.id}>

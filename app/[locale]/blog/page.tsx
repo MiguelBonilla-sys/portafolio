@@ -45,6 +45,7 @@ export default async function BlogIndex({ params }: PageProps<"/[locale]/blog">)
 
         {posts.length === 0 ? (
           <div className={styles.empty}>
+            <h2 className={styles.emptyTitle}>{t("emptyTitle")}</h2>
             <p>{t("empty")}</p>
             <Link href={{ pathname: "/", hash: "proyectos" }} className="btn btn-primary">
               {t("emptyCta")}

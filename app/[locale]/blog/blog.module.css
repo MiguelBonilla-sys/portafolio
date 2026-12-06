@@ -13,6 +13,11 @@
   max-width: 44rem;
 }
 
+.emptyTitle {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
 .empty p {
   color: var(--ink-2);
   font-size: 1.125rem;
