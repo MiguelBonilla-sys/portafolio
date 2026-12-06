@@ -101,11 +101,6 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
         <Link href="/blog" className="data">
           ← {t("back")}
         </Link>
-        {hasTranslation && (
-          <Link href={href} locale={otherLocale} hrefLang={otherLocale} lang={otherLocale} className={`btn btn-ghost ${styles.langSwitch}`}>
-            {t("otherLang")}
-          </Link>
-        )}
       </nav>
 
       <header className={styles.header}>

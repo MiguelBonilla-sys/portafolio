@@ -206,20 +206,6 @@
   margin-top: 1.5rem;
 }
 
-.crumbs .langSwitch {
-  min-height: 40px;
-  padding: 0.4rem 0.9rem;
-  border: var(--border);
-  color: var(--ink);
-  font-size: 1rem;
-  box-shadow: var(--shadow-down);
-}
-
-.crumbs .langSwitch:hover {
-  color: var(--ink);
-  text-decoration: none;
-}
-
 .layout {
   display: block;
 }
