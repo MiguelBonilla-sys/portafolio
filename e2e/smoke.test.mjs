@@ -99,7 +99,8 @@ test("los destacados muestran el caso de estudio y los demás no tienen seccione
     assert.ok(await page.getByRole("heading", { level: 2, name: heading }).count(), heading);
   }
   // Primero la necesidad, "Mi parte" al final
-  const order = await page.locator("h2").allTextContents();
+  // Each section name carries the project in a visually hidden suffix, "La necesidad (Project)"
+  const order = (await page.locator("h2").allTextContents()).map((h) => h.replace(/ \([^)]*\)$/, ""));
   assert.ok(order.indexOf("La necesidad") < order.indexOf("La solución"), order.join(" · "));
   assert.equal(order.filter((h) => headings.includes(h)).at(-1), "Mi parte", order.join(" · "));
   assert.ok((await page.locator("ol li").count()) >= 6, "diagrama de flujo");

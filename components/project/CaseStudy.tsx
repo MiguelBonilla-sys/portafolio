@@ -45,7 +45,15 @@ export default async function CaseStudy({ project }: { project: Project }) {
         {present.map((key) => (
           <section key={key} className={styles.section} aria-labelledby={id(key)}>
             <h2 id={id(key)} className={styles.heading}>
-              {key === "overview" ? t("case.overviewOf", { title: project.title }) : t(`case.${key}`)}
+              {key === "overview" ? (
+                t("case.overviewOf", { title: project.title })
+              ) : (
+                <>
+                  {t(`case.${key}`)}
+                  {/* The same section names repeat on every project page; the project name tells them apart for screen readers and crawlers */}
+                  <span className="visually-hidden"> ({project.title})</span>
+                </>
+              )}
             </h2>
             {key === "overview" && <RichText text={overview} />}
             {key === "need" && cs.need && <RichText text={cs.need} />}
