@@ -9,7 +9,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { ArrowIcon } from "@/components/ui/icons";
 import { CATEGORY_PAGE_MIN_POSTS, CATEGORY_LABEL, ARTICLE_TYPE_LABEL } from "@/lib/taxonomy";
 import { categoriesWithPages, getPost, getPosts, relatedPosts } from "@/lib/blog";
-import { getProject } from "@/lib/content";
+import { GITHUB_URL, LINKEDIN_URL, getProject } from "@/lib/content";
 import { headingsOf } from "@/lib/headings";
 import { blogPostingSchema, breadcrumbSchema, faqSchema } from "@/lib/jsonld";
 import { SITE_URL, absoluteUrl, alternatesFor, socialFor } from "@/lib/site";
@@ -64,6 +64,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
 
   const t = await getTranslations("blog");
   const tNav = await getTranslations("nav");
+  const tHero = await getTranslations("hero");
   const dateFmt = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const otherLocale = routing.locales.find((l) => l !== locale) ?? routing.defaultLocale;
   const hasTranslation = Boolean(getPost(otherLocale, slug));
@@ -101,7 +102,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
           ← {t("back")}
         </Link>
         {hasTranslation && (
-          <Link href={href} locale={otherLocale} hrefLang={otherLocale} className="data">
+          <Link href={href} locale={otherLocale} hrefLang={otherLocale} lang={otherLocale} className={`btn btn-ghost ${styles.langSwitch}`}>
             {t("otherLang")}
           </Link>
         )}
@@ -139,112 +140,159 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
         <p className={`data ${styles.process}`}>{t("process")}</p>
       </header>
 
-      {contents.length >= 3 && (
-        <nav className={styles.toc} aria-labelledby="toc-title">
-          <p id="toc-title" className="data">
-            {t("toc")}
-          </p>
-          <ol>
-            {contents.map((h) => (
-              <li key={h.id}>
-                <a href={`#${h.id}`}>{h.text}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )}
-
-      <Prose source={post.body} locale={locale} />
-
-      {post.faq.length > 0 && (
-        <section className={styles.block} aria-labelledby="faq-title">
-          <h2 id="faq-title" className={styles.blockTitle}>
-            {t("faq")}
-          </h2>
-          <dl className={styles.faq}>
-            {post.faq.map((f) => (
-              <div key={f.q}>
-                <dt>{f.q}</dt>
-                <dd>{f.a}</dd>
+      <div className={styles.layout}>
+        <aside className={styles.aside}>
+          {contents.length >= 3 && (
+            <nav className={styles.toc} aria-labelledby="toc-title">
+              <p id="toc-title" className="data">
+                {t("toc")}
+              </p>
+              <ol>
+                {contents.map((h) => (
+                  <li key={h.id}>
+                    <a href={`#${h.id}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+          <section className={styles.author} aria-labelledby="author-title">
+            <p id="author-title" className="data">
+              {t("aboutAuthor")}
+            </p>
+            <p className={styles.authorName}>Miguel Ángel Bonilla Torres</p>
+            <p className={styles.authorRole}>{tHero("role")}</p>
+            <dl className={styles.facts}>
+              <div>
+                <dt>{tHero("factNow")}</dt>
+                <dd>{tHero("factNowValue")}</dd>
               </div>
-            ))}
-          </dl>
-        </section>
-      )}
+              <div>
+                <dt>{tHero("factExp")}</dt>
+                <dd>{tHero("factExpValue")}</dd>
+              </div>
+              <div>
+                <dt>{tHero("factBase")}</dt>
+                <dd>{tHero("factBaseValue")}</dd>
+              </div>
+              <div>
+                <dt>{tHero("factSeek")}</dt>
+                <dd>{tHero("factSeekValue")}</dd>
+              </div>
+            </dl>
+            <div className={styles.authorLinks}>
+              <Link href={{ pathname: "/", hash: "contacto" }} className="btn btn-primary">
+                {tHero("ctaContact")}
+              </Link>
+              <a href={`/cv/miguel-bonilla-cv-${locale}.pdf`} className="btn btn-ghost" download>
+                {tHero("ctaCv")}
+              </a>
+            </div>
+            <p className={`data ${styles.authorSocial}`}>
+              <a href={LINKEDIN_URL} target="_blank" rel="me noopener noreferrer">
+                LinkedIn
+              </a>
+              <a href={GITHUB_URL} target="_blank" rel="me noopener noreferrer">
+                GitHub
+              </a>
+            </p>
+          </section>
+        </aside>
 
-      {post.sources.length > 0 && (
-        <section className={styles.block} aria-labelledby="sources-title">
-          <h2 id="sources-title" className={styles.blockTitle}>
-            {t("sources")}
+        <div className={styles.main}>
+        <Prose source={post.body} locale={locale} />
+
+        {post.faq.length > 0 && (
+          <section className={styles.block} aria-labelledby="faq-title">
+            <h2 id="faq-title" className={styles.blockTitle}>
+              {t("faq")}
+            </h2>
+            <dl className={styles.faq}>
+              {post.faq.map((f) => (
+                <div key={f.q}>
+                  <dt>{f.q}</dt>
+                  <dd>{f.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        {post.sources.length > 0 && (
+          <section className={styles.block} aria-labelledby="sources-title">
+            <h2 id="sources-title" className={styles.blockTitle}>
+              {t("sources")}
+            </h2>
+            <ol className={styles.sources}>
+              {post.sources.map((s) => (
+                <li key={s.url}>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer">
+                    {s.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {projects.length > 0 && (
+          <section className={styles.block} aria-labelledby="project-title">
+            <h2 id="project-title" className={styles.blockTitle}>
+              {t("relatedProject")}
+            </h2>
+            <ul className={styles.links}>
+              {projects.map((p) => (
+                <li key={p.id}>
+                  <Link href={{ pathname: "/proyectos/[id]", params: { id: p.id } }} className={styles.linkRow}>
+                    <span>
+                      <span className={styles.linkTitle}>{p.title}</span>
+                      <span className={styles.linkDesc}>{p.description}</span>
+                    </span>
+                    <ArrowIcon />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {related.length > 0 && (
+          <section className={styles.block} aria-labelledby="related-title">
+            <h2 id="related-title" className={styles.blockTitle}>
+              {t("related")}
+            </h2>
+            <ul className={styles.links}>
+              {related.map((p) => (
+                <li key={p.slug}>
+                  <Link href={{ pathname: "/blog/[slug]", params: { slug: p.slug } }} className={styles.linkRow}>
+                    <span>
+                      <span className={styles.linkTitle}>{p.title}</span>
+                      <span className={styles.linkDesc}>{p.description}</span>
+                    </span>
+                    <ArrowIcon />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className={styles.cta} aria-labelledby="post-cta">
+          <h2 id="post-cta" className={styles.blockTitle}>
+            {t("ctaTitle")}
           </h2>
-          <ol className={styles.sources}>
-            {post.sources.map((s) => (
-              <li key={s.url}>
-                <a href={s.url} target="_blank" rel="noopener noreferrer">
-                  {s.title}
-                </a>
-              </li>
-            ))}
-          </ol>
+          <p>{t("ctaBody")}</p>
+          <div className={styles.ctaLinks}>
+            <Link href={{ pathname: "/", hash: "contacto" }} className="btn btn-primary">
+              {t("ctaContact")}
+            </Link>
+            <Link href={{ pathname: "/", hash: "proyectos" }} className="btn btn-ghost">
+              {t("ctaProjects")}
+            </Link>
+          </div>
         </section>
-      )}
-
-      {projects.length > 0 && (
-        <section className={styles.block} aria-labelledby="project-title">
-          <h2 id="project-title" className={styles.blockTitle}>
-            {t("relatedProject")}
-          </h2>
-          <ul className={styles.links}>
-            {projects.map((p) => (
-              <li key={p.id}>
-                <Link href={{ pathname: "/proyectos/[id]", params: { id: p.id } }} className={styles.linkRow}>
-                  <span>
-                    <span className={styles.linkTitle}>{p.title}</span>
-                    <span className={styles.linkDesc}>{p.description}</span>
-                  </span>
-                  <ArrowIcon />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {related.length > 0 && (
-        <section className={styles.block} aria-labelledby="related-title">
-          <h2 id="related-title" className={styles.blockTitle}>
-            {t("related")}
-          </h2>
-          <ul className={styles.links}>
-            {related.map((p) => (
-              <li key={p.slug}>
-                <Link href={{ pathname: "/blog/[slug]", params: { slug: p.slug } }} className={styles.linkRow}>
-                  <span>
-                    <span className={styles.linkTitle}>{p.title}</span>
-                    <span className={styles.linkDesc}>{p.description}</span>
-                  </span>
-                  <ArrowIcon />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className={styles.cta} aria-labelledby="post-cta">
-        <h2 id="post-cta" className={styles.blockTitle}>
-          {t("ctaTitle")}
-        </h2>
-        <p>{t("ctaBody")}</p>
-        <div className={styles.ctaLinks}>
-          <Link href={{ pathname: "/", hash: "contacto" }} className="btn btn-primary">
-            {t("ctaContact")}
-          </Link>
-          <Link href={{ pathname: "/", hash: "proyectos" }} className="btn btn-ghost">
-            {t("ctaProjects")}
-          </Link>
         </div>
-      </section>
+      </div>
     </article>
   );
 }
