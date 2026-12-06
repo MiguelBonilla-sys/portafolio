@@ -2,7 +2,7 @@
 title: "Control de acceso por propiedad en un gateway FastAPI"
 description: "Cómo un gateway en FastAPI con JWT decide qué activos ve cada usuario de una API de inventario externa, y qué límites tiene ese diseño."
 summary: "Un gateway en FastAPI recibe el token JWT del usuario, consulta la API de inventario externa y devuelve solo los activos cuyo campo DUEÑO_DE_ACTIVO coincide con el del usuario. Los superusuarios ven todo. La regla vive en el gateway, así la API original no necesita saber quién pregunta."
-date: "2026-10-20"
+date: "2026-12-08"
 slug: "control-de-acceso-por-propiedad-fastapi"
 locale: "es"
 category: "backend"
@@ -14,21 +14,33 @@ faq:
   - q: "¿Qué es el control de acceso por propiedad?"
     a: "Es una regla de autorización que decide qué registros puede ver o modificar un usuario según quién es su dueño. En este gateway, un usuario normal solo recibe los activos cuyo campo DUEÑO_DE_ACTIVO es igual al suyo; un superusuario recibe todos."
   - q: "¿Por qué poner la autorización en un gateway y no en la API original?"
-    a: "La API de inventario ya existía y no tenía usuarios. El gateway agrega autenticación con JWT y la regla de propiedad sin modificarla: se ubica delante, valida el token, consulta la API y filtra la respuesta antes de devolverla."
-  - q: "¿Cuánto duran los tokens?"
-    a: "Por defecto, el token de acceso dura 30 minutos y el de refresco 7 días. Ambos se firman con HS256 y llevan un campo type que el gateway revisa para que un token de refresco no sirva como token de acceso."
+    a: "La API de inventario ya existía, no tenía usuarios y no se podía modificar. El gateway agrega autenticación con JWT y la regla de propiedad sin tocarla: se ubica delante, valida el token, consulta la API y filtra la respuesta antes de devolverla."
+  - q: "¿Cuánto duran los tokens y cómo se evita confundirlos?"
+    a: "Por defecto, el token de acceso dura 30 minutos y el de refresco 7 días, configurables por variables de entorno. Ambos se firman con HS256 y llevan un campo type en el payload que el gateway revisa, de modo que un token de refresco no sirva como token de acceso."
+  - q: "¿Basta con filtrar en el gateway?"
+    a: "No siempre. OWASP pide comprobar la autorización en cada función que recibe un identificador del cliente. Un filtro en el gateway protege a quien pasa por él: si la API original sigue accesible directamente, hay que cerrarla o repetir la comprobación ahí."
 sources:
   - title: "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
     url: "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
-  - title: "FastAPI: Security"
-    url: "https://fastapi.tiangolo.com/tutorial/security/"
-  - title: "PyJWT: documentación"
-    url: "https://pyjwt.readthedocs.io/"
+  - title: "FastAPI: OAuth2 con contraseña y tokens Bearer con JWT"
+    url: "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/"
+  - title: "RFC 8725: JSON Web Token Best Current Practices"
+    url: "https://www.rfc-editor.org/rfc/rfc8725.html"
+  - title: "RFC 7519: JSON Web Token (JWT)"
+    url: "https://www.rfc-editor.org/rfc/rfc7519.html"
+  - title: "PyJWT: Digital Signature Algorithms"
+    url: "https://pyjwt.readthedocs.io/en/stable/algorithms.html"
+  - title: "OWASP Cheat Sheet Series: JSON Web Token"
+    url: "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html"
+  - title: "OWASP Cheat Sheet Series: Authorization"
+    url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+  - title: "OWASP Cheat Sheet Series: Password Storage"
+    url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
 ---
 
 ## El problema
 
-La API de inventario de activos de la universidad responde sin autenticación: el gateway la consulta sin credenciales y recibe la lista completa. [DATO?: contexto del hackatón, cuántas personas o dependencias usaban el inventario]
+La API de inventario de activos de una universidad le devolvía todo el inventario a cualquiera que preguntara, y no se podía modificar. Era un proyecto de hackatón de 2025: el gateway la consulta sin credenciales y recibe la lista completa.
 
 La tarea era que cada persona viera solo los activos a su cargo, sin reescribir la API original. Es el riesgo número uno del OWASP API Security Top 10 de 2023: autorización rota a nivel de objeto, es decir, una API que no comprueba si el usuario puede ver el registro que pide.
 
@@ -59,27 +71,32 @@ else:
     ]
 ```
 
-Un usuario sin dueño asignado recibe una lista vacía, no un error. Crear un activo para otro dueño devuelve `403`.
+![Composición abstracta: una barra vertical deja pasar solo 3 de 12 bloques, los marcados en azul](/blog/control-de-acceso-por-propiedad-fastapi/portada.svg "Cada usuario ve solo lo suyo")
+
+Un usuario sin dueño asignado recibe una lista vacía, no un error. Crear un activo para otro dueño devuelve `403`. Esta regla cubre el listado y la creación. OWASP pide la comprobación en cada función que usa un identificador enviado por el cliente para acceder a un registro, así que un filtro sobre la respuesta es un control más débil que uno hecho en el origen del dato.
 
 ## Tokens de acceso y de refresco
 
-El gateway emite dos tokens firmados con HS256. El de acceso dura 30 minutos y el de refresco 7 días, ambos configurables por variables de entorno. Cada token lleva un campo `type`, y la verificación lo exige:
+El gateway emite dos tokens firmados con HS256. El de acceso dura 30 minutos y el de refresco 7 días, ambos configurables por variables de entorno. HS256 usa una clave compartida, y el OWASP JWT Cheat Sheet la considera adecuada cuando quien emite el token es también quien lo verifica, como aquí.
+
+Para que un token no se use con otro propósito, la RFC 8725 recomienda tipar los JWT de forma explícita con la cabecera `typ` (§3.11) y permite, como alternativa, exigir valores distintos en un claim (§3.12). Este gateway usa un claim `type` en el payload, y la verificación lo exige:
 
 ```python
 if payload.get("type") != token_type:
     return None
 ```
 
-Sin esa comprobación, un token de refresco robado serviría para llamar a la API durante una semana.
+Sin esa comprobación, si los dos tokens se firman con la misma clave y comparten claims, un token de refresco serviría como token de acceso hasta que venza, 7 días por defecto (RFC 8725, §2.8).
 
 ## Límites conocidos
 
-- Para listar, el gateway pide hasta 2.000 registros a la API externa y filtra en memoria. Funciona con un inventario de ese tamaño; con uno mayor habría que filtrar en el origen.
+- Para listar, el gateway pide hasta 2.000 registros a la API externa y filtra en memoria. Funciona con un inventario de ese tamaño; con uno mayor habría que filtrar en el origen, como recomienda el IDOR Prevention Cheat Sheet de OWASP.
+- El gateway solo protege a quien pasa por él. Si la API original sigue siendo accesible directamente, la regla de propiedad se puede saltar.
 - Si la API externa falla, el gateway responde `503` con el detalle del error de `httpx`.
 - El endpoint `/owners` es público y devuelve la lista de dueños únicos.
-
-[DATO?: resultado del hackatón o uso real del gateway]
+- Las contraseñas usan bcrypt. OWASP lo acepta en sistemas heredados donde Argon2 o scrypt no están disponibles, con un límite de 72 bytes de entrada; el tutorial de FastAPI usa Argon2.
+- El proyecto no tiene pruebas automatizadas, solo scripts de verificación manual. OWASP pide pruebas que evalúen el mecanismo de autorización antes de desplegar.
 
 ## Despliegue
 
-El gateway corre en Railway con PostgreSQL, con Sentry para errores y rendimiento, y se puede levantar en local con Docker Compose. El código está en el repositorio enlazado en las fuentes.
+El gateway corre en Railway con PostgreSQL, usa Sentry para errores y rendimiento, y se puede levantar en local con Docker Compose. El repositorio no es público por ahora.
