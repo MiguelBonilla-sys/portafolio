@@ -125,7 +125,13 @@ export function blogPostingSchema(locale: Locale, post: Post) {
     image: `${url}/opengraph-image`,
     articleSection: CATEGORY_LABEL[post.category][locale],
     wordCount: post.body.split(/\s+/).filter(Boolean).length,
-    author: { "@id": PERSON_ID, "@type": "Person", name: "Miguel Ángel Bonilla Torres", url: absoluteUrl(locale, "/") },
+    author: {
+      "@id": PERSON_ID,
+      "@type": "Person",
+      name: "Miguel Ángel Bonilla Torres",
+      url: absoluteUrl(locale, "/"),
+      sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL],
+    },
     citation: post.sources.map((s) => s.url),
     // Proyectos del portafolio de los que trata el artículo
     about: post.projects.map((id) => ({ "@type": "CreativeWork", url: absoluteUrl(locale, { pathname: "/proyectos/[id]", params: { id } }) })),

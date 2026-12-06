@@ -38,13 +38,19 @@ export function ensureWidget(rawBody: string, id: WidgetId): string {
 }
 
 type Explainer = {
-  copy: Record<Locale, { cover: string; legend: string; note: string }>;
+  copy: Record<Locale, { cover: string; legend: string; note: string; switchLabel: string; on?: string; off?: string }>;
   /** Los 5 pasos con la protección apagada (false) o activa (true) */
   steps: (locale: Locale, protectedMode: boolean) => { caption: string }[];
+  /** Finales alternativos de la versión protegida que los pasos de arriba no muestran (una decisión humana) */
+  alternateEndings?: (locale: Locale) => string[];
 };
 
 const EXPLAINERS: Record<WidgetId, Explainer> = {
-  "approval-gate": { copy: APPROVAL, steps: (l, on) => approvalGateSteps(l, on, on ? "denied" : null) },
+  "approval-gate": {
+    copy: APPROVAL,
+    steps: (l, on) => approvalGateSteps(l, on, on ? "denied" : null),
+    alternateEndings: (l) => [approvalGateSteps(l, true, "approved")[4].caption],
+  },
   "blast-radius": { copy: RADIUS, steps: (l, on) => blastRadiusSteps(l, on) },
   "secret-rotation": { copy: ROTATION, steps: (l, on) => secretRotationSteps(l, on) },
   "restore-check": { copy: RESTORE, steps: (l, on) => restoreCheckSteps(l, on) },
@@ -77,3 +83,18 @@ export function explainerSlides(id: WidgetId, locale: Locale, author = "Miguel B
 
 /** Texto de interfaz común, por si el carrusel necesita rotular algo más */
 export { UI };
+
+const OUTLINE_TITLE = { en: "Text version of the steps", es: "Versión en texto de los pasos" } as const;
+
+/**
+ * Los mismos pasos del explicador como texto, para quien no puede o no quiere usar el dibujo interactivo
+ * (WCAG 1.1.1): una lista con la protección apagada y otra con ella activa.
+ */
+export function explainerOutline(id: WidgetId, locale: Locale): { title: string; runs: { label: string; steps: string[] }[] } {
+  const e = EXPLAINERS[id];
+  const c = e.copy[locale];
+  const state = (on: boolean) => `${c.switchLabel}: ${on ? (c.on ?? UI[locale].on) : (c.off ?? UI[locale].off)}`;
+  const off = e.steps(locale, false).map((s) => s.caption);
+  const on = [...e.steps(locale, true).map((s) => s.caption), ...(e.alternateEndings?.(locale) ?? [])];
+  return { title: OUTLINE_TITLE[locale], runs: [{ label: state(false), steps: off }, { label: state(true), steps: on }] };
+}

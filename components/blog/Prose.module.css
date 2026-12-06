@@ -8,6 +8,11 @@
   margin-top: 1.25rem;
 }
 
+.prose h2,
+.prose h3 {
+  scroll-margin-top: 5rem;
+}
+
 .prose h2 {
   margin-top: 3rem;
   font-weight: 900;

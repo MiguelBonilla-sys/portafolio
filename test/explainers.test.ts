@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { COPY, STEP_COUNT, approvalGateSteps } from "../lib/explainers/approval-gate.ts";
 import { COPY as RADIUS_COPY, STEP_COUNT as RADIUS_STEPS, blastRadiusSteps } from "../lib/explainers/blast-radius.ts";
 import { WIDGET_IDS, isWidgetId } from "../components/blog/widgets/ids.ts";
-import { ensureWidget, explainerSlides, widgetHint, widgetIn } from "../lib/explainers/index.ts";
+import { ensureWidget, explainerOutline, explainerSlides, widgetHint, widgetIn } from "../lib/explainers/index.ts";
 import { COPY as ROTATION_COPY, STEP_COUNT as ROTATION_STEPS, secretRotationSteps } from "../lib/explainers/secret-rotation.ts";
 import { COPY as RESTORE_COPY, STEP_COUNT as RESTORE_STEPS, restoreCheckSteps } from "../lib/explainers/restore-check.ts";
 import { COPY as UPDATE_COPY, STEP_COUNT as UPDATE_STEPS, updateDaySteps } from "../lib/explainers/update-day.ts";
@@ -211,4 +211,20 @@ test("carousel slides come from the same steps and fit the slide in both languag
   assert.match(gate.find((s) => s.title === "Without it")!.body, /gone/);
   assert.match(gate.find((s) => s.title === "With it")!.body, /Denied/);
   assert.ok(textWidth("x", 10) > 0);
+});
+
+test("every explainer has a text version with all its steps, in both languages", () => {
+  for (const id of WIDGET_IDS) {
+    for (const locale of ["en", "es"] as const) {
+      const { title, runs } = explainerOutline(id, locale);
+      assert.ok(title);
+      assert.equal(runs.length, 2, `${id} ${locale}`);
+      assert.notEqual(runs[0].label, runs[1].label, `${id} ${locale}: both runs share a label`);
+      for (const run of runs) assert.ok(run.steps.length >= 5 && run.steps.every(Boolean), `${id} ${locale}: ${run.label}`);
+    }
+  }
+  // The gate asks a person to decide: both endings must be readable without the buttons
+  const gate = explainerOutline("approval-gate", "en").runs[1].steps.join(" ");
+  assert.match(gate, /Denied/);
+  assert.match(gate, /Approved/);
 });

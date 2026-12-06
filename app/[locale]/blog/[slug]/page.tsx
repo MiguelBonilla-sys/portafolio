@@ -10,6 +10,7 @@ import { ArrowIcon } from "@/components/ui/icons";
 import { CATEGORY_PAGE_MIN_POSTS, CATEGORY_LABEL, ARTICLE_TYPE_LABEL } from "@/lib/taxonomy";
 import { categoriesWithPages, getPost, getPosts, relatedPosts } from "@/lib/blog";
 import { getProject } from "@/lib/content";
+import { headingsOf } from "@/lib/headings";
 import { blogPostingSchema, breadcrumbSchema, faqSchema } from "@/lib/jsonld";
 import { SITE_URL, absoluteUrl, alternatesFor, socialFor } from "@/lib/site";
 import { articleLanguages } from "@/lib/article-seo";
@@ -71,6 +72,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
   const projects = post.projects.map((id) => getProject(locale, id)).filter((p) => p !== undefined);
   const categoryPage = categoriesWithPages(locale, CATEGORY_PAGE_MIN_POSTS).includes(post.category);
   const categoryLabel = CATEGORY_LABEL[post.category][locale];
+  const contents = headingsOf(post.body).filter((h) => h.level === 2);
 
   const schemas: object[] = [
     blogPostingSchema(locale, post),
@@ -134,7 +136,23 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
             Miguel Ángel Bonilla Torres
           </Link>
         </p>
+        <p className={`data ${styles.process}`}>{t("process")}</p>
       </header>
+
+      {contents.length >= 3 && (
+        <nav className={styles.toc} aria-labelledby="toc-title">
+          <p id="toc-title" className="data">
+            {t("toc")}
+          </p>
+          <ol>
+            {contents.map((h) => (
+              <li key={h.id}>
+                <a href={`#${h.id}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
 
       <Prose source={post.body} locale={locale} />
 

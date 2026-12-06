@@ -138,3 +138,9 @@ test("Coordenadas.co se referencia con su sitio y su página de LinkedIn, sin de
   const bikans = projects.find((p) => p.id === "bikans")!;
   assert.match(bikans.context ?? "", /Coordenadas\.co for Bikans/);
 });
+
+test("the blog post author carries the same profile links as the home Person", () => {
+  const jsonld = read("lib/jsonld.ts");
+  const post = jsonld.slice(jsonld.indexOf("export function blogPostingSchema"));
+  assert.match(post.slice(0, post.indexOf("citation:")), /sameAs: \[GITHUB_URL, LINKEDIN_URL, X_URL\]/);
+});
