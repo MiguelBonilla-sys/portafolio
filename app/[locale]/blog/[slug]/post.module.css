@@ -205,3 +205,116 @@
   gap: 1.25rem;
   margin-top: 1.5rem;
 }
+
+.layout {
+  display: block;
+}
+
+.aside {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.aside .toc {
+  margin: 0;
+}
+
+.author {
+  display: none;
+  padding: 1.25rem;
+  border: var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.author > p:first-child {
+  color: var(--ink-2);
+}
+
+.authorName {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.625rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.authorRole {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+.facts {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hair);
+}
+
+.facts dt {
+  font-family: var(--font-data);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.facts dd {
+  font-size: 0.9375rem;
+}
+
+.authorLinks {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.authorLinks :global(.btn) {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  font-size: 1.0625rem;
+}
+
+.authorSocial {
+  display: flex;
+  gap: 1.25rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+.authorSocial a {
+  color: var(--blue);
+}
+
+@media (min-width: 1100px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 44rem) minmax(15rem, 18rem);
+    column-gap: 3.5rem;
+    align-items: start;
+  }
+
+  .main {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .aside {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 6rem;
+    margin-top: 0;
+    max-height: calc(100vh - 7rem);
+    overflow-y: auto;
+  }
+
+  .author {
+    display: block;
+  }
+}

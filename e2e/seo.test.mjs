@@ -106,7 +106,7 @@ test("every page has its own title of at most 60 characters, and the social titl
   }
 });
 
-test("an empty blog still has a heading under the page title", async () => {
+test("the blog index has a heading under the page title, with or without posts", async () => {
   for (const path of ["/es/blog", "/en/blog"]) {
     const { html } = await head(path);
     assert.match(html, /<h2[^>]*>[^<]+<\/h2>/, `${path}: H2`);

@@ -2,7 +2,7 @@
 title: "Ownership-based access control in a FastAPI gateway"
 description: "How a FastAPI gateway with JWT decides which assets each user can see from an external inventory API, and where that design reaches its limits."
 summary: "A FastAPI gateway takes the user's JWT, queries the external inventory API and returns only the assets whose DUEÑO_DE_ACTIVO field matches the user's. Superusers see everything. The rule lives in the gateway, so the original API never needs to know who is asking."
-date: "2026-10-20"
+date: "2026-12-08"
 slug: "control-de-acceso-por-propiedad-fastapi"
 locale: "en"
 category: "backend"
@@ -14,21 +14,33 @@ faq:
   - q: "What is ownership-based access control?"
     a: "It is an authorization rule that decides which records a user can see or change based on who owns them. In this gateway, a regular user only receives assets whose DUEÑO_DE_ACTIVO field equals their own; a superuser receives all of them."
   - q: "Why put authorization in a gateway instead of the original API?"
-    a: "The inventory API already existed and had no users. The gateway adds JWT authentication and the ownership rule without modifying it: it sits in front, validates the token, calls the API and filters the response before returning it."
-  - q: "How long do the tokens last?"
-    a: "By default, the access token lasts 30 minutes and the refresh token 7 days. Both are signed with HS256 and carry a type field that the gateway checks, so a refresh token can't be used as an access token."
+    a: "The inventory API already existed, had no users and could not be modified. The gateway adds JWT authentication and the ownership rule without touching it: it sits in front, validates the token, calls the API and filters the response before returning it."
+  - q: "How long do the tokens last, and how are they kept apart?"
+    a: "By default, the access token lasts 30 minutes and the refresh token 7 days, both set through environment variables. Both are signed with HS256 and carry a type claim in the payload that the gateway checks, so a refresh token can't be used as an access token."
+  - q: "Is filtering in the gateway enough?"
+    a: "Not always. OWASP asks for an authorization check in every function that takes an identifier from the client. A gateway filter protects whoever goes through it: if the original API is still reachable directly, close it or repeat the check there."
 sources:
   - title: "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
     url: "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
-  - title: "FastAPI: Security"
-    url: "https://fastapi.tiangolo.com/tutorial/security/"
-  - title: "PyJWT documentation"
-    url: "https://pyjwt.readthedocs.io/"
+  - title: "FastAPI: OAuth2 with Password (and hashing), Bearer with JWT tokens"
+    url: "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/"
+  - title: "RFC 8725: JSON Web Token Best Current Practices"
+    url: "https://www.rfc-editor.org/rfc/rfc8725.html"
+  - title: "RFC 7519: JSON Web Token (JWT)"
+    url: "https://www.rfc-editor.org/rfc/rfc7519.html"
+  - title: "PyJWT: Digital Signature Algorithms"
+    url: "https://pyjwt.readthedocs.io/en/stable/algorithms.html"
+  - title: "OWASP Cheat Sheet Series: JSON Web Token"
+    url: "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html"
+  - title: "OWASP Cheat Sheet Series: Authorization"
+    url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+  - title: "OWASP Cheat Sheet Series: Password Storage"
+    url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
 ---
 
 ## The problem
 
-The university's asset inventory API answers without authentication: the gateway calls it with no credentials and gets the full list back. [DATO?: hackathon context, how many people or departments used the inventory]
+A university's asset inventory API returned the whole inventory to anyone who asked, and it could not be modified. It was a 2025 hackathon project: the gateway calls the API with no credentials and gets the full list back.
 
 The goal was for each person to see only the assets they're responsible for, without rewriting the original API. That is the top risk in the 2023 OWASP API Security Top 10: broken object level authorization, an API that doesn't check whether the user may see the record they ask for.
 
@@ -59,27 +71,32 @@ else:
     ]
 ```
 
-A user with no owner assigned gets an empty list, not an error. Creating an asset for another owner returns `403`.
+![Abstract composition: a vertical bar lets only 3 of 12 blocks through, the ones marked in blue](/blog/control-de-acceso-por-propiedad-fastapi/portada.svg "Each user sees only what is theirs")
+
+A user with no owner assigned gets an empty list, not an error. Creating an asset for another owner returns `403`. This rule covers listing and creation. OWASP asks for the check in every function that uses an identifier sent by the client to access a record, so filtering the response is a weaker control than one done at the data source.
 
 ## Access and refresh tokens
 
-The gateway issues two tokens signed with HS256. The access token lasts 30 minutes and the refresh token 7 days, both configurable through environment variables. Each token carries a `type` field, and verification requires it:
+The gateway issues two tokens signed with HS256. The access token lasts 30 minutes and the refresh token 7 days, both configurable through environment variables. HS256 uses a shared key, and the OWASP JWT Cheat Sheet considers that fine when the issuer of the token is also the one verifying it, as here.
+
+To keep a token from being used for another purpose, RFC 8725 recommends explicit typing of JWTs with the `typ` header (§3.11) and allows, as an alternative, requiring different values in a claim (§3.12). This gateway uses a `type` claim in the payload, and verification requires it:
 
 ```python
 if payload.get("type") != token_type:
     return None
 ```
 
-Without that check, a stolen refresh token would work as an API key for a week.
+Without that check, if both tokens are signed with the same key and share claims, a refresh token would work as an access token until it expires, 7 days by default (RFC 8725, §2.8).
 
 ## Known limits
 
-- To list assets, the gateway requests up to 2,000 records from the external API and filters them in memory. That works for an inventory of that size; a larger one would need filtering at the source.
+- To list assets, the gateway requests up to 2,000 records from the external API and filters them in memory. That works for an inventory of that size; a larger one would need filtering at the source, as OWASP's IDOR Prevention Cheat Sheet recommends.
+- The gateway only protects whoever goes through it. If the original API is still reachable directly, the ownership rule can be bypassed.
 - If the external API fails, the gateway answers `503` with the `httpx` error detail.
 - The `/owners` endpoint is public and returns the list of unique owners.
-
-[DATO?: hackathon result or real usage of the gateway]
+- Passwords use bcrypt. OWASP accepts it for legacy systems where Argon2 or scrypt are not available, with a 72-byte input limit; the FastAPI tutorial uses Argon2.
+- The project has no automated tests, only manual verification scripts. OWASP asks for tests that evaluate the authorization mechanism before deploying.
 
 ## Deployment
 
-The gateway runs on Railway with PostgreSQL, uses Sentry for errors and performance, and can run locally with Docker Compose. The code is in the repository linked in the sources.
+The gateway runs on Railway with PostgreSQL, uses Sentry for errors and performance, and can run locally with Docker Compose. The repository is not public for now.

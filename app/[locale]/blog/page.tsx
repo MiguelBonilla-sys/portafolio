@@ -61,11 +61,11 @@ export default async function BlogIndex({ params }: PageProps<"/[locale]/blog">)
                     <span className="chip">{CATEGORY_LABEL[post.category][locale]}</span>
                     {post.draft && <span className="chip chip-accent">draft</span>}
                   </span>
-                  <span className={styles.main}>
-                    <span className={styles.title}>{post.title}</span>
+                  <div className={styles.main}>
+                    <h2 className={styles.title}>{post.title}</h2>
                     <span className={styles.desc}>{post.description}</span>
                     <span className={`data ${styles.minutes}`}>{t("minutes", { count: post.readingMinutes })}</span>
-                  </span>
+                  </div>
                   <span className={styles.arrow} aria-hidden="true">
                     <ArrowIcon size={28} />
                   </span>
