@@ -1,0 +1,53 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { securityHeaders } from "../lib/security-headers.ts";
+
+const find = (headers: { key: string; value: string }[], key: string) => headers.find((h) => h.key === key)?.value;
+
+test("every environment sends nosniff, a referrer policy and a same-origin frame policy", () => {
+  for (const production of [true, false]) {
+    const headers = securityHeaders(production);
+    assert.equal(find(headers, "X-Content-Type-Options"), "nosniff");
+    assert.equal(find(headers, "Referrer-Policy"), "strict-origin-when-cross-origin");
+    assert.equal(find(headers, "X-Frame-Options"), "SAMEORIGIN");
+  }
+});
+
+test("the CSP only ships in production, because Next's dev server needs eval", () => {
+  assert.equal(find(securityHeaders(false), "Content-Security-Policy"), undefined);
+  assert.ok(find(securityHeaders(true), "Content-Security-Policy"));
+});
+
+test("the production CSP keeps Google Analytics and the contact form working", () => {
+  const csp = find(securityHeaders(true), "Content-Security-Policy") ?? "";
+  const directive = (name: string) => csp.split("; ").find((d) => d.startsWith(`${name} `)) ?? "";
+  assert.match(directive("script-src"), /https:\/\/www\.googletagmanager\.com/);
+  assert.match(directive("script-src"), /'unsafe-inline'/, "Next hydration and the gtag bootstrap are inline scripts");
+  assert.match(directive("connect-src"), /https:\/\/api\.web3forms\.com/);
+  assert.match(directive("connect-src"), /https:\/\/\*\.google-analytics\.com/);
+  assert.match(directive("img-src"), /https:\/\/\*\.google-analytics\.com/);
+});
+
+test("preview deployments allow the Vercel toolbar, and production never does", () => {
+  const prod = find(securityHeaders(true), "Content-Security-Policy") ?? "";
+  const preview = find(securityHeaders(true, true), "Content-Security-Policy") ?? "";
+  assert.doesNotMatch(prod, /vercel\.live|pusher/);
+  const directive = (name: string) => preview.split("; ").find((d) => d.startsWith(`${name} `)) ?? "";
+  for (const name of ["script-src", "connect-src", "img-src", "frame-src", "style-src", "font-src"]) {
+    assert.match(directive(name), /https:\/\/vercel\.live/, name);
+  }
+  assert.match(directive("connect-src"), /wss:\/\/ws-us3\.pusher\.com/);
+  // the preview list only adds sources: everything production allows is still allowed
+  assert.match(directive("script-src"), /https:\/\/www\.googletagmanager\.com/);
+  assert.match(preview, /(^|; )object-src 'none'/);
+  assert.doesNotMatch(preview, /unsafe-eval/);
+});
+
+test("the production CSP blocks plugins, framing by other sites and base-tag hijacking, and never allows eval", () => {
+  const csp = find(securityHeaders(true), "Content-Security-Policy") ?? "";
+  assert.match(csp, /(^|; )object-src 'none'/);
+  assert.match(csp, /(^|; )frame-ancestors 'self'/);
+  assert.match(csp, /(^|; )base-uri 'self'/);
+  assert.match(csp, /(^|; )default-src 'self'/);
+  assert.doesNotMatch(csp, /unsafe-eval/);
+});
