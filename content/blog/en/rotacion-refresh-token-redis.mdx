@@ -1,0 +1,112 @@
+---
+title: "Single-use refresh tokens with Redis"
+description: "How to rotate a refresh token in one step with a Redis Lua script, what happens to simultaneous requests, and what this design still lacks."
+summary: "In my thesis API, five simultaneous renewals with the same refresh token end with one accepted and four 401 responses. A Redis Lua script compares the token identifier and replaces it in one step. What it does not do yet is close the session when someone reuses an old token."
+date: "2026-12-11"
+slug: "rotacion-refresh-token-redis"
+locale: "en"
+category: "security"
+articleType: "case-study"
+projects: ["idn-phishing-detector"]
+tags: ["Redis", "JWT", "FastAPI", "Authentication", "Python"]
+draft: true
+faq:
+  - q: "What is refresh token rotation?"
+    a: "Each time the client uses its refresh token to renew the session it gets a new one, and the previous one stops working. RFC 9700 describes it as one of the two ways to protect refresh tokens of public clients."
+  - q: "Why a Lua script instead of a GET followed by a SET?"
+    a: "With separate commands, two requests can read the same identifier before either writes, and both pass the comparison. Redis runs a script atomically: the second request reads the session after the first one has changed it."
+  - q: "What do the losing requests get?"
+    a: "A 401. The session stays active with the token that the winning request received."
+  - q: "Is a stolen refresh token detected?"
+    a: "Not yet. A used token is rejected, but the session is not revoked. RFC 9700 asks to revoke the active refresh token when an invalidated one shows up."
+sources:
+  - title: "RFC 9700: Best Current Practice for OAuth 2.0 Security, section 4.14"
+    url: "https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14"
+  - title: "Redis: Scripting with Lua"
+    url: "https://redis.io/docs/latest/develop/programmability/eval-intro/"
+  - title: "RFC 7519: JSON Web Token (JWT)"
+    url: "https://www.rfc-editor.org/rfc/rfc7519.html"
+  - title: "API repository (backendTesis)"
+    url: "https://github.com/MiguelBonilla-sys/backendTesis"
+---
+
+## The problem
+
+My thesis API, an IDN homograph phishing detector co-authored with [Juan Sebastián Fandiño Novoa](https://www.linkedin.com/in/sebasfandi/), handles sessions with two JWTs. By default the access token lasts 15 minutes and the refresh token 24 hours. The second one gets a new pair without typing the password again.
+
+With rotation, each refresh token is used once. The detail is what happens when two requests carry the same token at the same time. If the check and the write are separate commands, both can pass. This example shows the race; it is not the API code:
+
+```python
+session = await redis.get(key)         # both read the same jti
+if session["refresh_jti"] == jti:      # both pass
+    await redis.set(key, new_session)  # the second overwrites the first
+```
+
+## Compare and rotate in one step
+
+Each login creates a Redis key, `auth:session:{sid}`, that stores who owns the session and the identifier (`jti`) of the only valid refresh token. The token carries that `sid` and `jti`. On renewal, the API sends this script with `EVAL`:
+
+```lua
+local raw = redis.call('GET', KEYS[1])
+if not raw then return 0 end
+local session = cjson.decode(raw)
+if session.refresh_jti ~= ARGV[1] then return 0 end
+session.refresh_jti = ARGV[2]
+redis.call('SET', KEYS[1], cjson.encode(session), 'EX', ARGV[3])
+return 1
+```
+
+The Redis documentation guarantees that a script runs atomically: while it runs, the server does nothing else. The first request changes the `jti`; when the second one gets its turn, the comparison no longer matches and the script returns `0`. The API answers `401`.
+
+```widget
+refresh-race
+```
+
+## What is checked before rotating
+
+The script only decides who wins. Before reaching it, the API verifies the token signature and type, that the session exists, that the account is still active in PostgreSQL and that the password has not changed since login. The role is read from the database at that moment, not taken from the token.
+
+If Redis or PostgreSQL do not answer, the API returns `503` and issues no tokens. Logging out deletes the key, and the access tokens of that session stop working because every authenticated request looks it up.
+
+## Five requests with the same token
+
+![Animation: five requests carry the same refresh token to the Lua script; one gets through with a 200 and the other four come back with a 401](/blog/rotacion-refresh-token-redis/portada-en.gif "Five requests, one new token")
+
+The test starts a temporary `redis-server` and fires five renewals at once with the same token. Accounts are faked; Redis is real.
+
+```python
+attempts = await asyncio.gather(
+    *(rotate_session(payload) for _ in range(5)),
+    return_exceptions=True,
+)
+issued = [result for result in attempts if isinstance(result, tuple)]
+denied = [
+    result for result in attempts if isinstance(result, HTTPException)
+]
+assert len(issued) == 1
+assert len(denied) == 4
+assert all(result.status_code == 401 for result in denied)
+```
+
+The test calls the rotation function directly, without going through HTTP.
+
+## Known limit: reuse does not revoke
+
+The script rejects an old token but leaves the session as it is. If someone steals a refresh token and uses it before its owner does, they get the new pair. The owner gets a `401` and the attacker's session stays alive: they can keep renewing it until the password changes, the account is disabled or someone closes it.
+
+```widget
+token-reuse
+```
+
+RFC 9700 handles that case by revoking: "The authorization server cannot determine which party submitted the invalid refresh token, but it will revoke the active refresh token". The document is about OAuth servers and this API is not one, but the reasoning applies the same.
+
+The change to the script is small. It is not implemented:
+
+```lua
+if session.refresh_jti ~= ARGV[1] then
+  redis.call('DEL', KEYS[1])
+  return 0
+end
+```
+
+It has a cost. In the five-request case, the second request would delete the session the first one has just renewed, so a legitimate client that renews twice at once would be logged out. Before turning it on, clients have to guarantee a single renewal in flight. The background process of the project's browser extension already does: if a renewal is pending, other calls wait for that same one.

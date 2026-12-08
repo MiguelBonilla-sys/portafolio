@@ -96,6 +96,15 @@
   .caption {
     font-size: 1.0625rem;
   }
+
+  /* Three buttons (play, back, next) must stay on one row */
+  .controls:has(> :nth-child(3)) {
+    gap: 0.6rem;
+  }
+
+  .controls:has(> :nth-child(3)) :global(.btn) {
+    padding-inline: 0.65rem;
+  }
 }
 
 .outline {

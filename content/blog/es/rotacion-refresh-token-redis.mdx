@@ -1,0 +1,112 @@
+---
+title: "Refresh token de un solo uso con Redis"
+description: "Cómo rotar un refresh token en un solo paso con un script Lua en Redis, qué pasa con las peticiones que llegan a la vez y qué falta en este diseño."
+summary: "En la API de mi tesis, cinco renovaciones simultáneas con el mismo refresh token terminan en una aceptada y cuatro respuestas 401. Un script Lua en Redis compara el identificador del token y lo reemplaza en un solo paso. Lo que todavía no hace es cerrar la sesión cuando alguien reutiliza un token viejo."
+date: "2026-12-11"
+slug: "rotacion-refresh-token-redis"
+locale: "es"
+category: "security"
+articleType: "case-study"
+projects: ["idn-phishing-detector"]
+tags: ["Redis", "JWT", "FastAPI", "Autenticación", "Python"]
+draft: true
+faq:
+  - q: "¿Qué es la rotación de refresh tokens?"
+    a: "Cada vez que el cliente usa su refresh token para renovar la sesión recibe uno nuevo, y el anterior deja de servir. La RFC 9700 la describe como una de las dos formas de proteger los refresh tokens de clientes públicos."
+  - q: "¿Por qué usar un script Lua y no un GET seguido de un SET?"
+    a: "Con comandos separados, dos peticiones pueden leer el mismo identificador antes de que alguna escriba, y las dos pasan la comparación. Redis ejecuta un script de forma atómica: la segunda petición lee la sesión cuando la primera ya la cambió."
+  - q: "¿Qué reciben las peticiones que pierden?"
+    a: "Un 401. La sesión sigue activa con el token que obtuvo la petición ganadora."
+  - q: "¿Se detecta si alguien roba un refresh token?"
+    a: "Todavía no. Un token ya usado se rechaza, pero la sesión no se revoca. La RFC 9700 pide revocar el refresh token activo cuando aparece uno invalidado."
+sources:
+  - title: "RFC 9700: Best Current Practice for OAuth 2.0 Security, sección 4.14"
+    url: "https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14"
+  - title: "Redis: Scripting with Lua"
+    url: "https://redis.io/docs/latest/develop/programmability/eval-intro/"
+  - title: "RFC 7519: JSON Web Token (JWT)"
+    url: "https://www.rfc-editor.org/rfc/rfc7519.html"
+  - title: "Repositorio de la API (backendTesis)"
+    url: "https://github.com/MiguelBonilla-sys/backendTesis"
+---
+
+## El problema
+
+La API de mi tesis, un detector de phishing por homógrafos IDN escrito en coautoría con [Juan Sebastián Fandiño Novoa](https://www.linkedin.com/in/sebasfandi/), maneja las sesiones con dos tokens JWT. El de acceso dura 15 minutos por defecto y el de refresco 24 horas. El segundo sirve para pedir un par nuevo sin volver a escribir la contraseña.
+
+Con rotación, cada refresh token se usa una sola vez. El detalle está en qué pasa cuando llegan dos peticiones con el mismo token al mismo tiempo. Si la comprobación y la escritura son comandos separados, las dos pueden pasar. Este ejemplo muestra la carrera, no es el código de la API:
+
+```python
+session = await redis.get(key)         # las dos leen el mismo jti
+if session["refresh_jti"] == jti:      # las dos pasan
+    await redis.set(key, new_session)  # la segunda pisa a la primera
+```
+
+## Comparar y rotar en un solo paso
+
+Cada inicio de sesión crea una clave en Redis, `auth:session:{sid}`, que guarda a quién pertenece la sesión y el identificador (`jti`) del único refresh token vigente. El token lleva ese `sid` y ese `jti` dentro. Al renovar, la API envía este script con `EVAL`:
+
+```lua
+local raw = redis.call('GET', KEYS[1])
+if not raw then return 0 end
+local session = cjson.decode(raw)
+if session.refresh_jti ~= ARGV[1] then return 0 end
+session.refresh_jti = ARGV[2]
+redis.call('SET', KEYS[1], cjson.encode(session), 'EX', ARGV[3])
+return 1
+```
+
+La documentación de Redis garantiza que un script se ejecuta de forma atómica: mientras corre, el servidor no atiende otra cosa. La primera petición cambia el `jti`; cuando le toca a la segunda, la comparación ya no coincide y el script devuelve `0`. La API responde `401`.
+
+```widget
+refresh-race
+```
+
+## Lo que se comprueba antes de rotar
+
+El script solo decide quién gana. Antes de llegar a él, la API verifica la firma y el tipo del token, que la sesión exista, que la cuenta siga activa en PostgreSQL y que la contraseña no haya cambiado desde el inicio de sesión. El rol se lee de la base en ese momento, no se toma del token.
+
+Si Redis o PostgreSQL no responden, la API devuelve `503` y no emite tokens. Al cerrar sesión se borra la clave, y los tokens de acceso de esa sesión dejan de funcionar porque cada petición autenticada la consulta.
+
+## Cinco peticiones con el mismo token
+
+![Animación: cinco peticiones llevan el mismo refresh token al script Lua; una pasa y recibe 200, las otras cuatro vuelven con 401](/blog/rotacion-refresh-token-redis/portada-es.gif "Cinco peticiones, un solo token nuevo")
+
+La prueba levanta un `redis-server` temporal y lanza cinco renovaciones a la vez con el mismo token. Las cuentas se simulan; Redis es real.
+
+```python
+attempts = await asyncio.gather(
+    *(rotate_session(payload) for _ in range(5)),
+    return_exceptions=True,
+)
+issued = [result for result in attempts if isinstance(result, tuple)]
+denied = [
+    result for result in attempts if isinstance(result, HTTPException)
+]
+assert len(issued) == 1
+assert len(denied) == 4
+assert all(result.status_code == 401 for result in denied)
+```
+
+La prueba llama a la función de rotación directamente, sin pasar por HTTP.
+
+## Límite conocido: no se revoca ante el reuso
+
+El script rechaza un token viejo, pero deja la sesión como está. Si alguien roba un refresh token y lo usa antes que su dueño, recibe el par nuevo. El dueño obtiene un `401` y la sesión del atacante sigue viva: puede renovarla hasta que cambie la contraseña, se desactive la cuenta o alguien la cierre.
+
+```widget
+token-reuse
+```
+
+La RFC 9700 resuelve ese caso revocando: "The authorization server cannot determine which party submitted the invalid refresh token, but it will revoke the active refresh token". La norma habla de servidores OAuth y esta API no es uno, pero el razonamiento aplica igual.
+
+El cambio en el script es pequeño. No está implementado:
+
+```lua
+if session.refresh_jti ~= ARGV[1] then
+  redis.call('DEL', KEYS[1])
+  return 0
+end
+```
+
+Tiene un costo. En el caso de las cinco peticiones, la segunda borraría la sesión que la primera acaba de renovar, así que un cliente legítimo que renueve dos veces a la vez quedaría fuera. Antes de activarlo, los clientes tienen que garantizar una sola renovación en curso. El proceso en segundo plano de la extensión del proyecto ya lo hace: si hay una renovación pendiente, las demás llamadas esperan la misma.

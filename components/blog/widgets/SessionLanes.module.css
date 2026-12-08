@@ -1,0 +1,80 @@
+/* The global prefers-reduced-motion rule removes every transition and animation below */
+.wire {
+  animation: flow 900ms linear infinite;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+.token {
+  transition: transform 800ms var(--ease-out);
+}
+
+.token circle {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 3;
+  transition: fill 300ms var(--ease-out), stroke 300ms var(--ease-out);
+}
+
+.pass circle {
+  fill: var(--accent);
+}
+
+.token.pass text {
+  fill: var(--ink-on-accent);
+}
+
+.fail circle {
+  stroke: var(--danger);
+  stroke-width: 5;
+}
+
+.token.fail text {
+  fill: var(--danger);
+}
+
+text.stored {
+  font-size: 72px;
+  animation: pop 500ms var(--ease-out);
+}
+
+.ok,
+.refused {
+  animation: pop 500ms var(--ease-out);
+}
+
+.ok rect {
+  fill: var(--accent);
+}
+
+g.ok text {
+  fill: var(--ink-on-accent);
+}
+
+.refused rect {
+  fill: var(--ground);
+  stroke: var(--danger);
+  stroke-width: 3;
+}
+
+g.refused text {
+  fill: var(--danger);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+/* The drawing shrinks to about half on phones: larger labels keep it readable */
+@media (max-width: 480px) {
+  .lanes text:not(.stored) {
+    font-size: 25px;
+  }
+}
