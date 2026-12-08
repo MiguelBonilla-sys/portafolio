@@ -1,14 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { useWebMCP } from "use-webmcp-tool";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, X_URL } from "@/lib/content";
+import { CONTACT_LIMITS, contactErrors, type ContactValues } from "@/lib/contact";
 import SectionHeader from "@/components/ui/SectionHeader";
 import type messagesEs from "@/messages/es.json";
 import styles from "./ContactSection.module.css";
 
 type FormStatus = "idle" | "loading" | "success" | "error";
-type Field = "name" | "email" | "message";
+type Field = keyof ContactValues;
 type FieldErrors = Partial<Record<Field, string>>;
 
 const contactItems = [
@@ -18,7 +19,6 @@ const contactItems = [
   { label: "X", href: X_URL, value: "@_mangel14_" },
 ];
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const contactToolSchema = {
   type: "object",
   properties: {
@@ -30,27 +30,25 @@ const contactToolSchema = {
   additionalProperties: false,
 } as const;
 
-type Translate = (key: "errName" | "errEmailEmpty" | "errEmailInvalid" | "errMessage") => string;
-
-function validate(data: Record<Field, string>, t: Translate): FieldErrors {
-  const errors: FieldErrors = {};
-  if (!data.name.trim()) errors.name = t("errName");
-  if (!data.email.trim()) errors.email = t("errEmailEmpty");
-  else if (!EMAIL_RE.test(data.email.trim())) errors.email = t("errEmailInvalid");
-  if (data.message.trim().length < 10) errors.message = t("errMessage");
-  return errors;
+function validate(data: ContactValues, t: (key: keyof ContactMessages) => string): FieldErrors {
+  return Object.fromEntries(Object.entries(contactErrors(data)).map(([field, key]) => [field, t(key)]));
 }
 
 // Los textos llegan del servidor ya resueltos: así el cliente no carga el formateador de next-intl
-type ContactMessages = (typeof messagesEs)["contact"];
+export type ContactMessages = (typeof messagesEs)["contact"];
 
-export default function ContactSection({ messages }: { messages: ContactMessages }) {
-  const t = (key: keyof ContactMessages) => messages[key];
-  const formRef = useRef<HTMLFormElement>(null);
-  const [status, setStatus] = useState<FormStatus>("idle");
-  const [errorMsg, setErrorMsg] = useState("");
-  const [errors, setErrors] = useState<FieldErrors>({});
-
+// Solo en la portada: un agente del navegador puede rellenar el formulario visible, nunca enviarlo
+function PrepareContactTool({
+  formRef,
+  status,
+  setErrors,
+  t,
+}: {
+  formRef: RefObject<HTMLFormElement | null>;
+  status: FormStatus;
+  setErrors: (errors: FieldErrors) => void;
+  t: (key: keyof ContactMessages) => string;
+}) {
   useWebMCP({
     name: "prepare_contact_message",
     description: "Validate and fill the visible contact form for the user to review and submit manually; never sends it.",
@@ -62,7 +60,7 @@ export default function ContactSection({ messages }: { messages: ContactMessages
       }
       const fields = input as Record<string, unknown>;
       if (typeof fields.name !== "string" || typeof fields.email !== "string" || typeof fields.message !== "string" ||
-          fields.name.length > 120 || fields.email.length > 254 || fields.message.length > 5000) {
+          fields.name.length > CONTACT_LIMITS.name || fields.email.length > CONTACT_LIMITS.email || fields.message.length > CONTACT_LIMITS.message) {
         return { ok: false, error: { code: "invalid_input", message: "Invalid contact field length or type" } };
       }
       const values = { name: fields.name, email: fields.email, message: fields.message };
@@ -86,6 +84,15 @@ export default function ContactSection({ messages }: { messages: ContactMessages
       return { ok: true, data: { prepared: true, sent: false, requiresHumanSubmit: true } };
     },
   });
+  return null;
+}
+
+export function ContactForm({ messages, idPrefix = "contact", webmcp = false }: { messages: ContactMessages; idPrefix?: string; webmcp?: boolean }) {
+  const t = (key: keyof ContactMessages) => messages[key];
+  const formRef = useRef<HTMLFormElement>(null);
+  const [status, setStatus] = useState<FormStatus>("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [errors, setErrors] = useState<FieldErrors>({});
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -109,24 +116,24 @@ export default function ContactSection({ messages }: { messages: ContactMessages
     setErrorMsg("");
 
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      const res = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "",
           ...values,
-          // Honeypot: Web3Forms descarta el envío si viene lleno
+          locale: document.documentElement.lang,
+          page: window.location.pathname,
+          // Honeypot: la ruta no envía nada si viene marcado
           botcheck: formData.get("botcheck"),
         }),
       });
-      const json = await res.json();
 
-      if (res.ok && json.success) {
+      if (res.ok) {
         setStatus("success");
         form.reset();
       } else {
         setStatus("error");
-        setErrorMsg(json.message ?? t("errorDefault"));
+        setErrorMsg(t("errorDefault"));
       }
     } catch {
       setStatus("error");
@@ -137,13 +144,71 @@ export default function ContactSection({ messages }: { messages: ContactMessages
   const isLoading = status === "loading";
 
   const fieldProps = (field: Field) => ({
-    id: `contact-${field}`,
+    id: `${idPrefix}-${field}`,
     name: field,
     disabled: isLoading,
     "aria-invalid": errors[field] ? true : undefined,
-    "aria-describedby": errors[field] ? `contact-${field}-error` : undefined,
+    "aria-describedby": errors[field] ? `${idPrefix}-${field}-error` : undefined,
     onInput: () => errors[field] && setErrors((prev) => ({ ...prev, [field]: undefined })),
   });
+
+  return (
+    <>
+      {webmcp && <PrepareContactTool formRef={formRef} status={status} setErrors={setErrors} t={t} />}
+      <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
+        <input type="checkbox" name="botcheck" className={styles.honeypot} tabIndex={-1} aria-hidden="true" />
+  
+        <div className={styles.group}>
+          <label htmlFor={`${idPrefix}-name`} className={styles.label}>
+            {t("name")}
+          </label>
+          <input {...fieldProps("name")} type="text" className={styles.input} autoComplete="name" maxLength={CONTACT_LIMITS.name} required />
+          {errors.name && (
+            <p id={`${idPrefix}-name-error`} className={styles.fieldError}>
+              {errors.name}
+            </p>
+          )}
+        </div>
+  
+        <div className={styles.group}>
+          <label htmlFor={`${idPrefix}-email`} className={styles.label}>
+            {t("email")}
+          </label>
+          <input {...fieldProps("email")} type="email" className={styles.input} autoComplete="email" maxLength={CONTACT_LIMITS.email} required />
+          {errors.email && (
+            <p id={`${idPrefix}-email-error`} className={styles.fieldError}>
+              {errors.email}
+            </p>
+          )}
+        </div>
+  
+        <div className={styles.group}>
+          <label htmlFor={`${idPrefix}-message`} className={styles.label}>
+            {t("message")}
+          </label>
+          <textarea {...fieldProps("message")} className={styles.textarea} rows={6} maxLength={CONTACT_LIMITS.message} required />
+          {errors.message && (
+            <p id={`${idPrefix}-message-error`} className={styles.fieldError}>
+              {errors.message}
+            </p>
+          )}
+        </div>
+  
+        <div aria-live="polite" aria-atomic="true">
+          {status === "success" && <p className={styles.success}>{t("success")}</p>}
+          {status === "error" && <p className={styles.error}>{errorMsg}</p>}
+        </div>
+  
+        <button type="submit" className="btn btn-primary" disabled={isLoading} aria-busy={isLoading}>
+          {isLoading ? t("sending") : t("send")}
+        </button>
+      </form>
+    </>
+  );
+}
+
+export default function ContactSection({ messages }: { messages: ContactMessages }) {
+  const t = (key: keyof ContactMessages) => messages[key];
 
   return (
     <section id="contacto" className={styles.section} aria-labelledby="contacto-title">
@@ -168,54 +233,7 @@ export default function ContactSection({ messages }: { messages: ContactMessages
           </dl>
         </div>
 
-        <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
-          <input type="checkbox" name="botcheck" className={styles.honeypot} tabIndex={-1} aria-hidden="true" />
-
-          <div className={styles.group}>
-            <label htmlFor="contact-name" className={styles.label}>
-              {t("name")}
-            </label>
-            <input {...fieldProps("name")} type="text" className={styles.input} autoComplete="name" maxLength={120} required />
-            {errors.name && (
-              <p id="contact-name-error" className={styles.fieldError}>
-                {errors.name}
-              </p>
-            )}
-          </div>
-
-          <div className={styles.group}>
-            <label htmlFor="contact-email" className={styles.label}>
-              {t("email")}
-            </label>
-            <input {...fieldProps("email")} type="email" className={styles.input} autoComplete="email" maxLength={254} required />
-            {errors.email && (
-              <p id="contact-email-error" className={styles.fieldError}>
-                {errors.email}
-              </p>
-            )}
-          </div>
-
-          <div className={styles.group}>
-            <label htmlFor="contact-message" className={styles.label}>
-              {t("message")}
-            </label>
-            <textarea {...fieldProps("message")} className={styles.textarea} rows={6} maxLength={5000} required />
-            {errors.message && (
-              <p id="contact-message-error" className={styles.fieldError}>
-                {errors.message}
-              </p>
-            )}
-          </div>
-
-          <div aria-live="polite" aria-atomic="true">
-            {status === "success" && <p className={styles.success}>{t("success")}</p>}
-            {status === "error" && <p className={styles.error}>{errorMsg}</p>}
-          </div>
-
-          <button type="submit" className="btn btn-primary" disabled={isLoading} aria-busy={isLoading}>
-            {isLoading ? t("sending") : t("send")}
-          </button>
-        </form>
+        <ContactForm messages={messages} webmcp />
       </div>
     </section>
   );

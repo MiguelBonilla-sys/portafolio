@@ -22,7 +22,7 @@
 |---|---|
 | `next.config.ts` | `globalNotFound` e `inlineCss` (experimentales en Next 16); 301 de `www.mangel14.dev`, `portafolio.mangel14.dev` y `portafolio-inky-rho.vercel.app` al dominio canónico; las previews no se redirigen |
 | `vercel.json` | Un cron diario, `/api/cron/daily` a las 13:00 UTC, protegido con `CRON_SECRET` |
-| Variables del sitio | `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_WEB3FORMS_KEY` (las tres son públicas por diseño: van al navegador) |
+| Variables del sitio | `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_MEASUREMENT_ID` (las dos son públicas por diseño: van al navegador). Aparte, `RESEND_API_KEY` (secreta, solo en el servidor) |
 | Variables del agente | 12 obligatorias; `envReport()` dice cuáles faltan sin mostrar valores. No se modificó ninguna en producción |
 | Metadata | Title, description, canonical, hreflang ES/EN/x-default, Open Graph y tarjeta de X propios por página (E2E) |
 | `robots.txt` | Permite todo, con bloques explícitos para buscadores y agentes de IA; apunta al sitemap |

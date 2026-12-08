@@ -1,7 +1,7 @@
 // Integridad del contenido: ES y EN describen lo mismo y ningún proyecto declara más de lo que muestra.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import projectsEs from "../data/projects.es.json" with { type: "json" };
 import projectsEn from "../data/projects.en.json" with { type: "json" };
 import experienceEs from "../data/experience.es.json" with { type: "json" };
@@ -168,6 +168,18 @@ test("el posicionamiento no usa títulos ni adjetivos sin respaldo", () => {
     assert.doesNotMatch(text, banned);
   }
   assert.match(messagesEn.hero.role, /^Full Stack Engineer · Python, React & AI Systems$/);
+});
+
+test("cada GIF de un artículo existe y tiene su imagen fija para quien reduce el movimiento", () => {
+  // components/blog/Prose.tsx sirve el .png hermano con prefers-reduced-motion
+  const dir = new URL("../content/blog/", import.meta.url);
+  for (const locale of readdirSync(dir)) {
+    for (const f of readdirSync(new URL(`${locale}/`, dir)).filter((x) => x.endsWith(".mdx"))) {
+      for (const [, src] of readFileSync(new URL(`${locale}/${f}`, dir), "utf8").matchAll(/!\[[^\]]*\]\((\/[^\s)]+\.gif)/g)) {
+        for (const file of [src, src.replace(/\.gif$/, ".png")]) assert.ok(existsSync(new URL(`../public${file}`, import.meta.url)), `${locale}/${f}: falta public${file}`);
+      }
+    }
+  }
 });
 
 // docs/research/PROJECT_NARRATIVE.md: la tarjeta dice qué necesidad atiende y qué hace el sistema; quién lo hizo va en "Mi parte"

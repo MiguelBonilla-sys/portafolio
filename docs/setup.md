@@ -15,7 +15,7 @@ Plantilla de variables: [`.env.example`](../.env.example).
 | Variable | Valor |
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | `https://mangel14.dev` (es el valor por defecto; ponla igual para dejarlo explícito) |
-| `NEXT_PUBLIC_WEB3FORMS_KEY` | La clave de web3forms.com (formulario de contacto) |
+| `RESEND_API_KEY` | Clave de Resend con permiso solo de envío para mangel14.dev (formulario de contacto, llega a miguel@mangel14.dev). Es secreta: sin prefijo `NEXT_PUBLIC_` |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Opcional, Google Analytics 4 |
 
 Despliega (merge a `main`). Con eso el portafolio, el blog, el CV y el SEO quedan funcionando aunque el agente no esté configurado.

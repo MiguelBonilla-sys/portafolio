@@ -39,7 +39,7 @@ test("native WebMCP registers, invokes, and removes contextual tools", { skip: !
     assert.equal(profile.data.experience[1].dates, "Sep 2025 — Oct 2026");
 
     let sends = 0;
-    await page.route("https://api.web3forms.com/**", (route) => { sends++; route.abort(); });
+    await page.route("**/api/contact", (route) => { sends++; route.abort(); });
     const prepared = await execute(page, "prepare_contact_message", { name: "Test Person", email: "test@example.com", message: "Please contact me about this project." });
     assert.deepEqual(prepared, { ok: true, data: { prepared: true, sent: false, requiresHumanSubmit: true } });
     assert.equal(await page.locator('#contacto [name="message"]').inputValue(), "Please contact me about this project.");

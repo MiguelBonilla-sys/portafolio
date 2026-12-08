@@ -23,7 +23,8 @@ test("the production CSP keeps Google Analytics and the contact form working", (
   const directive = (name: string) => csp.split("; ").find((d) => d.startsWith(`${name} `)) ?? "";
   assert.match(directive("script-src"), /https:\/\/www\.googletagmanager\.com/);
   assert.match(directive("script-src"), /'unsafe-inline'/, "Next hydration and the gtag bootstrap are inline scripts");
-  assert.match(directive("connect-src"), /https:\/\/api\.web3forms\.com/);
+  assert.match(directive("connect-src"), /'self'/); // the contact form posts to /api/contact
+  assert.doesNotMatch(directive("connect-src"), /web3forms/);
   assert.match(directive("connect-src"), /https:\/\/\*\.google-analytics\.com/);
   assert.match(directive("img-src"), /https:\/\/\*\.google-analytics\.com/);
 });

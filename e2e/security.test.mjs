@@ -42,7 +42,7 @@ test("the CSP blocks nothing the site needs: pages, Google Analytics and the con
     const problems = [];
     // Google would answer a fake measurement id with noise; only the browser's CSP decision matters here
     await page.route("https://www.googletagmanager.com/**", (r) => r.fulfill({ contentType: "text/javascript", body: "window.__gtagLoaded = true;" }));
-    await page.route("https://api.web3forms.com/**", (r) => r.fulfill({ contentType: "application/json", body: "{}" }));
+    await page.route("**/api/contact", (r) => r.fulfill({ contentType: "application/json", body: "{}" }));
     page.on("console", (m) => /Content Security Policy/i.test(m.text()) && problems.push(m.text().slice(0, 200)));
     await page.addInitScript(() => {
       document.addEventListener("securitypolicyviolation", (e) => {
@@ -50,10 +50,10 @@ test("the CSP blocks nothing the site needs: pages, Google Analytics and the con
       });
     });
     await page.goto(BASE + path, { waitUntil: "load" });
-    // gtag loads on the first interaction; the form posts to web3forms
+    // gtag loads on the first interaction; the form posts to /api/contact
     await page.mouse.move(50, 50);
     await page.dispatchEvent("body", "pointerdown");
-    await page.evaluate(() => fetch("https://api.web3forms.com/submit", { method: "POST", body: "{}" }).catch(() => {}));
+    await page.evaluate(() => fetch("/api/contact", { method: "POST", body: "{}" }).catch(() => {}));
     await page.waitForTimeout(500);
     problems.push(...(await page.evaluate(() => window.__csp ?? [])));
     assert.deepEqual(problems, [], `${path}: CSP violations`);

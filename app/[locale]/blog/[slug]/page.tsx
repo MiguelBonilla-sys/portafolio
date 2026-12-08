@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import Prose from "@/components/blog/Prose";
 import ArticleDetailsTool from "@/components/webmcp/ArticleDetailsTool";
 import JsonLd from "@/components/seo/JsonLd";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import ContactButton from "@/components/ui/ContactButton";
 import { ArrowIcon } from "@/components/ui/icons";
 import { CATEGORY_PAGE_MIN_POSTS, CATEGORY_LABEL, ARTICLE_TYPE_LABEL } from "@/lib/taxonomy";
 import { categoriesWithPages, getPost, getPosts, relatedPosts } from "@/lib/blog";
@@ -65,6 +66,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
   const t = await getTranslations("blog");
   const tNav = await getTranslations("nav");
   const tHero = await getTranslations("hero");
+  const { contact } = await getMessages();
   const dateFmt = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const otherLocale = routing.locales.find((l) => l !== locale) ?? routing.defaultLocale;
   const hasTranslation = Boolean(getPost(otherLocale, slug));
@@ -176,9 +178,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
               </div>
             </dl>
             <div className={styles.authorLinks}>
-              <Link href={{ pathname: "/", hash: "contacto" }} className="btn btn-primary">
-                {tHero("ctaContact")}
-              </Link>
+              <ContactButton messages={contact} label={tHero("ctaContact")} />
               <a href={`/cv/miguel-bonilla-cv-${locale}.pdf`} className="btn btn-ghost" download>
                 {tHero("ctaCv")}
               </a>
@@ -278,9 +278,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
           </h2>
           <p>{t("ctaBody")}</p>
           <div className={styles.ctaLinks}>
-            <Link href={{ pathname: "/", hash: "contacto" }} className="btn btn-primary">
-              {t("ctaContact")}
-            </Link>
+            <ContactButton messages={contact} label={t("ctaContact")} />
             <Link href={{ pathname: "/", hash: "proyectos" }} className="btn btn-ghost">
               {t("ctaProjects")}
             </Link>

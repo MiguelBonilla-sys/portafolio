@@ -13,11 +13,20 @@ function widgetId(children: ReactNode): string | null {
 }
 
 const baseComponents = {
-  // Alt y título siempre: el agente bloquea una imagen sin alt; el título, si falta, repite el alt
-  img: ({ alt = "", title, ...props }: ComponentProps<"img">) => (
+  // Alt y título siempre: el agente bloquea una imagen sin alt; el título, si falta, repite el alt.
+  // Un GIF trae su .png hermano: es lo que ve quien pide reducir el movimiento.
+  img: ({ alt = "", title, ...props }: ComponentProps<"img">) => {
     // eslint-disable-next-line @next/next/no-img-element
-    <img alt={alt} title={title || alt} loading="lazy" decoding="async" {...props} />
-  ),
+    const img = <img alt={alt} title={title || alt} loading="lazy" decoding="async" {...props} />;
+    return typeof props.src === "string" && props.src.endsWith(".gif") ? (
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcSet={props.src.replace(/\.gif$/, ".png")} />
+        {img}
+      </picture>
+    ) : (
+      img
+    );
+  },
   a: ({ href = "", ...props }: ComponentProps<"a">) =>
     href.startsWith("http") ? (
       // A las empresas con las que trabajo se les deja ver de dónde viene la visita (sin noreferrer)

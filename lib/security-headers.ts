@@ -11,7 +11,7 @@ const DIRECTIVES: Record<string, string> = {
   "img-src": "'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com",
   "font-src": "'self'",
   "connect-src":
-    "'self' https://api.web3forms.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net",
+    "'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net",
   "frame-ancestors": "'self'",
   "base-uri": "'self'",
   "form-action": "'self'",
