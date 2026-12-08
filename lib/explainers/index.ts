@@ -7,6 +7,7 @@ import { UI, type Locale } from "./common.ts";
 import { isWidgetId, type WidgetId } from "./ids.ts";
 import { restoreCheckSteps, COPY as RESTORE } from "./restore-check.ts";
 import { secretRotationSteps, COPY as ROTATION } from "./secret-rotation.ts";
+import { RACE, REUSE, refreshRaceSteps, tokenReuseSteps } from "./session-lanes.ts";
 import { updateDaySteps, COPY as UPDATE } from "./update-day.ts";
 
 export { WIDGET_IDS, isWidgetId, type WidgetId } from "./ids.ts";
@@ -55,6 +56,8 @@ const EXPLAINERS: Record<WidgetId, Explainer> = {
   "secret-rotation": { copy: ROTATION, steps: (l, on) => secretRotationSteps(l, on) },
   "restore-check": { copy: RESTORE, steps: (l, on) => restoreCheckSteps(l, on) },
   "update-day": { copy: UPDATE, steps: (l, on) => updateDaySteps(l, on) },
+  "refresh-race": { copy: RACE, steps: (l, on) => refreshRaceSteps(l, on) },
+  "token-reuse": { copy: REUSE, steps: (l, on) => tokenReuseSteps(l, on) },
 };
 
 const WORDS = {

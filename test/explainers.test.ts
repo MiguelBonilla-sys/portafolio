@@ -107,7 +107,7 @@ test("blast-radius: root reaches everything, limited privileges reach less but n
 
 test("blast-radius is registered and the registry stays closed", () => {
   assert.equal(isWidgetId("blast-radius"), true);
-  assert.deepEqual([...WIDGET_IDS].sort(), ["approval-gate", "blast-radius", "restore-check", "secret-rotation", "update-day"]);
+  assert.deepEqual([...WIDGET_IDS].sort(), ["approval-gate", "blast-radius", "refresh-race", "restore-check", "secret-rotation", "token-reuse", "update-day"]);
 });
 
 test("secret-rotation: a leaked key stays valid without rotation and is refused with it", () => {
