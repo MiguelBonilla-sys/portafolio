@@ -157,6 +157,7 @@
     "errEmailEmpty": "Escribe tu email para poder responderte.",
     "errEmailInvalid": "Ese email no parece válido. Revisa que tenga @ y dominio.",
     "errMessage": "Cuéntame un poco más (mínimo 10 caracteres).",
+    "close": "Cerrar",
     "cv": "CV"
   },
   "footer": {

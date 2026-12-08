@@ -8,7 +8,7 @@ import styles from "./privacy.module.css";
 
 // LinkedIn exige esta URL al crear la app del Content Engine. Describe solo lo que el sitio hace hoy:
 // si se agrega un servicio que recoja datos, hay que actualizar el texto y la fecha.
-const UPDATED = { es: "21 de octubre de 2026", en: "October 21, 2026" };
+const UPDATED = { es: "8 de diciembre de 2026", en: "December 8, 2026" };
 
 const TEXT: Record<Locale, { title: string; description: string; body: string }> = {
   es: {
@@ -23,7 +23,7 @@ mangel14.dev es el portafolio personal de Miguel Bonilla (Bogotá, Colombia), re
 
 - **Analítica.** Google Analytics 4 registra las páginas visitadas, el país aproximado, el dispositivo y el navegador, con cookies de Google. Lo uso para saber qué se lee.
 - **Vercel Web Analytics.** Cuenta visitas y páginas vistas con datos anónimos (página, referente, país, dispositivo y navegador). No usa cookies: identifica la visita con un hash de la petición.
-- **Formulario de contacto.** El nombre, el correo y el mensaje que escribas se envían por Web3Forms a mi correo. Los uso solo para responderte.
+- **Formulario de contacto.** El nombre, el correo y el mensaje que escribas se envían por Resend a mi correo, que llega a mi bandeja a través de Cloudflare. Los uso solo para responderte.
 - **Registros del servidor.** Vercel, donde está alojado el sitio, guarda registros técnicos (dirección IP, fecha y ruta) para operar y proteger el servicio.
 
 La tarjeta de contacto, la vCard y los pases de Apple Wallet y Google Wallet no recogen datos de quien los descarga.
@@ -36,7 +36,7 @@ La aplicación no lee, guarda ni publica datos de otros miembros de LinkedIn ni 
 
 ## Con quién se comparten
 
-Solo con los proveedores mencionados (Google, Web3Forms, Vercel y LinkedIn), que procesan los datos para prestar su servicio. No vendo ni cedo datos a terceros.
+Solo con los proveedores mencionados (Google, Resend, Cloudflare, Vercel y LinkedIn), que procesan los datos para prestar su servicio. No vendo ni cedo datos a terceros.
 
 ## Tus derechos
 
@@ -59,7 +59,7 @@ mangel14.dev is the personal portfolio of Miguel Bonilla (Bogotá, Colombia), wh
 
 - **Analytics.** Google Analytics 4 records the pages visited, approximate country, device and browser, using Google cookies. I use it to see what gets read.
 - **Vercel Web Analytics.** Counts visits and page views with anonymized data (page, referrer, country, device and browser). It does not use cookies: it identifies the visit with a hash of the request.
-- **Contact form.** The name, email and message you write are sent through Web3Forms to my inbox. I use them only to reply to you.
+- **Contact form.** The name, email and message you write are sent through Resend to my email, which reaches my inbox through Cloudflare. I use them only to reply to you.
 - **Server logs.** Vercel, which hosts the site, keeps technical logs (IP address, date and path) to run and protect the service.
 
 The contact card, the vCard and the Apple Wallet and Google Wallet passes do not collect data from whoever downloads them.
@@ -72,7 +72,7 @@ The application does not read, store or publish data from other LinkedIn members
 
 ## Who it is shared with
 
-Only with the providers listed above (Google, Web3Forms, Vercel and LinkedIn), which process the data to provide their service. I do not sell or hand over data to third parties.
+Only with the providers listed above (Google, Resend, Cloudflare, Vercel and LinkedIn), which process the data to provide their service. I do not sell or hand over data to third parties.
 
 ## Your rights
 

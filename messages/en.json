@@ -157,6 +157,7 @@
     "errEmailEmpty": "Enter your email so I can reply.",
     "errEmailInvalid": "That email doesn't look valid. Check it has an @ and a domain.",
     "errMessage": "Tell me a bit more (at least 10 characters).",
+    "close": "Close",
     "cv": "Resume"
   },
   "footer": {
