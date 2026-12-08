@@ -71,7 +71,7 @@ else:
     ]
 ```
 
-![Abstract composition: a vertical bar lets only 3 of 12 blocks through, the ones marked in blue](/blog/control-de-acceso-por-propiedad-fastapi/portada.svg "Each user sees only what is theirs")
+![Animation: the inventory API returns 12 assets, the FastAPI gateway matches owners and lets through only the user's 3](/blog/control-de-acceso-por-propiedad-fastapi/portada-en.gif "Each user sees only what is theirs")
 
 A user with no owner assigned gets an empty list, not an error. Creating an asset for another owner returns `403`. This rule covers listing and creation. OWASP asks for the check in every function that uses an identifier sent by the client to access a record, so filtering the response is a weaker control than one done at the data source.
 

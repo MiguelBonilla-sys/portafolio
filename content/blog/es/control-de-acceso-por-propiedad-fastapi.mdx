@@ -71,7 +71,7 @@ else:
     ]
 ```
 
-![Composición abstracta: una barra vertical deja pasar solo 3 de 12 bloques, los marcados en azul](/blog/control-de-acceso-por-propiedad-fastapi/portada.svg "Cada usuario ve solo lo suyo")
+![Animación: la API de inventario entrega 12 activos, el gateway FastAPI compara dueños y solo deja pasar los 3 del usuario](/blog/control-de-acceso-por-propiedad-fastapi/portada-es.gif "Cada usuario ve solo lo suyo")
 
 Un usuario sin dueño asignado recibe una lista vacía, no un error. Crear un activo para otro dueño devuelve `403`. Esta regla cubre el listado y la creación. OWASP pide la comprobación en cada función que usa un identificador enviado por el cliente para acceder a un registro, así que un filtro sobre la respuesta es un control más débil que uno hecho en el origen del dato.
 
