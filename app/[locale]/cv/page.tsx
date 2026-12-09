@@ -72,6 +72,9 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
             <a href={SITE_URL}>{site}</a> · <a href={LINKEDIN_URL}>linkedin.com/in/miguel-bonilla-sys</a> ·{" "}
             <a href={GITHUB_URL}>github.com/MiguelBonilla-sys</a>
           </p>
+          <p className={styles.contact}>
+            {t("availability")}: {t("availabilityText")}
+          </p>
         </header>
 
         <section className={styles.block}>
@@ -87,6 +90,9 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
                 <dt>{c.label}:</dt> <dd>{[...c.core, ...c.items.filter((i) => CV_EXTRA_SKILLS.includes(i))].join(", ")}</dd>
               </div>
             ))}
+            <div>
+              <dt>{t("languages")}:</dt> <dd>{t("languagesText")}</dd>
+            </div>
           </dl>
         </section>
 

@@ -1,5 +1,11 @@
 [
   {
+    "id": "linux",
+    "label": { "es": "Linux y operaciones", "en": "Linux & operations" },
+    "core": ["Fedora Server", "systemd", "firewalld", { "es": "SELinux (intermedio)", "en": "SELinux (intermediate)" }, "Cockpit", "Bash"],
+    "items": []
+  },
+  {
     "id": "core",
     "label": { "es": "Lenguajes", "en": "Core languages" },
     "core": ["Python", "TypeScript", "JavaScript", "SQL"],

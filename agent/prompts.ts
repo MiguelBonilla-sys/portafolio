@@ -5,7 +5,7 @@ import { ARTICLE_STRUCTURE, ARTICLE_TYPES, CATEGORIES, CATEGORY_LABEL, type Arti
 import type { BlogDraft } from "./state.ts";
 
 // Coincide con PRODUCT.md y docs/audit/CONTENT_VERIFICATION.md. No agregar nada que no esté verificado ahí.
-export const AUTHOR = `Miguel Ángel Bonilla Torres: Full Stack Engineer (Python, React y sistemas con IA) en Bogotá, con más de 2 años de experiencia profesional.
+export const AUTHOR = `Miguel Ángel Bonilla Torres: Ingeniero de Sistemas y Full Stack Engineer (Python, React y Linux/Fedora) en Bogotá, con más de 2 años de experiencia profesional.
 Trabaja como Full Stack Developer en Coordenadas.co (hizo completo el sistema de Bikans: backend en Django, frontend en React, PostgreSQL; integraciones y automatizaciones; Docker/Coolify/Traefik); antes fue Junior Backend Engineer freelance para Sibartech Technology SAS (Django, FastAPI, PostgreSQL).
 Tesis en coautoría: detector de phishing por homógrafos IDN (FastAPI, cinco señales, RAG con ChromaDB).
 Escribe en primera persona, directo y técnico.`;

@@ -1,6 +1,6 @@
 # Miguel Bonilla: Portfolio
 
-Portafolio bilingüe (español/inglés) de Miguel Bonilla, Full Stack Engineer (Python, React y sistemas con IA) en Bogotá. Incluye proyectos, blog, CV, una capa de SEO/GEO para buscadores y navegadores con IA, y el **Content Engine**: un agente en LangGraph.js que convierte notas enviadas por Telegram en artículos del blog y posts de LinkedIn, con aprobación humana.
+Portafolio bilingüe (español/inglés) de Miguel Bonilla, Ingeniero de Sistemas y Full Stack Engineer (Python, React y Linux/Fedora) en Bogotá. Incluye proyectos, blog, CV, una capa de SEO/GEO para buscadores y navegadores con IA, y el **Content Engine**: un agente en LangGraph.js que convierte notas enviadas por Telegram en artículos del blog y posts de LinkedIn, con aprobación humana.
 
 ## Stack
 

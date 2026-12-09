@@ -39,6 +39,8 @@ for (const [locale, { projects, experience, messages }] of Object.entries(LOCALE
     assert.ok(text.includes(norm(messages.cv.role)), "titular");
     assert.ok(text.includes("miguelangelboto09@gmail.com") && text.includes("+57 315 002 4744"), "contacto vigente");
     assert.ok(text.includes(norm(messages.cv.summaryText)), "perfil");
+    assert.ok(text.includes(norm(messages.cv.languagesText)), "idiomas");
+    assert.ok(text.includes(norm(messages.cv.availabilityText)), "disponibilidad");
     for (const job of experience) {
       assert.ok(text.includes(norm(job.title)), `cargo: ${job.title}`);
       for (const part of job.place.split(" · ")) assert.ok(text.includes(norm(part)), `lugar: ${part}`);

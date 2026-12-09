@@ -167,7 +167,7 @@ test("el posicionamiento no usa títulos ni adjetivos sin respaldo", () => {
   for (const banned of [/\bsenior\b/i, /\bexpert[oa]?s?\b/i, /production-ready/i, /enterprise-grade/i, /world-class/i]) {
     assert.doesNotMatch(text, banned);
   }
-  assert.match(messagesEn.hero.role, /^Full Stack Engineer · Python, React & AI Systems$/);
+  assert.match(messagesEn.hero.role, /^Systems Engineer · Full Stack · Python, React & Linux \(Fedora\)$/);
 });
 
 test("cada GIF de un artículo existe y tiene su imagen fija para quien reduce el movimiento", () => {
