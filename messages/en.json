@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Miguel Bonilla | Systems Engineer · Full Stack · Linux",
-    "description": "Systems Engineer and Full Stack Engineer in Bogotá with 2+ years of professional experience. I build Python backends and React frontends and run them on Linux (Fedora).",
+    "description": "Systems Engineer and Full Stack Engineer in Bogotá with 2+ years of professional experience. Python backends and React frontends, run on Linux (Fedora).",
     "ogLocale": "en_US",
     "ogTag": "Bogotá · Remote"
   },
@@ -192,7 +192,7 @@
   "card": {
     "title": "Contact card",
     "metaTitle": "Digital contact card",
-    "metaDescription": "Contact details for Miguel Ángel Bonilla Torres, Systems Engineer and Full Stack Engineer in Bogotá: email, phone and links. Save it to your phone or Wallet.",
+    "metaDescription": "Contact details for Miguel Ángel Bonilla Torres, Systems Engineer and Full Stack in Bogotá: email, phone and links. Save it to your phone or Wallet.",
     "save": "Save contact",
     "google": "Add to Google Wallet",
     "scan": "Scan the code with your phone camera to save the contact.",
