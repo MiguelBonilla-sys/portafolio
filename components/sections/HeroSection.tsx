@@ -20,13 +20,16 @@ export default async function HeroSection() {
     { term: t("factBase"), value: t("factBaseValue") },
     { term: t("factNow"), value: t("factNowValue") },
     { term: t("factExp"), value: t("factExpValue") },
-    { term: t("factSeek"), value: t("factSeekValue") },
   ];
 
   return (
     <section id="home" className={styles.hero} aria-labelledby="hero-title">
       <div className={`shell ${styles.grid}`}>
         <div className={styles.copy}>
+          <p className={styles.status}>
+            <span className={styles.dot} aria-hidden="true" />
+            {t("availableTag")}
+          </p>
           <h1 id="hero-title" className={styles.name}>
             Miguel
             <br />

@@ -13,6 +13,8 @@
   --shadow-hard: var(--accent);
   --focus: var(--accent);
   --danger: #ff8a7e;
+  /* Estado activo (etiqueta de disponibilidad) */
+  --live: #3ddc84;
   color-scheme: dark;
 }
 
@@ -29,6 +31,7 @@
   --shadow-hard: var(--ink);
   --focus: var(--blue);
   --danger: #b42318;
+  --live: #1a7f37;
   color-scheme: light;
 }
 

@@ -3,7 +3,7 @@
     "title": "Miguel Bonilla | Systems Engineer · Full Stack · Linux",
     "description": "Systems Engineer and Full Stack Engineer in Bogotá with 2+ years of professional experience. Python backends and React frontends, run on Linux (Fedora).",
     "ogLocale": "en_US",
-    "ogTag": "Bogotá · Remote"
+    "ogTag": "Bogotá · Remote or on-site"
   },
   "nav": {
     "label": "Main",
@@ -31,7 +31,8 @@
     "factNow": "Now",
     "factNowValue": "Development Lead · Coordenadas.co",
     "factSeek": "Looking for",
-    "factSeekValue": "Remote work",
+    "factSeekValue": "Remote or on-site",
+    "availableTag": "Available · Remote or on-site",
     "sigilTitle": "Miguel Bonilla's symbol: a transmutation circle with a circuit-trace M",
     "ctaCv": "Download resume",
     "factExp": "Experience",
@@ -107,7 +108,7 @@
       "contents": "On this page"
     },
     "ctaTitle": "Interested in this kind of work?",
-    "ctaBody": "I'm looking for remote work as a Full Stack Engineer. If you'd like to talk about this project or your team, get in touch.",
+    "ctaBody": "I'm looking for remote or on-site work as a Full Stack Engineer. If you'd like to talk about this project or your team, get in touch.",
     "ctaContact": "Get in touch",
     "ctaCv": "View resume",
     "repoWithheld": "Repository temporarily unlinked; the code is available on request.",
@@ -144,7 +145,7 @@
   },
   "contact": {
     "title": "Let's talk",
-    "intro": "I'm looking for remote work as a Full Stack Engineer, focused on Python backends, React and AI integrations. I'm also interested in automation projects. Write to me through the form or any of these channels.",
+    "intro": "I'm looking for remote or on-site work as a Full Stack Engineer, focused on Python backends, React and AI integrations. I'm also interested in automation projects. Write to me through the form or any of these channels.",
     "name": "Name",
     "email": "Email",
     "message": "Message",
