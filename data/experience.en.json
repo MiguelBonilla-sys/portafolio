@@ -17,7 +17,8 @@
     ],
     "type": "work",
     "cv": [
-      "Technical leadership and delivery of web platforms, digital products and automations."
+      "Technical leadership and delivery of web platforms, digital products and automations.",
+      "Maintain the self-hosted Fedora infrastructure used by all client projects."
     ]
   },
   {
@@ -30,7 +31,7 @@
       "Bikans: one payroll and tax withholding platform where employee data is entered once instead of being typed into two tools. I built the whole system with Django, React and PostgreSQL, with a mandatory second factor; it is in production.",
       "Content distribution for 6 real estate projects from a single reusable system that personalizes the data for each contact.",
       "Plugins and API integrations for U.S. clients in 3 industries.",
-      "I deploy and maintain the projects on a self-hosted Linux server with Docker, Coolify and Traefik: automatic HTTPS and no database ports exposed."
+      "I deploy and maintain the projects on self-hosted Fedora servers with Docker, Coolify and Traefik: automatic HTTPS and no database ports exposed."
     ],
     "stack": [
       "React",
@@ -48,7 +49,7 @@
       "Merged into a single record the employee data that used to be typed twice into two tools.",
       "Implemented content distribution for 6 real estate projects in one reusable system that personalizes the data for each contact.",
       "Developed plugins and API integrations for US clients across 3 industries.",
-      "Deploy and maintain the projects on a Linux server with Docker, Coolify and Traefik: automatic HTTPS and databases with no exposed ports."
+      "Deployed and maintained the projects on self-hosted Fedora servers with Docker, Coolify and Traefik (automatic HTTPS, no exposed database ports), managing services with systemd, network access with firewalld, SELinux and Cockpit."
     ]
   },
   {

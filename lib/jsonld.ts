@@ -10,8 +10,8 @@ import { PROFILE_UPDATED, toDateTime } from "@/lib/dates";
 const PERSON_ID = `${SITE_URL}/#person`;
 
 const description: Record<Locale, string> = {
-  es: "Full Stack Engineer en Bogotá. Construye backends en Python, frontends en React, integraciones con LLM y automatizaciones con n8n.",
-  en: "Full Stack Engineer based in Bogotá. Builds Python backends, React frontends, LLM integrations and n8n automations.",
+  es: "Ingeniero de Sistemas y Full Stack Engineer en Bogotá. Construye backends en Python, frontends en React, integraciones con LLM y automatizaciones con n8n, y opera servidores Linux (Fedora).",
+  en: "Systems Engineer and Full Stack Engineer based in Bogotá. Builds Python backends, React frontends, LLM integrations and n8n automations, and runs Linux (Fedora) servers.",
 };
 
 export function personSchema(locale: Locale) {

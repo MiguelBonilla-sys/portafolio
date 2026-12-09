@@ -7,7 +7,7 @@ export const CARD = {
   lastName: "Bonilla Torres",
   fullName: "Miguel Ángel Bonilla Torres",
   // Mismo titular que el sitio (test/consistency.test.ts)
-  title: "Full Stack Engineer · Python, React & AI Systems",
+  title: "Systems Engineer · Full Stack · Python, React & Linux (Fedora)",
   place: "Bogotá, Colombia",
   email: EMAIL,
   phone: PHONE,

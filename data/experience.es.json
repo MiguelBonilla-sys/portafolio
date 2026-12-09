@@ -17,7 +17,8 @@
     ],
     "type": "work",
     "cv": [
-      "Liderazgo técnico y entrega de plataformas web, productos digitales y automatizaciones."
+      "Liderazgo técnico y entrega de plataformas web, productos digitales y automatizaciones.",
+      "Mantengo la infraestructura Fedora propia en la que corren todos los proyectos de clientes."
     ]
   },
   {
@@ -30,7 +31,7 @@
       "Bikans: una sola plataforma de nómina y retención en la fuente donde los datos de los empleados se cargan una vez, en vez de digitarse en dos herramientas. Hice el sistema completo, en Django, React y PostgreSQL, con segundo factor obligatorio; está en producción.",
       "Distribución de contenido para 6 proyectos inmobiliarios desde un solo sistema reutilizable, que personaliza los datos para cada contacto.",
       "Plugins e integraciones de APIs para clientes de EE. UU. en 3 industrias.",
-      "Despliego y mantengo los proyectos en un servidor Linux propio con Docker, Coolify y Traefik: HTTPS automático y bases de datos sin puertos expuestos."
+      "Despliego y mantengo los proyectos en servidores Fedora propios con Docker, Coolify y Traefik: HTTPS automático y bases de datos sin puertos expuestos."
     ],
     "stack": [
       "React",
@@ -48,7 +49,7 @@
       "Unifiqué en un solo registro los datos de empleados que antes se digitaban dos veces en dos herramientas.",
       "Implementé la distribución de contenido de 6 proyectos inmobiliarios en un solo sistema reutilizable que personaliza los datos para cada contacto.",
       "Desarrollé plugins e integraciones de APIs para clientes de EE. UU. en 3 industrias.",
-      "Despliego y mantengo los proyectos en un servidor Linux con Docker, Coolify y Traefik: HTTPS automático y bases de datos sin puertos expuestos."
+      "Desplegué y mantuve los proyectos en servidores Fedora propios con Docker, Coolify y Traefik (HTTPS automático, bases de datos sin puertos expuestos), con servicios en systemd, acceso de red con firewalld, SELinux y Cockpit."
     ]
   },
   {

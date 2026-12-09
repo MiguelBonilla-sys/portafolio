@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Miguel Bonilla | Full Stack Engineer · Python, React & AI",
-    "description": "Full Stack Engineer in Bogotá with 2+ years of professional experience. I build Python backends, React frontends and LLM integrations. Open to remote work.",
+    "title": "Miguel Bonilla | Systems Engineer · Full Stack · Linux",
+    "description": "Systems Engineer and Full Stack Engineer in Bogotá with 2+ years of professional experience. I build Python backends and React frontends and run them on Linux (Fedora).",
     "ogLocale": "en_US",
     "ogTag": "Bogotá · Remote"
   },
@@ -22,8 +22,8 @@
     "cv": "Resume"
   },
   "hero": {
-    "role": "Full Stack Engineer · Python, React & AI Systems",
-    "lede": "I build web applications end to end: APIs in FastAPI and Django, interfaces in React and Next.js, and LLM and RAG integrations. Today I build SaaS products and integrations for clients in Colombia and the U.S. at Coordenadas.co.",
+    "role": "Systems Engineer · Full Stack · Python, React & Linux (Fedora)",
+    "lede": "I build web applications end to end: APIs in FastAPI and Django, interfaces in React and Next.js, plus LLM and RAG integrations, and I run them on self-hosted Fedora servers. Today I build SaaS products and integrations for clients in Colombia and the U.S. at Coordenadas.co.",
     "ctaContact": "Get in touch",
     "ctaProjects": "See projects",
     "factBase": "Base",
@@ -40,7 +40,7 @@
   "about": {
     "title": "About",
     "p1": "I have 2+ years of professional experience building software. I currently work remotely as a Development Lead at Coordenadas.co, where I started as a Full Stack Developer in September 2025; before that I was a freelance Junior Backend Engineer for Sibartech Technology SAS, running Django, FastAPI and PostgreSQL in production.",
-    "p2": "At Coordenadas I built Bikans end to end: a payroll and tax withholding platform, in production with two-factor authentication, where employee data is entered once instead of being typed into two tools. I also build plugins and integrations for U.S. clients and maintain the infrastructure on a Linux server with Docker, Coolify and Traefik.",
+    "p2": "At Coordenadas I built Bikans end to end: a payroll and tax withholding platform, in production with two-factor authentication, where employee data is entered once instead of being typed into two tools. I also build plugins and integrations for U.S. clients and maintain the infrastructure on self-hosted Fedora servers with Docker, Coolify and Traefik, using systemd, firewalld, SELinux and Cockpit.",
     "p3": "I completed a degree in Systems Engineering at Universidad de San Buenaventura. My co-authored thesis is a multi-agent system that detects IDN homograph phishing domains. I also built the Content Engine, a LangGraph agent that drafts the posts on this blog and publishes nothing without my approval.",
     "portraitAlt": "Pixel art portrait of Miguel Bonilla wearing glasses, a white shirt and a blue suit"
   },
@@ -180,15 +180,19 @@
     "experience": "Experience",
     "projects": "Main projects",
     "education": "Education & courses",
-    "summaryText": "Full Stack Engineer with 2+ years of professional experience building Python (Django, FastAPI) backends and React front ends on PostgreSQL. I have shipped a SaaS to production and integrate LLMs, RAG and agents into applications.",
+    "summaryText": "Systems Engineer and Full Stack Engineer with 2+ years of professional experience building Python (Django, FastAPI) and React applications on PostgreSQL and running them on Linux. I have shipped a SaaS to production and, for the past year, have administered self-hosted Fedora servers with Docker, Traefik, systemd, firewalld, SELinux and Cockpit.",
     "technologies": "Technologies",
     "otherLang": "Leer en español",
-    "role": "Full Stack Engineer · Python, React & AI Systems"
+    "role": "Systems Engineer · Full Stack · Python, React & Linux (Fedora)",
+    "languages": "Languages",
+    "languagesText": "Spanish (native), English (A2)",
+    "availability": "Availability",
+    "availabilityText": "remote or on-site · travel to customer sites · work-authorized in Colombia, no visa sponsorship"
   },
   "card": {
     "title": "Contact card",
     "metaTitle": "Digital contact card",
-    "metaDescription": "Contact details for Miguel Ángel Bonilla Torres, Full Stack Engineer in Bogotá: email, phone and links. Save it to your phone or Wallet.",
+    "metaDescription": "Contact details for Miguel Ángel Bonilla Torres, Systems Engineer and Full Stack Engineer in Bogotá: email, phone and links. Save it to your phone or Wallet.",
     "save": "Save contact",
     "google": "Add to Google Wallet",
     "scan": "Scan the code with your phone camera to save the contact.",
