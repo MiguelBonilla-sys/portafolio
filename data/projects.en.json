@@ -1,5 +1,68 @@
 [
   {
+    "id": "bikans",
+    "title": "Bikans: Payroll & Tax SaaS",
+    "language": "React · Django",
+    "status": "commercial",
+    "context": "Coordenadas.co for Bikans · app.bikans.com",
+    "description": "The clients of an accounting and payroll advisory firm ran payroll and tax withholding in two separate tools, and entered the same company and employee data twice.",
+    "solves": "One platform where employee data is entered once and feeds both payroll and tax withholding, with a mandatory second factor and per-tool access.",
+    "longDescription": "Bikans brings payroll and tax withholding for Bikans Asesores' clients into one platform. They used to be two tools, and the same data was typed into both: data entered twice can drift apart, and both calculations depend on it.\n\nToday there is a single employee registry, a period's payroll is imported from Excel, and withholding is calculated from the DIAN (Colombian tax authority) catalogs. I built the whole system, backend and frontend, and it is in production at app.bikans.com.",
+    "tags": [
+      "React",
+      "TypeScript",
+      "Django",
+      "PostgreSQL",
+      "TOTP 2FA"
+    ],
+    "links": {
+      "repo": null,
+      "demo": "https://app.bikans.com"
+    },
+    "featured": true,
+    "caseStudy": {
+      "need": "The firm's clients ran payroll in one tool and tax withholding in another, and typed the same company and employee data into both. Data entered twice can drift apart, and both calculations depend on it.",
+      "constraints": [
+        "It is third-party payroll and tax data: each account sees only its own, and a password alone is not enough to sign in.",
+        "Each client uses only the tools it pays for, and the firm assigns them, not the user.",
+        "Peso amounts and percentages come from DIAN rules and cannot lose precision to rounding.",
+        "Payroll already lived in Excel: it had to come in without being typed again."
+      ],
+      "solution": "A single employee registry, keyed by national ID number, shared by both modules. Each period's payroll is imported from Excel or entered with its adjustments, and withholding is calculated from the DIAN catalogs: concepts with their minimum base in UVT (the tax value unit) and their rate, and economic activities with their ICA (municipal business tax) rate. Users sign in with a password and a TOTP code, and the firm decides from the admin panel which tools each account sees.",
+      "architecture": {
+        "summary": "A single-page app in React and TypeScript on a Django REST Framework API, with PostgreSQL as the single database. Each tool is a Django app, and every view checks the tool and the data's owner.",
+        "flow": [
+          "Sign-in: the password returns a signed challenge token that expires in 5 minutes, not a session",
+          "Mandatory TOTP second factor: users without one set it up before getting in; the secret is stored encrypted with Fernet",
+          "Session as JWT in httpOnly cookies, not in localStorage",
+          "Every view requires access to the tool (`HasProductAccess`) and filters by the data's owner",
+          "Payroll: periods, per-employee detail, adjustments and Excel import",
+          "Tax withholding from the DIAN concept and economic activity catalogs",
+          "PostgreSQL: one employee registry for both modules"
+        ]
+      },
+      "decisions": [
+        "An employee is identified by national ID within each account: re-importing a payroll updates the employee instead of duplicating it (`update_or_create`).",
+        "Tokens travel in httpOnly cookies so a script injected into the page cannot read them.",
+        "Money and percentages as `Decimal`, never `float`.",
+        "Records are deactivated, not deleted: the history of payrolls already calculated is kept.",
+        "Accounts the firm creates start without a password: the person gets an activation email and sets their own."
+      ],
+      "validation": [
+        "105 automated backend tests (Django test runner): sign-in, second factor, per-tool permissions, payroll, import and withholding.",
+        "After five failed attempts, django-axes locks sign-in for one hour.",
+        "The second-factor challenge expires after 5 minutes and keeps no state on the server."
+      ],
+      "results": [
+        "In production at app.bikans.com: both modules work on the same data, behind a single sign-in."
+      ],
+      "limitations": [
+        "It is a client's private product: the code is not public and I don't publish usage or customer data."
+      ],
+      "role": "I built the whole system as a Full Stack Developer at Coordenadas.co for Bikans, an accounting and payroll advisory firm: the Django backend, the React frontend, two-factor authentication and the admin panel."
+    }
+  },
+  {
     "id": "quadship",
     "title": "QuadShip: Self-Hosted PaaS in Rust",
     "language": "Rust",
@@ -61,66 +124,142 @@
     ]
   },
   {
-    "id": "bikans",
-    "title": "Bikans: Payroll & Tax SaaS",
-    "language": "React · Django",
-    "status": "commercial",
-    "context": "Coordenadas.co for Bikans · app.bikans.com",
-    "description": "The clients of an accounting and payroll advisory firm ran payroll and tax withholding in two separate tools, and entered the same company and employee data twice.",
-    "solves": "One platform where employee data is entered once and feeds both payroll and tax withholding, with a mandatory second factor and per-tool access.",
-    "longDescription": "Bikans brings payroll and tax withholding for Bikans Asesores' clients into one platform. They used to be two tools, and the same data was typed into both: data entered twice can drift apart, and both calculations depend on it.\n\nToday there is a single employee registry, a period's payroll is imported from Excel, and withholding is calculated from the DIAN (Colombian tax authority) catalogs. I built the whole system, backend and frontend, and it is in production at app.bikans.com.",
+    "id": "portafolio-content-engine",
+    "title": "mangel14.dev & Content Engine",
+    "language": "TypeScript",
+    "status": "deployed",
+    "context": "mangel14.dev",
+    "description": "Publishing steadily about what I build without a model making up facts in my name, on a portfolio that search engines and AI assistants can read and cite.",
+    "solves": "Turns the notes, documents and links I send it on Telegram into blog posts and LinkedIn posts. No number goes out without its source, and nothing is published without my confirmation.",
+    "longDescription": "The site you're reading: Next.js 16 with static generation, in Spanish and English, with structured data, `llms.txt` and a sitemap with per-language alternates.\n\nThe Content Engine, a LangGraph.js graph, runs in the same Vercel deployment. It takes what I send on Telegram, proposes an angle, drafts the post and the LinkedIn version, checks them against a style linter and waits for my approval of an exact version before publishing.",
     "tags": [
-      "React",
       "TypeScript",
-      "Django",
-      "PostgreSQL",
-      "TOTP 2FA"
+      "Next.js",
+      "React",
+      "LangGraph.js",
+      "PostgreSQL"
     ],
     "links": {
-      "repo": null,
-      "demo": "https://app.bikans.com"
+      "repo": "https://github.com/MiguelBonilla-sys/portafolio",
+      "demo": "https://mangel14.dev/en"
     },
     "featured": true,
     "caseStudy": {
-      "need": "The firm's clients ran payroll in one tool and tax withholding in another, and typed the same company and employee data into both. Data entered twice can drift apart, and both calculations depend on it.",
+      "need": "I wanted to publish steadily about what I build, but a language model drafting on its own makes up numbers, experiences and sources, and whatever is published carries my name. The portfolio also had to be readable and citable by search engines and AI assistants, not only by people.",
       "constraints": [
-        "It is third-party payroll and tax data: each account sees only its own, and a password alone is not enough to sign in.",
-        "Each client uses only the tools it pays for, and the firm assigns them, not the user.",
-        "Peso amounts and percentages come from DIAN rules and cannot lose precision to rounding.",
-        "Payroll already lived in Excel: it had to come in without being typed again."
+        "No separate servers and no fixed cost: Vercel's Hobby plan, with 300-second functions at most and one cron run a day.",
+        "Whatever arrives on Telegram (documents, pages, forwarded messages) can carry hidden instructions: it is untrusted material.",
+        "LinkedIn has no idempotency key, and its text format silently truncates a post when reserved characters are not escaped."
       ],
-      "solution": "A single employee registry, keyed by national ID number, shared by both modules. Each period's payroll is imported from Excel or entered with its adjustments, and withholding is calculated from the DIAN catalogs: concepts with their minimum base in UVT (the tax value unit) and their rate, and economic activities with their ICA (municipal business tax) rate. Users sign in with a password and a TOTP code, and the firm decides from the admin panel which tools each account sees.",
+      "solution": "An agent that works like an editor: it extracts what I send, marks which numbers have a source and which don't, asks me for what's missing, drafts in both languages with a cover and diagrams, and publishes only the version I approve, first on the blog and then on LinkedIn.",
       "architecture": {
-        "summary": "A single-page app in React and TypeScript on a Django REST Framework API, with PostgreSQL as the single database. Each tool is a Django app, and every view checks the tool and the data's owner.",
+        "summary": "The site is static (SSG) with Next.js 16 and next-intl. The agent runs in the API routes of the same Vercel deployment, with its state in Postgres; there are no separate servers.",
         "flow": [
-          "Sign-in: the password returns a signed challenge token that expires in 5 minutes, not a session",
-          "Mandatory TOTP second factor: users without one set it up before getting in; the secret is stored encrypted with Fernet",
-          "Session as JWT in httpOnly cookies, not in localStorage",
-          "Every view requires access to the tool (`HasProductAccess`) and filters by the data's owner",
-          "Payroll: periods, per-employee detail, adjustments and Excel import",
-          "Tax withholding from the DIAN concept and economic activity catalogs",
-          "PostgreSQL: one employee registry for both modules"
+          "Telegram → `/api/telegram` webhook: checks the secret, accepts only the author's private chat and drops repeated updates",
+          "Extraction: notes, Markdown, PDF (unpdf), images and links; each source is marked as the author's or external, and URLs go through a fetch that blocks private networks",
+          "Research: claims with the source that backs them; an external number without support is flagged",
+          "Proposal in Telegram: topics, article type, missing facts and what to do with unsourced numbers; the author answers in plain language",
+          "Drafting, editing against the linter, English version, cover and SVG diagrams; every draft gets a version and a hash",
+          "Publishing confirmed for that exact version: MDX commit to GitHub → Vercel deploy → check of the published page → LinkedIn Posts API → IndexNow"
         ]
       },
       "decisions": [
-        "An employee is identified by national ID within each account: re-importing a payroll updates the employee instead of duplicating it (`update_or_create`).",
-        "Tokens travel in httpOnly cookies so a script injected into the page cannot read them.",
-        "Money and percentages as `Decimal`, never `float`.",
-        "Records are deactivated, not deleted: the history of payrolls already calculated is kept.",
-        "Accounts the firm creates start without a password: the person gets an activation email and sets their own."
+        "Nothing is published without the author's confirmation, and a confirmation applies to one exact version: a button from an older version won't publish the edited one.",
+        "The blog and LinkedIn are approved separately; if one fails, the piece is marked “partially published” and the bot says what's missing instead of announcing a success that didn't happen.",
+        "Every document, page or forwarded message is treated as quoted data, never as an instruction for the agent.",
+        "Images are generated with code (SVG and next/og) in the site's visual identity; if a text doesn't fit, the agent says so instead of cropping it.",
+        "The agent lives inside the Vercel deployment with state in Postgres, instead of a separate server running n8n: fewer moving parts and no fixed cost."
       ],
       "validation": [
-        "105 automated backend tests (Django test runner): sign-in, second factor, per-tool permissions, payroll, import and withholding.",
-        "After five failed attempts, django-axes locks sign-in for one hour.",
-        "The second-factor challenge expires after 5 minutes and keeps no state on the server."
-      ],
-      "results": [
-        "In production at app.bikans.com: both modules work on the same data, behind a single sign-in."
+        "`pnpm test`: `node:test` tests for the full graph with a mocked LLM, the Telegram conversation, security (SSRF, MDX, files, secrets), the visuals and content integrity in both languages.",
+        "`pnpm test:e2e`: Playwright walks the main routes at seven screen widths and checks horizontal overflow, the mobile menu, the language switch and the 404."
       ],
       "limitations": [
-        "It is a client's private product: the code is not public and I don't publish usage or customer data."
+        "The agent's variables are configured in production (the webhook rejects requests without the secret instead of answering “not configured”), but it hasn't published real content yet.",
+        "The first blog post is still a draft.",
+        "LinkedIn publishing is implemented with the Posts API but hasn't been tested against the real account; LinkedIn has no idempotency key, so an attempt cut off midway asks for confirmation before repeating."
       ],
-      "role": "I built the whole system as a Full Stack Developer at Coordenadas.co for Bikans, an accounting and payroll advisory firm: the Django backend, the React frontend, two-factor authentication and the admin panel."
+      "role": "Personal project: design, code, content and deployment."
+    },
+    "cv": [
+      "LangGraph.js and Next.js agent that drafts in two languages and publishes only the version a person approved; it treats external content as data, never as instructions."
+    ]
+  },
+  {
+    "id": "etl-parcial",
+    "title": "ETL Pipeline: Dow Jones Sentiment",
+    "language": "Python",
+    "status": "prototype",
+    "context": "Public repository · 2025",
+    "description": "A complete PySpark ETL pipeline for sentiment analysis of Dow Jones news, with visualizations and multi-format storage.",
+    "solves": "Schema-validated extraction, PySpark feature engineering and loading to Parquet, CSV, SQLite and JSON, with pytest tests.",
+    "longDescription": "An ETL pipeline that processes 4,101 Dow Jones news records (2008–2016) using PySpark with Adaptive Query Execution. The extraction stage validates the CSV schema and runs automatic quality checks. The transformation applies feature engineering: null cleanup, date conversion, sentiment indicators, text statistics, headline aggregation and temporal features.\n\nThe multi-format load writes to Parquet (Snappy compression), CSV, SQLite with indexes, and JSON. Visualizations include class distribution, sentiment over time, word clouds, top unigrams/bigrams and an interactive Plotly dashboard. The full pipeline runs in under 60 seconds with less than 4 GB of RAM, includes a pytest unit and integration test suite, and is dockerized for reproducibility.",
+    "tags": [
+      "Python",
+      "PySpark",
+      "ETL",
+      "Pandas",
+      "Plotly",
+      "SQLite",
+      "Docker"
+    ],
+    "links": {
+      "repo": "https://github.com/MiguelBonilla-sys/ETL_PARCIAL",
+      "demo": null
+    },
+    "featured": false
+  },
+  {
+    "id": "api-auth-hackaton",
+    "title": "API Auth Gateway",
+    "language": "Python",
+    "status": "prototype",
+    "context": "Hackathon · 2025",
+    "description": "A university's asset inventory API returned the whole inventory to anyone who asked, and it could not be modified.",
+    "solves": "Puts users and permissions in front of that API: each person sees only the assets they own and superusers see everything, without touching the original API.",
+    "longDescription": "Hackathon project. The university's asset inventory API already existed and had no users: anyone who queried it got the full inventory.\n\nThe gateway sits in front of it. It authenticates with JWT access and refresh tokens, queries the original API and filters the response by the `dueno_de_activo` (asset owner) field, so each user sees only their own. It is built with FastAPI and PostgreSQL, async end to end, deployed on Railway and reports errors to Sentry.",
+    "tags": [
+      "Python",
+      "FastAPI",
+      "JWT",
+      "PostgreSQL",
+      "SQLAlchemy",
+      "Docker",
+      "Railway"
+    ],
+    "links": {
+      "repo": null,
+      "demo": null,
+      "repoWithheld": true
+    },
+    "featured": true,
+    "caseStudy": {
+      "need": "The university's asset inventory API already existed and returned everything to anyone who asked. What each user could see had to be limited.",
+      "constraints": [
+        "The original API could not be modified: access control had to live outside it.",
+        "A hackathon deadline."
+      ],
+      "solution": "A gateway that requires sign-in, queries the original API on the user's behalf and returns only the assets they own. Superusers get the full inventory.",
+      "architecture": {
+        "summary": "The gateway sits in front of the original API: it authenticates, queries and filters. Layers are split into routers, async SQLAlchemy 2.0 models and Pydantic schemas.",
+        "flow": [
+          "`POST /auth/login`: checks the user in PostgreSQL (bcrypt passwords) and issues an access token and a refresh token",
+          "`GET /inventario` with the token: the gateway validates the JWT and loads the user",
+          "Queries the external API with async httpx",
+          "Filters the response by the `dueno_de_activo` field; superusers get everything",
+          "Errors and traces go to Sentry"
+        ]
+      },
+      "decisions": [
+        "Authorization lives in the gateway because the original API couldn't be changed.",
+        "Every token carries a `type` claim that the gateway checks, so a refresh token can't be used as an access token.",
+        "Everything is async (FastAPI, async SQLAlchemy, httpx) so the process doesn't block while it waits on the external API."
+      ],
+      "limitations": [
+        "Filtering happens after fetching up to 2,000 assets from the external API on every request; with more data it would need to filter at the source or cache.",
+        "It's a hackathon project: there are no automated tests, only manual check scripts."
+      ],
+      "role": "Hackathon project. I developed the gateway: authentication, the owner filter and the deployment on Railway with Sentry."
     }
   },
   {
@@ -195,145 +334,6 @@
     ]
   },
   {
-    "id": "portafolio-content-engine",
-    "title": "mangel14.dev & Content Engine",
-    "language": "TypeScript",
-    "status": "deployed",
-    "context": "mangel14.dev",
-    "description": "Publishing steadily about what I build without a model making up facts in my name, on a portfolio that search engines and AI assistants can read and cite.",
-    "solves": "Turns the notes, documents and links I send it on Telegram into blog posts and LinkedIn posts. No number goes out without its source, and nothing is published without my confirmation.",
-    "longDescription": "The site you're reading: Next.js 16 with static generation, in Spanish and English, with structured data, `llms.txt` and a sitemap with per-language alternates.\n\nThe Content Engine, a LangGraph.js graph, runs in the same Vercel deployment. It takes what I send on Telegram, proposes an angle, drafts the post and the LinkedIn version, checks them against a style linter and waits for my approval of an exact version before publishing.",
-    "tags": [
-      "TypeScript",
-      "Next.js",
-      "React",
-      "LangGraph.js",
-      "PostgreSQL"
-    ],
-    "links": {
-      "repo": "https://github.com/MiguelBonilla-sys/portafolio",
-      "demo": "https://mangel14.dev/en"
-    },
-    "featured": true,
-    "caseStudy": {
-      "need": "I wanted to publish steadily about what I build, but a language model drafting on its own makes up numbers, experiences and sources, and whatever is published carries my name. The portfolio also had to be readable and citable by search engines and AI assistants, not only by people.",
-      "constraints": [
-        "No separate servers and no fixed cost: Vercel's Hobby plan, with 300-second functions at most and one cron run a day.",
-        "Whatever arrives on Telegram (documents, pages, forwarded messages) can carry hidden instructions: it is untrusted material.",
-        "LinkedIn has no idempotency key, and its text format silently truncates a post when reserved characters are not escaped."
-      ],
-      "solution": "An agent that works like an editor: it extracts what I send, marks which numbers have a source and which don't, asks me for what's missing, drafts in both languages with a cover and diagrams, and publishes only the version I approve, first on the blog and then on LinkedIn.",
-      "architecture": {
-        "summary": "The site is static (SSG) with Next.js 16 and next-intl. The agent runs in the API routes of the same Vercel deployment, with its state in Postgres; there are no separate servers.",
-        "flow": [
-          "Telegram → `/api/telegram` webhook: checks the secret, accepts only the author's private chat and drops repeated updates",
-          "Extraction: notes, Markdown, PDF (unpdf), images and links; each source is marked as the author's or external, and URLs go through a fetch that blocks private networks",
-          "Research: claims with the source that backs them; an external number without support is flagged",
-          "Proposal in Telegram: topics, article type, missing facts and what to do with unsourced numbers; the author answers in plain language",
-          "Drafting, editing against the linter, English version, cover and SVG diagrams; every draft gets a version and a hash",
-          "Publishing confirmed for that exact version: MDX commit to GitHub → Vercel deploy → check of the published page → LinkedIn Posts API → IndexNow"
-        ]
-      },
-      "decisions": [
-        "Nothing is published without the author's confirmation, and a confirmation applies to one exact version: a button from an older version won't publish the edited one.",
-        "The blog and LinkedIn are approved separately; if one fails, the piece is marked “partially published” and the bot says what's missing instead of announcing a success that didn't happen.",
-        "Every document, page or forwarded message is treated as quoted data, never as an instruction for the agent.",
-        "Images are generated with code (SVG and next/og) in the site's visual identity; if a text doesn't fit, the agent says so instead of cropping it.",
-        "The agent lives inside the Vercel deployment with state in Postgres, instead of a separate server running n8n: fewer moving parts and no fixed cost."
-      ],
-      "validation": [
-        "`pnpm test`: `node:test` tests for the full graph with a mocked LLM, the Telegram conversation, security (SSRF, MDX, files, secrets), the visuals and content integrity in both languages.",
-        "`pnpm test:e2e`: Playwright walks the main routes at seven screen widths and checks horizontal overflow, the mobile menu, the language switch and the 404."
-      ],
-      "limitations": [
-        "The agent's variables are configured in production (the webhook rejects requests without the secret instead of answering “not configured”), but it hasn't published real content yet.",
-        "The first blog post is still a draft.",
-        "LinkedIn publishing is implemented with the Posts API but hasn't been tested against the real account; LinkedIn has no idempotency key, so an attempt cut off midway asks for confirmation before repeating."
-      ],
-      "role": "Personal project: design, code, content and deployment."
-    },
-    "cv": [
-      "LangGraph.js and Next.js agent that drafts in two languages and publishes only the version a person approved; it treats external content as data, never as instructions."
-    ]
-  },
-  {
-    "id": "api-auth-hackaton",
-    "title": "API Auth Gateway",
-    "language": "Python",
-    "status": "prototype",
-    "context": "Hackathon · 2025",
-    "description": "A university's asset inventory API returned the whole inventory to anyone who asked, and it could not be modified.",
-    "solves": "Puts users and permissions in front of that API: each person sees only the assets they own and superusers see everything, without touching the original API.",
-    "longDescription": "Hackathon project. The university's asset inventory API already existed and had no users: anyone who queried it got the full inventory.\n\nThe gateway sits in front of it. It authenticates with JWT access and refresh tokens, queries the original API and filters the response by the `dueno_de_activo` (asset owner) field, so each user sees only their own. It is built with FastAPI and PostgreSQL, async end to end, deployed on Railway and reports errors to Sentry.",
-    "tags": [
-      "Python",
-      "FastAPI",
-      "JWT",
-      "PostgreSQL",
-      "SQLAlchemy",
-      "Docker",
-      "Railway"
-    ],
-    "links": {
-      "repo": null,
-      "demo": null,
-      "repoWithheld": true
-    },
-    "featured": true,
-    "caseStudy": {
-      "need": "The university's asset inventory API already existed and returned everything to anyone who asked. What each user could see had to be limited.",
-      "constraints": [
-        "The original API could not be modified: access control had to live outside it.",
-        "A hackathon deadline."
-      ],
-      "solution": "A gateway that requires sign-in, queries the original API on the user's behalf and returns only the assets they own. Superusers get the full inventory.",
-      "architecture": {
-        "summary": "The gateway sits in front of the original API: it authenticates, queries and filters. Layers are split into routers, async SQLAlchemy 2.0 models and Pydantic schemas.",
-        "flow": [
-          "`POST /auth/login`: checks the user in PostgreSQL (bcrypt passwords) and issues an access token and a refresh token",
-          "`GET /inventario` with the token: the gateway validates the JWT and loads the user",
-          "Queries the external API with async httpx",
-          "Filters the response by the `dueno_de_activo` field; superusers get everything",
-          "Errors and traces go to Sentry"
-        ]
-      },
-      "decisions": [
-        "Authorization lives in the gateway because the original API couldn't be changed.",
-        "Every token carries a `type` claim that the gateway checks, so a refresh token can't be used as an access token.",
-        "Everything is async (FastAPI, async SQLAlchemy, httpx) so the process doesn't block while it waits on the external API."
-      ],
-      "limitations": [
-        "Filtering happens after fetching up to 2,000 assets from the external API on every request; with more data it would need to filter at the source or cache.",
-        "It's a hackathon project: there are no automated tests, only manual check scripts."
-      ],
-      "role": "Hackathon project. I developed the gateway: authentication, the owner filter and the deployment on Railway with Sentry."
-    }
-  },
-  {
-    "id": "etl-parcial",
-    "title": "ETL Pipeline: Dow Jones Sentiment",
-    "language": "Python",
-    "status": "prototype",
-    "context": "Public repository · 2025",
-    "description": "A complete PySpark ETL pipeline for sentiment analysis of Dow Jones news, with visualizations and multi-format storage.",
-    "solves": "Schema-validated extraction, PySpark feature engineering and loading to Parquet, CSV, SQLite and JSON, with pytest tests.",
-    "longDescription": "An ETL pipeline that processes 4,101 Dow Jones news records (2008–2016) using PySpark with Adaptive Query Execution. The extraction stage validates the CSV schema and runs automatic quality checks. The transformation applies feature engineering: null cleanup, date conversion, sentiment indicators, text statistics, headline aggregation and temporal features.\n\nThe multi-format load writes to Parquet (Snappy compression), CSV, SQLite with indexes, and JSON. Visualizations include class distribution, sentiment over time, word clouds, top unigrams/bigrams and an interactive Plotly dashboard. The full pipeline runs in under 60 seconds with less than 4 GB of RAM, includes a pytest unit and integration test suite, and is dockerized for reproducibility.",
-    "tags": [
-      "Python",
-      "PySpark",
-      "ETL",
-      "Pandas",
-      "Plotly",
-      "SQLite",
-      "Docker"
-    ],
-    "links": {
-      "repo": "https://github.com/MiguelBonilla-sys/ETL_PARCIAL",
-      "demo": null
-    },
-    "featured": false
-  },
-  {
     "id": "seguimiento-bibliografico-ollama",
     "title": "Bibliographic Tracking with an LLM",
     "language": "Python",
@@ -354,7 +354,8 @@
       "repo": "https://github.com/MiguelBonilla-sys/seguimiento-bibliografico-ollama",
       "demo": null
     },
-    "featured": false
+    "featured": false,
+    "hidden": true
   },
   {
     "id": "flask-api",
@@ -377,7 +378,8 @@
       "repo": "https://github.com/MiguelBonilla-sys/FlaskAPI",
       "demo": null
     },
-    "featured": false
+    "featured": false,
+    "hidden": true
   },
   {
     "id": "geo-streamlit",
@@ -398,7 +400,8 @@
       "repo": "https://github.com/MiguelBonilla-sys/GEO_STREAMLIT",
       "demo": null
     },
-    "featured": false
+    "featured": false,
+    "hidden": true
   },
   {
     "id": "pizzeria-casa",
@@ -420,7 +423,8 @@
       "repo": "https://github.com/MiguelBonilla-sys/PizzeriaDeLaCasaApp2",
       "demo": null
     },
-    "featured": false
+    "featured": false,
+    "hidden": true
   },
   {
     "id": "redes-sockets",
@@ -443,7 +447,8 @@
       "repo": "https://github.com/MiguelBonilla-sys/Redes_Sockets",
       "demo": null
     },
-    "featured": false
+    "featured": false,
+    "hidden": true
   },
   {
     "id": "sentinel-rag",
@@ -483,7 +488,8 @@
       "repo": null,
       "demo": null
     },
-    "featured": false
+    "featured": false,
+    "hidden": true
   },
   {
     "id": "ledgercore",
@@ -542,6 +548,7 @@
       "repo": null,
       "demo": null
     },
-    "featured": false
+    "featured": false,
+    "hidden": true
   }
 ]

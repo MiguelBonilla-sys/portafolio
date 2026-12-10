@@ -18,7 +18,7 @@ const ROUTES = [
   "/en/projects/idn-phishing-detector",
   "/es/proyectos/portafolio-content-engine",
   "/en/projects/api-auth-hackaton",
-  "/es/proyectos/redes-sockets",
+  "/es/proyectos/etl-parcial",
   "/es/proyectos",
   "/en/projects",
   "/en/blog",
@@ -106,7 +106,7 @@ test("los destacados muestran el caso de estudio y los demás no tienen seccione
   assert.ok((await page.locator("ol li").count()) >= 6, "diagrama de flujo");
   await page.close();
 
-  const other = await open("/es/proyectos/redes-sockets");
+  const other = await open("/es/proyectos/etl-parcial");
   assert.equal(await other.page.getByRole("heading", { level: 2, name: "La necesidad" }).count(), 0);
   assert.equal(await other.page.getByRole("heading", { level: 2, name: "En esta página" }).count(), 0);
   assert.ok(await other.page.getByRole("link", { name: "Escríbeme" }).count(), "CTA de contacto");
@@ -117,15 +117,15 @@ test("la portada muestra solo los principales y los demás viven en /proyectos",
   const { page } = await open("/es");
   const section = page.locator("#proyectos");
   assert.equal(await section.locator('a[href="/es/proyectos/bikans"]').count() > 0, true, "Bikans en la portada");
-  assert.equal(await section.locator('a[href="/es/proyectos/redes-sockets"]').count(), 0, "un proyecto secundario en la portada");
-  await section.getByRole("link", { name: /Ver los otros \d+ proyectos/ }).click();
+  assert.equal(await section.locator('a[href="/es/proyectos/etl-parcial"]').count(), 0, "un proyecto secundario en la portada");
+  await section.getByRole("link", { name: /Ver (el otro proyecto|los otros \d+ proyectos)/ }).click();
   await page.waitForURL(`${BASE}/es/proyectos`);
   assert.equal(await page.getByRole("heading", { level: 1, name: "Otros proyectos" }).count(), 1);
-  assert.ok(await page.locator('a[href="/es/proyectos/redes-sockets"]').count(), "Sockets en Otros proyectos");
+  assert.ok(await page.locator('a[href="/es/proyectos/etl-parcial"]').count(), "ETL en Otros proyectos");
   assert.equal(await page.locator('a[href="/es/proyectos/bikans"]').count(), 0, "un principal repetido en Otros proyectos");
   await page.close();
 
-  const other = await open("/es/proyectos/redes-sockets");
+  const other = await open("/es/proyectos/etl-parcial");
   await other.page.getByRole("link", { name: "← Otros proyectos" }).click();
   await other.page.waitForURL(`${BASE}/es/proyectos`);
   await other.page.close();

@@ -60,12 +60,12 @@ test("cada proyecto tiene un estado válido y respaldado por su evidencia", () =
 });
 
 test("un proyecto oculto queda sin evidencia, fuera de destacados y no lo cita ningún artículo", () => {
-  // docs/remediation/CONTENT_DECISIONS.md: se oculta mientras el autor no confirme qué existe
+  // Oculto: sin confirmar (docs/remediation/CONTENT_DECISIONS.md) o fuera de la selección de 6 del portafolio.
+  // next.config.ts redirige su URL a la lista de proyectos.
   for (const es of projectsEs as AnyProject[]) {
     const en = (projectsEn as AnyProject[]).find((p) => p.id === es.id)!;
     assert.equal(Boolean(es.hidden), Boolean(en.hidden), `${es.id}: hidden distinto entre idiomas`);
     if (!es.hidden) continue;
-    assert.equal(es.status, "unverified", es.id);
     assert.equal(es.featured, false, es.id);
   }
   const hidden = new Set((projectsEs as AnyProject[]).filter((p) => p.hidden).map((p) => p.id));

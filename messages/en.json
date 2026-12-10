@@ -112,7 +112,7 @@
     "ctaContact": "Get in touch",
     "ctaCv": "View resume",
     "repoWithheld": "Repository temporarily unlinked; the code is available on request.",
-    "seeOthers": "See the other {count} projects",
+    "seeOthers": "{count, plural, one {See the other project} other {See the other # projects}}",
     "backHome": "Back to the main projects"
   },
   "blog": {

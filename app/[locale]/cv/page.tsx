@@ -14,7 +14,7 @@ import styles from "./cv.module.css";
 // demo o documento verificable: taskflow, ledgercore y sentinel-rag salieron hasta tener repositorio
 // (ver docs/audit/CONTENT_VERIFICATION.md).
 // Una página: Bikans ya está en la experiencia, así que no se repite como proyecto
-const CV_PROJECTS = ["quadship", "idn-phishing-detector", "portafolio-content-engine"];
+const CV_PROJECTS = ["quadship", "portafolio-content-engine", "idn-phishing-detector"];
 // Secundarias que las vacantes piden por nombre; las principales van todas
 const CV_EXTRA_SKILLS = ["Java", "ChromaDB", "Docker Compose", "CI/CD", "AWS (EC2, S3, RDS)", "TOTP 2FA", "OWASP Top 10"];
 

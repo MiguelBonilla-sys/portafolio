@@ -36,7 +36,7 @@ test("meta descriptions stay within 155 characters on the pages that used to ove
     "/en/projects/bikans",
     "/es/proyectos/idn-phishing-detector",
     "/es/proyectos/portafolio-content-engine",
-    "/es/proyectos/taskflow",
+    "/es/proyectos/etl-parcial",
     "/es/tarjeta",
     "/en/card",
   ];
@@ -74,7 +74,7 @@ async function projectPaths(locale) {
     const html = await (await fetch(BASE + page)).text();
     for (const m of html.matchAll(new RegExp(`href="(${base}/[a-z0-9-]+)"`, "g"))) found.add(m[1]);
   }
-  assert.ok(found.size >= 8, `${base}: found ${found.size} project links`);
+  assert.ok(found.size >= 6, `${base}: found ${found.size} project links`);
   return [...found];
 }
 
@@ -165,4 +165,12 @@ test("the bare root only switches language by 307, and nothing links to it", asy
   const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
   assert.doesNotMatch(sitemap, /<loc>https?:\/\/[^<\/]+\/?<\/loc>/, "the sitemap lists /");
   assert.doesNotMatch(sitemap, bareRoot, "the sitemap hreflang points to /");
+});
+
+test("a project taken out of the portfolio answers 308 to the projects section of its home, not 404", async () => {
+  for (const [path, to] of [["/es/proyectos/redes-sockets", "/es#proyectos"], ["/en/projects/flask-api", "/en#proyectos"]]) {
+    const res = await fetch(BASE + path, { redirect: "manual" });
+    assert.equal(res.status, 308, path);
+    assert.equal(new URL(res.headers.get("location"), BASE).href, BASE + to, path);
+  }
 });

@@ -112,7 +112,7 @@
     "ctaContact": "Escríbeme",
     "ctaCv": "Ver CV",
     "repoWithheld": "Repositorio no enlazado temporalmente; el código está disponible a pedido.",
-    "seeOthers": "Ver los otros {count} proyectos",
+    "seeOthers": "{count, plural, one {Ver el otro proyecto} other {Ver los otros # proyectos}}",
     "backHome": "Volver a los proyectos principales"
   },
   "blog": {
