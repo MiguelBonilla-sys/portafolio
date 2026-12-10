@@ -68,7 +68,7 @@
     "language": "Rust",
     "status": "prototype",
     "context": "Pre-alpha, not available yet · quadship.app",
-    "description": "Independent developers and small teams that run their own VPS need a way to publish applications on their servers, with isolation between projects and no deploy that skips the checks.",
+    "description": "Independent developers and small teams running their own VPS need to publish apps isolated from each other, with no deploy that skips the checks.",
     "solves": "A single-host MVP in code: it deploys an app from a container image or a public Git repository, checks its health and only then moves the Caddy route. Tested with fakes and a disposable PostgreSQL; never run on a real host yet.",
     "longDescription": "QuadShip is a self-hosted PaaS written in Rust for independent developers and teams of 2 to 10 people who run their own VPS. It is in pre-alpha: the code is in a private repository, there is no release and no date.\n\nWhat exists today is a single-host MVP: password login with a one-time setup token, projects and environments, applications from a container image or a public Git repository with a Dockerfile, environment variables encrypted at rest, domains, a blue/green deploy job (Quadlet units, health probe, Caddy route switch), deployment history and logs over SSE, a REST API with OpenAPI, and a Vue 3 interface embedded in the server binary. It is tested with unit tests, fakes and a disposable PostgreSQL. No application has been deployed with QuadShip on a real host yet: that end-to-end run is pending.\n\nThe rest of version 1 is design: rootless Podman with one Linux user per project, a CI gate on the exact commit, an MCP server with human approvals for destructive actions, MFA, backups and multi-server. The specification and 19 architecture decision records are written; those capabilities are targets, not finished features.\n\nI lead its end-to-end development: architecture, backend, interface and deployment experience.",
     "tags": [
@@ -191,8 +191,8 @@
     "language": "Python",
     "status": "prototype",
     "context": "Public repository · 2025",
-    "description": "A complete PySpark ETL pipeline for sentiment analysis of Dow Jones news, with visualizations and multi-format storage.",
-    "solves": "Schema-validated extraction, PySpark feature engineering and loading to Parquet, CSV, SQLite and JSON, with pytest tests.",
+    "description": "Cleans and analyzes 4,101 Dow Jones news headlines (2008–2016) with PySpark: it validates the CSV, computes sentiment indicators and writes the data in four formats.",
+    "solves": "The full pipeline runs in under 60 seconds with under 4 GB of RAM, with pytest unit and integration tests and a Docker container so it runs the same on any machine.",
     "longDescription": "An ETL pipeline that processes 4,101 Dow Jones news records (2008–2016) using PySpark with Adaptive Query Execution. The extraction stage validates the CSV schema and runs automatic quality checks. The transformation applies feature engineering: null cleanup, date conversion, sentiment indicators, text statistics, headline aggregation and temporal features.\n\nThe multi-format load writes to Parquet (Snappy compression), CSV, SQLite with indexes, and JSON. Visualizations include class distribution, sentiment over time, word clouds, top unigrams/bigrams and an interactive Plotly dashboard. The full pipeline runs in under 60 seconds with less than 4 GB of RAM, includes a pytest unit and integration test suite, and is dockerized for reproducibility.",
     "tags": [
       "Python",

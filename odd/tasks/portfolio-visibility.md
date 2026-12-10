@@ -10,12 +10,13 @@ Branch `feat/portfolio-visibility`. Delivery: one PR, work-unit commits. Runner:
 
 ## Tasks
 
-- T1 S1 curate + redirects + tests. Route: inline.
-- T2 S2 project copy rewrite (es/en). Route: inline, after the Coordenadas skills map.
-- T3 S3 entity/name SEO on site (visible full name, Person @id graph, meta) + off-site checklist for the owner. Route: inline.
+- [x] T1 S1 curate + redirects + tests. Route: inline. Commit 1215db1.
+- [x] T2 S2 project copy rewrite (es/en). Route: inline. Only ETL and QuadShip cards changed; the other four already met the rules (humanizer: clean text stays).
+- [x] T3 S3 Person alternateName with the unaccented spellings + e2e check; full name was already visible in About. Off-site steps go to the owner.
 
 ## Log
 
 - L1 (2026-12-10) "hagamos esa mejora y asi y sobretodo ayudate con /humanizer-toolkit pero generando las creativo mira las skills que usamos en coordenadas para creacion de contenido y sobretodo darle mejor visibilidad ademas toca mejorar la aparicion en busquedas"
 - L2 (2026-12-10) "y mejorarlo hasta para mi nombre" + screenshot of Google AI Overview for "miguel bonilla" listing other people.
 - L3 Evidence: `site:mangel14.dev` indexes thin pages (pizzeria-casa, flask-api, redes-sockets, seguimiento). Search for "Miguel Ángel Bonilla Torres" returns GitHub, LinkedIn, coordenadas.co/nosotros, YouTube, Instagram, but not mangel14.dev. The full name appears on the site only in JSON-LD and /cv.
+- L4 Checks: pnpm test 226/226, lint clean, build ok, e2e/seo.test.mjs 14/14 on a local build. smoke e2e not run locally (Playwright browsers missing); CI runs it.

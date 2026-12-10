@@ -174,3 +174,15 @@ test("a project taken out of the portfolio answers 308 to the projects section o
     assert.equal(new URL(res.headers.get("location"), BASE).href, BASE + to, path);
   }
 });
+
+test("the home Person names the full name visibly and lists the unaccented spelling the profiles use", async () => {
+  for (const path of ["/es", "/en"]) {
+    const { html } = await head(path);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const nodes = blocks.flat().flatMap((b) => [b, b.mainEntity].filter(Boolean));
+    const person = nodes.find((b) => b["@type"] === "Person");
+    assert.equal(person?.name, "Miguel Ángel Bonilla Torres", path);
+    assert.ok(person.alternateName.includes("Miguel Angel Bonilla Torres"), path);
+    assert.ok(html.includes(">Miguel Ángel Bonilla Torres<"), `${path}: full name visible`);
+  }
+});

@@ -20,7 +20,8 @@ export function personSchema(locale: Locale) {
     "@type": "Person",
     "@id": PERSON_ID,
     name: "Miguel Ángel Bonilla Torres",
-    alternateName: ["Miguel Bonilla", "mangel14"],
+    // Variantes del nombre tal como aparecen en GitHub, LinkedIn y coordenadas.co, para unir la entidad
+    alternateName: ["Miguel Bonilla", "Miguel Angel Bonilla Torres", "Miguel Bonilla Torres", "mangel14"],
     jobTitle: "Development Lead",
     description: description[locale],
     url: absoluteUrl(locale, "/"),
