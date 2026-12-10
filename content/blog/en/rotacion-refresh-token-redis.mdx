@@ -2,14 +2,14 @@
 title: "Single-use refresh tokens with Redis"
 description: "How to rotate a refresh token in one step with a Redis Lua script, what happens to simultaneous requests, and what this design still lacks."
 summary: "In my thesis API, five simultaneous renewals with the same refresh token end with one accepted and four 401 responses. A Redis Lua script compares the token identifier and replaces it in one step. What it does not do yet is close the session when someone reuses an old token."
-date: "2026-12-11"
+date: "2026-12-10"
 slug: "rotacion-refresh-token-redis"
 locale: "en"
 category: "security"
 articleType: "case-study"
 projects: ["idn-phishing-detector"]
 tags: ["Redis", "JWT", "FastAPI", "Authentication", "Python"]
-draft: true
+draft: false
 faq:
   - q: "What is refresh token rotation?"
     a: "Each time the client uses its refresh token to renew the session it gets a new one, and the previous one stops working. RFC 9700 describes it as one of the two ways to protect refresh tokens of public clients."
