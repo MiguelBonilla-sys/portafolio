@@ -140,9 +140,10 @@ test("el 404 responde 404 y no se indexa, también después de hidratar", async 
   assert.ok(robots.length > 0 && robots.every((r) => r.includes("noindex")), robots.join(" | "));
   assert.equal(await page.locator('link[rel="canonical"]').count(), 0);
   await page.close();
-  // Proyecto oculto mientras no haya evidencia (docs/remediation/CONTENT_DECISIONS.md)
+  // Un proyecto oculto (sin evidencia o fuera de la selección) redirige a la sección de proyectos, no da 404
   const hidden = await open("/es/proyectos/ledgercore");
-  assert.equal(hidden.res.status(), 404);
+  assert.equal(hidden.res.status(), 200);
+  assert.equal(new URL(hidden.page.url()).pathname, "/es");
   await hidden.page.close();
 });
 
