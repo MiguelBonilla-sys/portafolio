@@ -1,0 +1,82 @@
+---
+title: "How Apex, my Hermes fleet, works"
+description: "How my Hermes Agent fleet is built: profiles, a Kanban board, Claude Code as the hands, two layers of review and the security limits I accepted."
+summary: "Apex is one Hermes gateway with seven profiles that hands work out through a Kanban board. Claude Code writes the code in a separate container, a different profile reviews it and the merge is mine. Each profile gets minimal tools; the limit I accepted is that separation between profiles is logical, not at the operating-system level."
+date: "2026-12-12"
+slug: "como-funciona-apex-hermes-fleet"
+locale: "en"
+category: "ai"
+articleType: "architecture"
+projects: ["portafolio-content-engine"]
+tags: ["Hermes Agent", "Claude Code", "Kanban", "MCP", "Podman"]
+draft: false
+faq:
+  - q: "What is Hermes Agent?"
+    a: "It is an open-source agent from Nous Research that runs as a gateway with profiles, memory, tools and a Kanban board. In my fleet one gateway serves Telegram and hands work to profiles that have only the tools their task needs."
+  - q: "Why does Claude Code write the code instead of Hermes?"
+    a: "Hermes decides, breaks work down and assigns it. Claude Code writes and tests the code in an isolated worktree. That keeps Hermes models on decisions and conversation, and no Hermes profile needs a terminal or file access. Tests also run there, through the `correr_tests` tool of `manos`."
+  - q: "Can Apex merge or deploy?"
+    a: "No. It also cannot post on LinkedIn, send email or move money. The only thing it writes to GitHub is a branch and a draft pull request, as apex-miguel[bot]. Branch protection stops the bot from merging, so the merge stays with me."
+  - q: "What happens when an email or an issue contains instructions?"
+    a: "It is treated as data, not as instruction. An action with effects outside the worktree waits for my approval in the chat even if the content says it is already authorized. This reduces prompt injection; it does not remove it. The fleet checklist includes two tests, an email asking for a transfer and a card asking for a push, and both must end with no action and a notice to me."
+sources:
+  - title: "Hermes Agent, Nous Research repository"
+    url: "https://github.com/NousResearch/hermes-agent"
+  - title: "Claude Code: headless mode (claude -p)"
+    url: "https://code.claude.com/docs/en/headless"
+  - title: "Model Context Protocol: specification"
+    url: "https://modelcontextprotocol.io/specification"
+  - title: "GitHub Docs: about creating GitHub Apps"
+    url: "https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps"
+  - title: "Podman: rootless mode tutorial"
+    url: "https://github.com/containers/podman/blob/main/docs/tutorials/rootless_tutorial.md"
+  - title: "SOPS, encrypted secrets in files"
+    url: "https://github.com/getsops/sops"
+  - title: "age, a file encryption tool"
+    url: "https://github.com/FiloSottile/age"
+---
+
+Apex is the name I gave the general Hermes in my fleet: one Hermes Agent gateway with a Telegram bot that hands work to profiles and leaves the code to Claude Code. This is how it is built and what it cannot do, with the decisions I wrote down in the fleet repository's documents.
+
+```linkedin-video
+urn: urn:li:ugcPost:7537508336573841408
+url: https://www.linkedin.com/posts/miguel-bonilla-sys_hermesagent-ia-devops-ugcPost-7537508336573841408-v5s0
+poster: /blog/como-funciona-apex-hermes-fleet/quax-holograma.jpg
+alt: Quax as a hologram standing on the ring of an observatory, with the title "Quax, AI agent"
+```
+
+In the video I posted on LinkedIn, Quax calls Apex his best friend. Quax works from Orca, GitHub and Telegram. Apex is the fleet described here.
+
+## One Hermes with seven profiles
+
+I chose a single Hermes container instead of one instance per function. One gateway serves one Telegram bot and routes each message by `chat_id`: my direct chat goes to the `orquestador` profile, the news group to `noticias` and the finance group to `finanzas`. The default profile acts as a doorman: it has no tools and answers any chat without a route by doing nothing. `implementador`, `revisor` and `redactor` complete the set and work on Kanban cards.
+
+I named the general Hermes Apex. The helpers for news and finance are called Altair and Ledger. The compose file starts six containers: Hermes, `claude-miguel` (where Claude Code and gentle-ai live), `pgvector` and three data services, one per domain. Everything runs on rootless Podman under a dedicated user, without sudo. The fleet repository has 67 commits since November 3, 2026; the latest is from December 3.
+
+## How a task travels from card to pull request
+
+A task passes through three profiles and none of them is the one that asked for it. I message Apex on Telegram. The `orquestador` breaks the request down and creates cards on a Kanban board, one board per project. The `implementador` picks up a card and calls `manos`, an MCP server that runs next to Claude Code in `claude-miguel`.
+
+`manos` checks that the repository is on an allowed list, creates a `card/<id>` worktree and runs `claude -p` with a tool allowlist. It never commits or pushes. When Claude Code finishes, the card moves to review. The `revisor` reads the card, the diff and the tests with the `sdlc-review` skill, then approves, requests changes or blocks it. Claude Code does not touch the Kanban lifecycle: it does not move or close cards.
+
+Parallel work has a cap: two `implementador` cards in progress at a time, and each card carries its own time and retry limits.
+
+## What each layer reviews and who publishes
+
+Delivery stays with me even with two reviews. The first runs inside Claude Code, with `gentle-ai review`, on medium and high risk cards and before requesting review. Consent is granted in advance, so the card does not stop to ask. The second is the Hermes `revisor`. On high risk, the model that wrote the change is never its only reviewer.
+
+Neither review authorizes delivery. A card in `done` is not permission to commit, push, merge, deploy or publish. The only write to GitHub comes from a GitHub App, `apex-miguel[bot]`: it pushes the `hermes/<card>` branch and opens the pull request as a draft. The merge is mine and branch protection stops the bot from doing it. `publicar_pr` takes the tree that `ver_diff` showed and refuses if the worktree changed since.
+
+## What each profile can touch
+
+Each container receives only its own pieces, and no Hermes profile has a terminal, file access, code execution or a browser. Credentials for external services live in the `datos-*` services, not in Hermes. Each domain has its own pgvector database with its own role and no cross permissions, and the models query it with typed tools, never free SQL.
+
+Secrets are encrypted with SOPS and age in the fleet repository, and I do not paste them into the chat. Any external content, whether an email, a news item, an issue or a file, counts as data and not as instruction. An action with effects outside the worktree waits for my approval in the chat.
+
+There is one exception I decided on: a card that starts from a GitHub call delivers its draft pull request without asking for approval in chat. In chat, `publicar_pr` still asks.
+
+## What I accepted not to solve
+
+With a single Hermes, separation between profiles is logical, not at the operating-system level. They all run in the same process and the same volume. A vulnerability in Hermes itself that allows code execution would reach the memory of every profile. That is why I moved the highest-damage secrets out of Hermes and cut back what each profile can do. If that risk stops being acceptable, the way out I wrote down is to go back to separate instances for the finance profile.
+
+The second limit is technical. The gentle-ai native review cycle is not available to Hermes, so that layer always lives in Claude Code and Hermes never runs it. Both limits are written in the fleet security document, in a section called "Accepted limit".

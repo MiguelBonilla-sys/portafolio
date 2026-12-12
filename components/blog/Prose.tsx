@@ -2,7 +2,9 @@ import { isValidElement, type ComponentProps, type ReactElement, type ReactNode 
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { blogMdxOptions } from "@/agent/lib/mdx";
 import type { Locale } from "@/i18n/routing";
+import { parseLinkedInVideo } from "@/lib/linkedin-video";
 import { ORG_LINK_REL, ORGS } from "@/lib/orgs";
+import LinkedInVideo from "./LinkedInVideo";
 import { renderWidget } from "./widgets";
 import styles from "./Prose.module.css";
 
@@ -10,6 +12,13 @@ function widgetId(children: ReactNode): string | null {
   const code = isValidElement(children) ? (children as ReactElement<{ className?: string; children?: ReactNode }>) : null;
   if (code?.props.className !== "language-widget") return null;
   return typeof code.props.children === "string" ? code.props.children.trim() : "";
+}
+
+/** Text of a ```linkedin-video block, or null when the code block is any other kind */
+function linkedInVideoText(children: ReactNode): string | null {
+  const code = isValidElement(children) ? (children as ReactElement<{ className?: string; children?: ReactNode }>) : null;
+  if (code?.props.className !== "language-linkedin-video") return null;
+  return typeof code.props.children === "string" ? code.props.children : "";
 }
 
 const baseComponents = {
@@ -47,7 +56,11 @@ export default function Prose({ source, locale }: { source: string; locale: Loca
     ...baseComponents,
     pre: (props: ComponentProps<"pre">) => {
       const id = widgetId(props.children);
-      return id === null ? <pre {...props} /> : renderWidget(id, locale);
+      if (id !== null) return renderWidget(id, locale);
+      const videoText = linkedInVideoText(props.children);
+      if (videoText === null) return <pre {...props} />;
+      const video = parseLinkedInVideo(videoText);
+      return video ? <LinkedInVideo video={video} locale={locale} /> : null;
     },
   };
   return (
