@@ -52,3 +52,13 @@ test("the production CSP blocks plugins, framing by other sites and base-tag hij
   assert.match(csp, /(^|; )default-src 'self'/);
   assert.doesNotMatch(csp, /unsafe-eval/);
 });
+
+test("the CSP lets the LinkedIn video player load in a frame, and no other site", () => {
+  const directive = (csp: string) => csp.split("; ").find((d) => d.startsWith("frame-src ")) ?? "";
+  const prod = directive(find(securityHeaders(true), "Content-Security-Policy") ?? "");
+  assert.equal(prod, "frame-src https://www.linkedin.com");
+  // preview deployments add the Vercel toolbar on top of it
+  const preview = directive(find(securityHeaders(true, true), "Content-Security-Policy") ?? "");
+  assert.match(preview, /https:\/\/www\.linkedin\.com/);
+  assert.match(preview, /https:\/\/vercel\.live/);
+});

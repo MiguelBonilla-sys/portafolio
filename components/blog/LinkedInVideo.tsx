@@ -21,7 +21,7 @@ export default function LinkedInVideo({ video, locale }: { video: Video; locale:
       ) : (
         <button type="button" className={styles.poster} onClick={() => setPlaying(true)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={video.poster} alt={video.alt} title={video.alt} loading="lazy" decoding="async" />
+          <img className={styles.image} src={video.poster} alt={video.alt} title={video.alt} loading="lazy" decoding="async" />
           <span className={styles.play}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path d="M8 5v14l11-7z" fill="currentColor" />
