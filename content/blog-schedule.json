@@ -1,4 +1,5 @@
 [
   { "slug": "control-de-acceso-por-propiedad-fastapi", "publishAt": "2026-12-08" },
-  { "slug": "rotacion-refresh-token-redis", "publishAt": "2026-12-10" }
+  { "slug": "rotacion-refresh-token-redis", "publishAt": "2026-12-10" },
+  { "slug": "como-funciona-apex-hermes-fleet", "publishAt": "2026-12-12" }
 ]

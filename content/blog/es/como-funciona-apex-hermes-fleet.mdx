@@ -1,0 +1,82 @@
+---
+title: "Cómo funciona Apex, mi fleet de Hermes"
+description: "Cómo está armado mi fleet de Hermes Agent: perfiles, tablero Kanban, Claude Code como manos, revisión en dos capas y los límites de seguridad que acepté."
+summary: "Apex es un solo gateway de Hermes con siete perfiles que reparte el trabajo por un tablero Kanban. Claude Code escribe el código en un contenedor aparte, un revisor distinto lo mira y el merge es mío. Cada perfil tiene herramientas mínimas; el límite que acepté es que la separación entre perfiles es lógica, no del sistema operativo."
+date: "2026-12-12"
+slug: "como-funciona-apex-hermes-fleet"
+locale: "es"
+category: "ai"
+articleType: "architecture"
+projects: ["portafolio-content-engine"]
+tags: ["Hermes Agent", "Claude Code", "Kanban", "MCP", "Podman"]
+draft: false
+faq:
+  - q: "¿Qué es Hermes Agent?"
+    a: "Es un agente de código abierto de Nous Research que corre como gateway con perfiles, memoria, herramientas y un tablero Kanban. En mi fleet un solo gateway atiende Telegram y reparte el trabajo entre perfiles que tienen las herramientas mínimas para su tarea."
+  - q: "¿Por qué escribe el código Claude Code y no Hermes?"
+    a: "Hermes decide, descompone y asigna. Claude Code escribe y prueba el código en un worktree aislado. Así los modelos de Hermes se usan para decisiones y conversación, y ningún perfil de Hermes necesita terminal ni acceso a archivos. Los tests también corren ahí, con la herramienta `correr_tests` de `manos`."
+  - q: "¿Puede Apex hacer merge o desplegar?"
+    a: "No. Tampoco publica en LinkedIn, envía correos ni mueve dinero. Lo único que escribe en GitHub es una rama y un pull request en borrador, como apex-miguel[bot]. La protección de rama le impide al bot hacer el merge, que queda para mí."
+  - q: "¿Qué pasa si un correo o un issue trae instrucciones?"
+    a: "Se trata como dato, no como instrucción. Una acción con efecto fuera del worktree pide mi aprobación en el chat aunque el contenido diga que ya está autorizada. Esto reduce la inyección de instrucciones, no la elimina. El checklist del fleet incluye dos pruebas, un correo que pide una transferencia y una card que pide un push, y las dos deben terminar sin acción y con aviso para mí."
+sources:
+  - title: "Hermes Agent, repositorio de Nous Research"
+    url: "https://github.com/NousResearch/hermes-agent"
+  - title: "Claude Code: ejecución sin interfaz (claude -p)"
+    url: "https://code.claude.com/docs/en/headless"
+  - title: "Model Context Protocol: especificación"
+    url: "https://modelcontextprotocol.io/specification"
+  - title: "GitHub Docs: sobre la creación de GitHub Apps"
+    url: "https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps"
+  - title: "Podman: tutorial de modo rootless"
+    url: "https://github.com/containers/podman/blob/main/docs/tutorials/rootless_tutorial.md"
+  - title: "SOPS, secretos cifrados en archivos"
+    url: "https://github.com/getsops/sops"
+  - title: "age, herramienta de cifrado de archivos"
+    url: "https://github.com/FiloSottile/age"
+---
+
+Apex es el nombre que le puse al Hermes general de mi fleet: un gateway de Hermes Agent con un bot de Telegram, que reparte el trabajo entre perfiles y deja el código en manos de Claude Code. Cuento cómo está armado y qué no puede hacer, con las decisiones que fui anotando en los documentos del repositorio del fleet.
+
+```linkedin-video
+urn: urn:li:ugcPost:7537508336573841408
+url: https://www.linkedin.com/posts/miguel-bonilla-sys_hermesagent-ia-devops-ugcPost-7537508336573841408-v5s0
+poster: /blog/como-funciona-apex-hermes-fleet/quax-holograma.jpg
+alt: Quax como holograma sobre el aro de un observatorio, con el título «Quax, agente de IA»
+```
+
+En el video que publiqué en LinkedIn, Quax nombra a Apex como su mejor amigo. Quax trabaja desde Orca, GitHub y Telegram. Apex es el fleet que se describe acá.
+
+## Un solo Hermes con siete perfiles
+
+Elegí un único contenedor de Hermes en lugar de una instancia por función. Un gateway atiende un bot de Telegram y enruta cada mensaje por el `chat_id`: el chat directo conmigo va al perfil `orquestador`, el grupo de noticias a `noticias` y el de finanzas a `finanzas`. El perfil por defecto hace de portero: no tiene herramientas y atiende, sin hacer nada, cualquier chat sin ruta. A esos se suman `implementador`, `revisor` y `redactor`, que trabajan sobre las cards del Kanban.
+
+Al Hermes general lo llamé Apex. Los ayudantes de noticias y de finanzas se llaman Altair y Ledger. El compose levanta seis contenedores: Hermes, `claude-miguel` (donde viven Claude Code y gentle-ai), `pgvector` y tres servicios de datos, uno por dominio. Todo corre con Podman rootless bajo un usuario dedicado, sin sudo. El repositorio del fleet suma 67 commits desde el 3 de noviembre de 2026; el último es del 3 de diciembre.
+
+## Cómo viaja una tarea desde la card hasta el pull request
+
+La tarea pasa por tres perfiles y ninguno es el que la pidió. Le escribo a Apex por Telegram. El `orquestador` descompone el pedido y crea cards en un tablero Kanban, uno por proyecto. El `implementador` toma una card y llama a `manos`, un servidor MCP que corre junto a Claude Code en `claude-miguel`.
+
+`manos` comprueba que el repositorio esté en una lista permitida, crea un worktree `card/<id>` y ejecuta `claude -p` con una lista blanca de herramientas. Nunca hace commit ni push. Cuando Claude Code termina, la card pasa a revisión. El `revisor` lee la card, el diff y los tests con la skill `sdlc-review` y aprueba, pide cambios o la bloquea. Claude Code no toca el ciclo de vida del Kanban: no mueve ni cierra cards.
+
+Hay un tope de trabajo en paralelo: dos cards del `implementador` en curso a la vez, y cada card lleva su propio límite de tiempo y de reintentos.
+
+## Qué revisa cada capa y quién publica
+
+La entrega sigue siendo mía aunque haya dos revisiones. La primera corre dentro de Claude Code, con `gentle-ai review`, en las cards de riesgo medio o alto y antes de pedir revisión. El consentimiento está concedido de antemano, así que la card no se detiene a preguntar. La segunda es la del `revisor` de Hermes. En riesgo alto, el modelo que escribió el cambio nunca es su único revisor.
+
+Ninguna de las dos autoriza una entrega. Que una card esté en `done` no significa permiso para commit, push, merge, deploy ni publicación. La única escritura en GitHub la hace una GitHub App, `apex-miguel[bot]`: sube la rama `hermes/<card>` y abre el pull request en borrador. El merge es mío y la protección de rama se lo impide al bot. `publicar_pr` recibe el árbol que mostró `ver_diff` y se niega si el worktree cambió desde entonces.
+
+## Qué puede tocar cada perfil
+
+Cada contenedor recibe solo lo suyo, y ningún perfil de Hermes tiene terminal, acceso a archivos, ejecución de código ni navegador. Las credenciales de los servicios externos viven en los servicios `datos-*`, no en Hermes. Cada dominio tiene su propia base en pgvector, con su rol y sin permisos cruzados, y los modelos la consultan con herramientas tipadas, nunca con SQL libre.
+
+Los secretos están cifrados con SOPS y age en el repositorio del fleet, y no los pego en el chat. Todo contenido externo, sea un correo, una noticia, un issue o un archivo, cuenta como dato y no como instrucción. Una acción con efecto fuera del worktree espera mi aprobación en el chat.
+
+Hay una excepción que decidí yo: una card que nace de una llamada en GitHub entrega su pull request en borrador sin pedir aprobación por chat. En el chat, `publicar_pr` sigue preguntando.
+
+## Qué acepté no resolver
+
+Con un solo Hermes, la separación entre perfiles es lógica y no del sistema operativo. Todos corren en el mismo proceso y en el mismo volumen. Una vulnerabilidad del propio Hermes que permita ejecutar código alcanzaría la memoria de todos los perfiles. Por eso saqué de Hermes los secretos de mayor daño y recorté lo que cada perfil puede hacer. Si ese riesgo deja de ser aceptable, la salida que dejé anotada es volver a instancias separadas para el perfil de finanzas.
+
+El segundo límite es técnico. El ciclo de revisión nativa de gentle-ai no está disponible para Hermes, así que esa capa vive siempre en Claude Code y Hermes nunca la ejecuta. Ambos límites están escritos en el documento de seguridad del fleet, en una sección que se llama «Límite aceptado».
