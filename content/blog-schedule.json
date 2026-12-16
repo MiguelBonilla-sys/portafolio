@@ -1,5 +1,11 @@
 [
   { "slug": "control-de-acceso-por-propiedad-fastapi", "publishAt": "2026-12-08" },
   { "slug": "rotacion-refresh-token-redis", "publishAt": "2026-12-10" },
-  { "slug": "como-funciona-apex-hermes-fleet", "publishAt": "2026-12-12" }
+  { "slug": "como-funciona-apex-hermes-fleet", "publishAt": "2026-12-12" },
+  { "slug": "desarrollador-full-stack", "publishAt": "2026-12-16" },
+  { "slug": "self-hosted-paas-alternative-to-heroku", "publishAt": "2026-12-18" },
+  { "slug": "hiring-full-stack-developer", "publishAt": "2026-12-22" },
+  { "slug": "rag-chatbot-for-internal-documents", "publishAt": "2026-12-24" },
+  { "slug": "best-full-stack-software-engineer", "publishAt": "2026-12-29" },
+  { "slug": "payroll-software-colombia-dian-withholding", "publishAt": "2027-02-02" }
 ]
