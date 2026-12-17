@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "distribb": {
+      "commit": "01bbede516a8963bff5731bbda412f0e2a364188",
+      "computedHash": "e9e20e4434bfbad705736e6b463d62fdf04abcc5fffc40063dc06f504cfe9e8e",
+      "skillPath": "SKILL.md",
+      "source": "Bomx/distribb-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
