@@ -1,0 +1,19 @@
+{
+  "article_id": 150700,
+  "status_at_download": "Draft",
+  "title": "Top Full-Stack Developers in Colombia",
+  "slug": "desarrollador-full-stack",
+  "main_keyword": "desarrollador full stack",
+  "article_style": "Listicle",
+  "meta_description": "Compare full-stack development options in Colombia, including Python and React engineering, SaaS builds, AI automation, CRM work, and software handoff.",
+  "scheduled_date": "2026-12-17 09:00:00",
+  "feature_image": "https://rebelgrowth.s3.us-east-1.amazonaws.com/blog-images/desarrollador-full-stack-listicle-00-feature-image-article-150700-9f25af5fb59e754aba0a.webp",
+  "alt_text": "Illustration of Top Full",
+  "publish_state": "not published; Distribb project PublishingStatus is Save as Drafts",
+  "unverified_before_publish": [
+    "25 YouTube comments analyzed, 44% mention learning resources (no source in repo)",
+    "IDEASCOL: design and build in 8 to 12 weeks",
+    "RHYNODE: clients in Latin America, the United States and Europe",
+    "Miguel Bonilla listed experience: Fedora Server, SELinux, Make, GoHighLevel (partly grounded in content/experience and data/skills.json)"
+  ]
+}
