@@ -2,7 +2,7 @@
 
 import { useRef, useState, type RefObject } from "react";
 import { useWebMCP } from "use-webmcp-tool";
-import { EMAIL, GITHUB_URL, LINKEDIN_URL, X_URL } from "@/lib/content";
+import { EMAIL, GITHUB_URL, LINKEDIN_URL, UPWORK_URL, X_URL } from "@/lib/content";
 import { CONTACT_LIMITS, contactErrors, type ContactValues } from "@/lib/contact";
 import SectionHeader from "@/components/ui/SectionHeader";
 import type messagesEs from "@/messages/es.json";
@@ -15,6 +15,7 @@ type FieldErrors = Partial<Record<Field, string>>;
 const contactItems = [
   { label: "Email", href: `mailto:${EMAIL}`, value: EMAIL },
   { label: "LinkedIn", href: LINKEDIN_URL, value: "in/miguel-bonilla-sys" },
+  { label: "Upwork", href: UPWORK_URL, value: "~017e4436a4d034717b" },
   { label: "GitHub", href: GITHUB_URL, value: "MiguelBonilla-sys" },
   { label: "X", href: X_URL, value: "@_mangel14_" },
 ];

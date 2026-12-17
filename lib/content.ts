@@ -17,6 +17,7 @@ export const PHONE = "+57 315 002 4744";
 export const GITHUB_URL = "https://github.com/MiguelBonilla-sys";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/miguel-bonilla-sys";
 export const X_URL = "https://x.com/_mangel14_";
+export const UPWORK_URL = "https://www.upwork.com/freelancers/~017e4436a4d034717b";
 export const EMAIL = "miguelangelboto09@gmail.com";
 
 export function getProjects(locale: Locale): Project[] {

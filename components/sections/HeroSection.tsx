@@ -2,13 +2,14 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Sigil from "@/components/brand/Sigil";
 import OrgText from "@/components/ui/OrgText";
 import { Link } from "@/i18n/navigation";
-import { EMAIL, GITHUB_URL, LINKEDIN_URL, X_URL } from "@/lib/content";
-import { GithubIcon, LinkedInIcon, MailIcon, XIcon } from "@/components/ui/icons";
+import { EMAIL, GITHUB_URL, LINKEDIN_URL, UPWORK_URL, X_URL } from "@/lib/content";
+import { ExternalIcon, GithubIcon, LinkedInIcon, MailIcon, XIcon } from "@/components/ui/icons";
 import styles from "./HeroSection.module.css";
 
 const socials = [
   { href: GITHUB_URL, label: "GitHub", Icon: GithubIcon },
   { href: LINKEDIN_URL, label: "LinkedIn", Icon: LinkedInIcon },
+  { href: UPWORK_URL, label: "Upwork", Icon: ExternalIcon },
   { href: `mailto:${EMAIL}`, label: "Email", Icon: MailIcon },
   { href: X_URL, label: "X", Icon: XIcon },
 ];

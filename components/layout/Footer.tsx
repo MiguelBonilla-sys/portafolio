@@ -1,12 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import Sigil from "@/components/brand/Sigil";
 import { Link } from "@/i18n/navigation";
-import { GITHUB_URL, LINKEDIN_URL, X_URL } from "@/lib/content";
+import { GITHUB_URL, LINKEDIN_URL, UPWORK_URL, X_URL } from "@/lib/content";
 import styles from "./Footer.module.css";
 
 const links = [
   { href: GITHUB_URL, label: "GitHub" },
   { href: LINKEDIN_URL, label: "LinkedIn" },
+  { href: UPWORK_URL, label: "Upwork" },
   { href: X_URL, label: "X" },
 ];
 
