@@ -120,8 +120,10 @@
       "role": "Proyecto personal: lo lidero de punta a punta, desde la arquitectura y el backend hasta la interfaz y la experiencia de despliegue."
     },
     "cv": [
-      "PaaS en Rust con API REST, interfaz en Vue 3 y un MVP de despliegue blue/green con sonda de salud (Podman, Caddy), probado con tests y una PostgreSQL desechable."
-    ]
+      "Diseñé y construí un PaaS en Rust con API REST, interfaz en Vue 3 y un MVP de despliegue blue/green.",
+      "El MVP de despliegue tiene sonda de salud (Podman, Caddy); probado con tests y una PostgreSQL desechable."
+    ],
+    "cvDate": "Oct 2026 — Actualidad"
   },
   {
     "id": "portafolio-content-engine",
@@ -182,8 +184,10 @@
       "role": "Proyecto personal: diseño, código, contenido y despliegue."
     },
     "cv": [
-      "Agente en LangGraph.js y Next.js que redacta en dos idiomas y publica solo la versión aprobada por una persona; trata el contenido externo como dato, nunca como instrucción."
-    ]
+      "Agente en LangGraph.js y Next.js que redacta en dos idiomas y publica solo lo que aprobó una persona.",
+      "Trata el contenido externo como dato, nunca como instrucción."
+    ],
+    "cvDate": "Feb 2026 — Actualidad"
   },
   {
     "id": "etl-parcial",
@@ -329,9 +333,12 @@
       "role": "Proyecto de grado hecho entre Juan Sebastián Fandiño Novoa y yo. Entre los dos construimos el backend que describe esta página, la extensión de navegador con el complemento de Outlook, el dashboard de administración y la infraestructura local y de laboratorio con Docker Compose y Kubernetes."
     },
     "cv": [
-      "En coautoría: API multiagente en FastAPI con RAG (ChromaDB) y LLM que analiza URL y correos y devuelve veredicto, puntaje de riesgo y razones.",
-      "972 pruebas aprobadas con 92,6 % de cobertura (septiembre de 2026), incluida una suite adversaria sobre categorías del OWASP Top 10 para LLM."
-    ]
+      "En coautoría: API multiagente en FastAPI con RAG (ChromaDB) y LLM que analiza URL y correos.",
+      "Devuelve veredicto, puntaje de riesgo y razones.",
+      "972 pruebas aprobadas con 92,6 % de cobertura (septiembre de 2026).",
+      "Incluye una suite adversaria sobre categorías del OWASP Top 10 para LLM."
+    ],
+    "cvDate": "2026"
   },
   {
     "id": "seguimiento-bibliografico-ollama",

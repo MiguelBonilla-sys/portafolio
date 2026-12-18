@@ -59,6 +59,8 @@ export interface Project {
   caseStudy?: CaseStudy;
   /** Líneas para el CV (una página); si falta, se usa la descripción */
   cv?: string[];
+  /** Period shown on the CV, taken from the repository history */
+  cvDate?: string;
 }
 
 type Localized = { es: string; en: string };
@@ -83,5 +85,7 @@ export interface ExperienceItem {
   cv?: string[];
   /** Tecnologías usadas en el cargo, tal como aparecen en los logros */
   stack?: string[];
+  /** Grade on the Colombian 5.0 scale, CV only */
+  gpa?: string;
   type: "work" | "education" | "course";
 }

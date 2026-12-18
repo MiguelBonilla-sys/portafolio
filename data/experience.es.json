@@ -17,8 +17,17 @@
     ],
     "type": "work",
     "cv": [
-      "Liderazgo técnico y entrega de plataformas web, productos digitales y automatizaciones.",
-      "Mantengo la infraestructura Fedora propia en la que corren todos los proyectos de clientes."
+      "Lidero el equipo de un ARM (Agentic Relationship Management) en Hermes Agent para clientes de Coordenadas.",
+      "Para un cliente, cuatro agentes leen órdenes de compra, ordenan el correo, siguen tareas y dan de alta clientes.",
+      "Nada entra a QuickBooks sin la aprobación de una persona: las 18 cargas reales en pruebas fueron aprobadas.",
+      "Validé 98,22/100 de precisión contable (meta: 98) sobre 6.006 datos de 50 órdenes de compra.",
+      "Logré 97 % de respuestas correctas en español y 94 % en inglés sobre 94 manuales de equipos.",
+      "Reduje en 50 % el tiempo de creación de contenido en Coordenadas: mitad personas, mitad agentes de IA.",
+      "Construyo agentes de IA en Hermes Agent y kits de despliegue, con personalidad, skills y base de conocimiento.",
+      "Conecto cada agente a WhatsApp, Telegram o Discord y programo sus automatizaciones.",
+      "Construyo flotas multiagente con roles de orquestador, especificador, implementador, verificador y curador.",
+      "Mejoré el DevOps de Coordenadas: un contenedor Podman por integrante para su agente Hermes.",
+      "Corren en el servidor Fedora propio junto a proyectos de clientes desplegados con Coolify y Traefik."
     ]
   },
   {
@@ -45,11 +54,13 @@
     ],
     "type": "work",
     "cv": [
-      "Construí de punta a punta Bikans, SaaS de nómina y retención en la fuente en producción (Django, React, PostgreSQL), con 2FA TOTP y 105 pruebas automatizadas en el backend.",
-      "Unifiqué en un solo registro los datos de empleados que antes se digitaban dos veces en dos herramientas.",
-      "Implementé la distribución de contenido de 6 proyectos inmobiliarios en un solo sistema reutilizable que personaliza los datos para cada contacto.",
-      "Desarrollé plugins e integraciones de APIs para clientes de EE. UU. en 3 industrias.",
-      "Desplegué y mantuve los proyectos en servidores Fedora propios con Docker, Coolify y Traefik (HTTPS automático, bases de datos sin puertos expuestos), con servicios en systemd, acceso de red con firewalld, SELinux y Cockpit."
+      "Construí entero Bikans, SaaS de nómina y retención en la fuente, en producción (Django, React, PostgreSQL).",
+      "Aseguré Bikans con 2FA TOTP y cubrí su backend con 105 pruebas automatizadas.",
+      "Los datos de empleados se ingresan una vez y no dos veces en dos herramientas.",
+      "Distribuí contenido de 6 proyectos inmobiliarios desde un sistema que personaliza cada contacto.",
+      "Construí plugins e integraciones de APIs para clientes de EE. UU. en 3 industrias.",
+      "Desplegué y mantuve los proyectos en Fedora propio con Docker, Coolify, Traefik, systemd y Cockpit.",
+      "Los aseguré con firewalld y SELinux, HTTPS automático y cero puertos de bases de datos expuestos."
     ]
   },
   {
@@ -70,7 +81,11 @@
       "pytest",
       "Docker"
     ],
-    "type": "work"
+    "type": "work",
+    "cv": [
+      "Desarrollé y mantuve servicios backend en producción con Python, Django y FastAPI sobre PostgreSQL.",
+      "Los probé con pytest y los desplegué en contenedores Docker."
+    ]
   },
   {
     "id": "usb",
@@ -89,15 +104,20 @@
       "ChromaDB"
     ],
     "type": "education",
-    "cv": []
+    "cv": [
+      "Título obtenido, con formación en arquitectura de software, sistemas distribuidos y redes.",
+      "Tesis en coautoría con Juan Sebastián Fandiño Novoa sobre phishing por homógrafos IDN (ver Proyectos)."
+    ],
+    "gpa": "4,4/5,0"
   },
   {
     "id": "ethical-hacking",
-    "date": "2025",
+    "date": "Jul — Ago 2025",
     "title": "Ethical Hacking & Cyber Risk",
     "place": "Universidad Sergio Arboleda",
-    "description": "Curso de hacking ético y gestión de riesgo cibernético.",
-    "type": "course"
+    "description": "Diplomado en hacking ético y gestión de riesgo cibernético.",
+    "type": "course",
+    "gpa": "4,7/5,0"
   },
   {
     "id": "mobile-dev",
@@ -105,6 +125,10 @@
     "title": "Desarrollo de aplicaciones móviles",
     "place": "Universidad Nacional de Colombia",
     "description": "Curso de desarrollo de aplicaciones móviles.",
-    "type": "course"
+    "type": "course",
+    "gpa": "4,7/5,0",
+    "cv": [
+      "Curso aprobado de diseño y desarrollo de aplicaciones móviles."
+    ]
   }
 ]

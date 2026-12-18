@@ -16,6 +16,8 @@ import styles from "./cv.module.css";
 // Una página: Bikans ya está en la experiencia, así que no se repite como proyecto
 const CV_PROJECTS = ["quadship", "portafolio-content-engine", "idn-phishing-detector"];
 // Secundarias que las vacantes piden por nombre; las principales van todas
+// ATS checkers flag "·" as a non-standard symbol; the CV prints plain separators instead
+const plain = (text: string) => text.replaceAll(" · ", " | ").replaceAll(" — ", " - ");
 const CV_EXTRA_SKILLS = ["Java", "ChromaDB", "Docker Compose", "CI/CD", "AWS (EC2, S3, RDS)", "TOTP 2FA", "OWASP Top 10"];
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/cv">): Promise<Metadata> {
@@ -39,10 +41,15 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
 
   const experience = getExperience(locale);
   const jobs = experience.filter((e) => e.type === "work");
+  // Degree first, then courses, each with its date and what it covered
+  // Courses get their own section: parsers fill "Degree" only for real degrees and leave it empty for a course
   const education = experience.filter((e) => e.type === "education");
   const courses = experience.filter((e) => e.type === "course");
   const projects = CV_PROJECTS.map((id) => getProjects(locale).find((p) => p.id === id)).filter((p) => p !== undefined);
   const site = SITE_URL.replace(/^https?:\/\//, "");
+  // English ATS parsers (OpenResume) read only an ASCII name and a "City, ST" location on a line with no email or URL
+  const cvName = locale === "en" ? "Miguel Angel Bonilla Torres" : "Miguel Ángel Bonilla Torres";
+  const cvLocation = locale === "en" ? "Bogota, DC, Colombia" : "Bogotá, Colombia";
 
   return (
     <div className={`shell ${styles.wrap}`}>
@@ -61,19 +68,19 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
         </Link>
       </div>
 
-      <article className={styles.sheet}>
+      <article className={`${styles.sheet} ${styles.page}`}>
         <header className={styles.head}>
-          <h1 className={styles.name}>Miguel Ángel Bonilla Torres</h1>
-          <p className={styles.role}>{t("role")}</p>
+          <h1 className={styles.name}>{cvName}</h1>
+          <p className={styles.role}>{plain(t("role"))}</p>
           <p className={styles.contact}>
-            <span>{PHONE}</span> · <a href={`mailto:${EMAIL}`}>{EMAIL}</a> · <span>Bogotá, Colombia</span>
+            <span>{PHONE}</span> | <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </p>
           <p className={styles.contact}>
-            <a href={SITE_URL}>{site}</a> · <a href={LINKEDIN_URL}>linkedin.com/in/miguel-bonilla-sys</a> ·{" "}
+            <a href={SITE_URL}>{site}</a> | <a href={LINKEDIN_URL}>linkedin.com/in/miguel-bonilla-sys</a> |{" "}
             <a href={GITHUB_URL}>github.com/MiguelBonilla-sys</a>
           </p>
           <p className={styles.contact}>
-            {t("availability")}: {t("availabilityText")}
+            {cvLocation} | {t("availability")}: {plain(t("availabilityText"))}
           </p>
         </header>
 
@@ -83,31 +90,16 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
         </section>
 
         <section className={styles.block}>
-          <h2>{t("skills")}</h2>
-          <dl className={styles.skills}>
-            {getSkills(locale).map((c) => (
-              <div key={c.id}>
-                <dt>{c.label}:</dt> <dd>{[...c.core, ...c.items.filter((i) => CV_EXTRA_SKILLS.includes(i))].join(", ")}</dd>
-              </div>
-            ))}
-            <div>
-              <dt>{t("languages")}:</dt> <dd>{t("languagesText")}</dd>
-            </div>
-          </dl>
-        </section>
-
-        <section className={styles.block}>
           <h2>{t("experience")}</h2>
           {jobs.map((job) => (
             <div key={job.id} className={styles.item}>
               <div className={styles.itemHead}>
-                <h3>
-                  <OrgText text={job.place.split(" · ")[0]} />
-                </h3>
-                <span>{job.date}</span>
+                {/* Job title first, then company and location: the order ATS guides and recruiters expect */}
+                <h3>{job.title}</h3>
+                <span>{plain(job.date)}</span>
               </div>
               <p className={styles.sub}>
-                {job.title} · {job.place.split(" · ").slice(1).join(" · ")}
+                <OrgText text={plain(job.place)} />
               </p>
               <ul>
                 {(job.cv ?? job.highlights ?? [job.description]).map((h) => (
@@ -126,21 +118,25 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
             <div key={p.id} className={styles.item}>
               <div className={styles.itemHead}>
                 <h3>{p.title}</h3>
+                {/* The period goes where jobs show their dates, so parsers read it as the project date */}
+                {p.cvDate && <span>{plain(p.cvDate)}</span>}
+              </div>
+              {/* Technologies and context sit apart: as one long text item a parser takes the line for a description */}
+              <p className={`${styles.sub} ${styles.subRow} ${styles.meta}`}>
+                <span>
+                  {t("technologies")}:<span className={styles.gpa}>{p.tags.join(", ")}</span>
+                </span>
                 {p.context && (
-                  <span>
-                    <OrgText text={p.context} />
+                  <span className={styles.context}>
+                    <OrgText text={plain(p.context.replace(` · ${p.cvDate}`, ""))} />
                   </span>
                 )}
-              </div>
-              <p className={styles.sub}>
-                {t("technologies")}: {p.tags.join(", ")}
-                {p.links.demo && !p.context?.includes(new URL(p.links.demo).host) && (
-                  <>
-                    {" · Demo: "}
-                    <a href={p.links.demo}>{p.links.demo.replace("https://", "")}</a>
-                  </>
-                )}
               </p>
+              {p.links.demo && !p.context?.includes(new URL(p.links.demo).host) && (
+                <p className={styles.sub}>
+                  Demo: <a href={p.links.demo}>{p.links.demo.replace("https://", "")}</a>
+                </p>
+              )}
               <ul>
                 {(p.cv ?? [p.description]).map((line) => (
                   <li key={line}>{line}</li>
@@ -151,15 +147,44 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
         </section>
 
         <section className={styles.block}>
-          <h2>{t("education")}</h2>
-          {education.map((e) => (
-            <div key={e.id} className={styles.item}>
-              <div className={styles.itemHead}>
-                <h3>{e.place.split(" · ")[0]}</h3>
-                <span>{e.date}</span>
+          <h2>{t("skills")}</h2>
+          <dl className={styles.skills}>
+            {getSkills(locale).map((c) => (
+              <div key={c.id}>
+                <dt>{c.label}:</dt> <dd>{[...c.core, ...c.items.filter((i) => CV_EXTRA_SKILLS.includes(i))].join(", ")}</dd>
               </div>
-              <p className={styles.sub}>
-                {e.title} · {e.place.split(" · ").slice(1).join(" · ")}
+            ))}
+            <div>
+              <dt>{t("languages")}:</dt> <dd>{t("languagesText")}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className={styles.block}>
+          <h2>{t("competencies")}</h2>
+          <p>{t("competenciesText")}</p>
+        </section>
+
+        {[
+          { heading: t("education"), items: education },
+          { heading: t("courses"), items: courses },
+        ].map(({ heading, items }) => (
+          <section key={heading} className={styles.block}>
+            <h2>{heading}</h2>
+            {items.map((e) => (
+              <div key={e.id} className={styles.item}>
+              <div className={styles.itemHead}>
+                <h3>{e.title}</h3>
+                <span>{plain(e.date)}</span>
+              </div>
+              <p className={`${styles.sub} ${styles.subRow}`}>
+                <span>{plain(e.place)}</span>
+                {/* Apart from the school and with the grade in its own span: parsers read the GPA only from a text item without letters */}
+                {e.gpa && (
+                  <span>
+                    {t("gpa")}:<span className={styles.gpa}>{e.gpa}</span>
+                  </span>
+                )}
               </p>
               <ul>
                 {(e.cv ?? e.highlights ?? [e.description]).map((h) => (
@@ -167,9 +192,9 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
                 ))}
               </ul>
             </div>
-          ))}
-          <p>{courses.map((c) => `${c.title} · ${c.place}, ${c.date}`).join(" | ")}</p>
-        </section>
+            ))}
+          </section>
+        ))}
 
       </article>
     </div>

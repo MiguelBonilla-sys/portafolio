@@ -120,8 +120,10 @@
       "role": "Personal project: I lead it end to end, from architecture and backend to the interface and the deployment experience."
     },
     "cv": [
-      "Rust PaaS with a REST API, a Vue 3 interface and a blue/green deployment MVP with a health probe (Podman, Caddy), tested with unit tests and a disposable PostgreSQL."
-    ]
+      "Designed and built a Rust PaaS with a REST API, a Vue 3 interface and a blue/green deployment MVP.",
+      "The deployment MVP has a health probe (Podman, Caddy); tested with unit tests and a disposable PostgreSQL."
+    ],
+    "cvDate": "Oct 2026 — Present"
   },
   {
     "id": "portafolio-content-engine",
@@ -182,8 +184,10 @@
       "role": "Personal project: design, code, content and deployment."
     },
     "cv": [
-      "LangGraph.js and Next.js agent that drafts in two languages and publishes only the version a person approved; it treats external content as data, never as instructions."
-    ]
+      "LangGraph.js and Next.js agent that drafts in two languages and publishes only what a person approved.",
+      "It treats external content as data, never as instructions."
+    ],
+    "cvDate": "Feb 2026 — Present"
   },
   {
     "id": "etl-parcial",
@@ -329,9 +333,12 @@
       "role": "Thesis built by Juan Sebastián Fandiño Novoa and me. Together we built the backend described on this page, the browser extension with the Outlook add-in, the admin dashboard, and the local and lab infrastructure with Docker Compose and Kubernetes."
     },
     "cv": [
-      "Co-authored: multi-agent FastAPI service with RAG (ChromaDB) and an LLM that analyzes URLs and emails and returns a verdict, a risk score and the reasons.",
-      "972 passing tests with 92.6% coverage (September 2026), including an adversarial suite covering OWASP Top 10 for LLM categories."
-    ]
+      "Co-authored a multi-agent FastAPI service with RAG (ChromaDB) and an LLM that analyzes URLs and emails.",
+      "It returns a verdict, a risk score and the reasons.",
+      "972 passing tests with 92.6% coverage (September 2026).",
+      "Includes an adversarial suite covering OWASP Top 10 for LLM categories."
+    ],
+    "cvDate": "2026"
   },
   {
     "id": "seguimiento-bibliografico-ollama",

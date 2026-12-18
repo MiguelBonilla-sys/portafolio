@@ -17,8 +17,17 @@
     ],
     "type": "work",
     "cv": [
-      "Technical leadership and delivery of web platforms, digital products and automations.",
-      "Maintain the self-hosted Fedora infrastructure used by all client projects."
+      "Lead the team building an ARM (Agentic Relationship Management) on Hermes Agent for Coordenadas' clients.",
+      "For one client, four agents read purchase orders, sort email, track tasks and onboard customers.",
+      "Nothing reaches QuickBooks without a person's approval: all 18 live writes in testing were approved.",
+      "Validated 98.22/100 accounting accuracy (target: 98) on 6,006 fields from 50 purchase orders.",
+      "Reached 97% correct answers in Spanish and 94% in English on questions about 94 equipment manuals.",
+      "Reduced content creation time at Coordenadas by 50% with a workflow split evenly between people and AI agents.",
+      "Build AI agents on Hermes Agent and the kits to deploy them, with personality, skills and knowledge base.",
+      "Connect each agent to WhatsApp, Telegram or Discord and schedule its automations.",
+      "Build multi-agent fleets with orchestrator, specifier, implementer, verifier and curator roles.",
+      "Improved Coordenadas' DevOps: one Podman container per team member for their Hermes agent.",
+      "They run on the self-hosted Fedora server next to client projects deployed with Coolify and Traefik."
     ]
   },
   {
@@ -45,11 +54,13 @@
     ],
     "type": "work",
     "cv": [
-      "Built Bikans end to end, a payroll and withholding tax SaaS running in production (Django, React, PostgreSQL), with TOTP 2FA and 105 automated backend tests.",
-      "Merged into a single record the employee data that used to be typed twice into two tools.",
-      "Implemented content distribution for 6 real estate projects in one reusable system that personalizes the data for each contact.",
-      "Developed plugins and API integrations for US clients across 3 industries.",
-      "Deployed and maintained the projects on self-hosted Fedora servers with Docker, Coolify and Traefik (automatic HTTPS, no exposed database ports), managing services with systemd, network access with firewalld, SELinux and Cockpit."
+      "Built Bikans end to end, a payroll and withholding tax SaaS in production (Django, React, PostgreSQL).",
+      "Secured Bikans with TOTP 2FA and covered its backend with 105 automated tests.",
+      "Employee data is now entered once instead of twice in two tools.",
+      "Delivered content distribution for 6 real estate projects from one system that personalizes each contact.",
+      "Built plugins and API integrations for US clients in 3 industries.",
+      "Deployed and ran the projects on self-hosted Fedora with Docker, Coolify, Traefik, systemd and Cockpit.",
+      "Secured them with firewalld and SELinux, automatic HTTPS and zero exposed database ports."
     ]
   },
   {
@@ -70,13 +81,17 @@
       "pytest",
       "Docker"
     ],
-    "type": "work"
+    "type": "work",
+    "cv": [
+      "Developed and maintained production backend services with Python, Django and FastAPI on PostgreSQL.",
+      "Tested them with pytest and shipped them in Docker containers."
+    ]
   },
   {
     "id": "usb",
     "date": "Jan 2021 — Nov 2026",
-    "title": "Systems Engineering",
-    "place": "Universidad de San Buenaventura · Bogotá",
+    "title": "Bachelor's Degree in Systems Engineering",
+    "place": "University of San Buenaventura · Bogotá",
     "description": "Software architecture, distributed systems and networking.",
     "highlights": [
       "Thesis co-authored with Juan Sebastián Fandiño Novoa: a multi-agent AI system that detects IDN homograph phishing domains."
@@ -89,22 +104,31 @@
       "ChromaDB"
     ],
     "type": "education",
-    "cv": []
+    "cv": [
+      "Degree completed, with coursework in software architecture, distributed systems and networking.",
+      "Co-authored thesis with Juan Sebastián Fandiño Novoa on detecting IDN homograph phishing (see Projects)."
+    ],
+    "gpa": "4.4/5.0"
   },
   {
     "id": "ethical-hacking",
-    "date": "2025",
+    "date": "Jul — Aug 2025",
     "title": "Ethical Hacking & Cyber Risk",
-    "place": "Universidad Sergio Arboleda",
-    "description": "Course on ethical hacking and cyber risk management.",
-    "type": "course"
+    "place": "Sergio Arboleda University",
+    "description": "Diploma course in ethical hacking and cyber risk management.",
+    "type": "course",
+    "gpa": "4.7/5.0"
   },
   {
     "id": "mobile-dev",
     "date": "2023 — 2024",
     "title": "Mobile Application Development",
-    "place": "Universidad Nacional de Colombia",
+    "place": "National University of Colombia",
     "description": "Course on mobile application development.",
-    "type": "course"
+    "type": "course",
+    "gpa": "4.7/5.0",
+    "cv": [
+      "Completed course on designing and building mobile applications."
+    ]
   }
 ]
