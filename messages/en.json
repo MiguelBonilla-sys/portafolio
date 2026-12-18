@@ -182,7 +182,7 @@
     "projects": "Projects",
     "education": "Education",
     "courses": "Courses",
-    "summaryText": "Systems Engineer and Full Stack Engineer with 2+ years of professional experience building Python (Django, FastAPI) and React applications on PostgreSQL and running them on Linux. Shipped a payroll SaaS to production, co-authored a thesis API with 92.6% test coverage and, for the past year, have administered self-hosted Fedora servers with Docker, Traefik, systemd, firewalld, SELinux and Cockpit.",
+    "summaryText": "Systems Engineer and Full Stack Engineer with 2+ years of professional experience building Python (Django, FastAPI) and React applications on PostgreSQL and running them on Linux. Shipped a payroll SaaS to production with TOTP 2FA and 105 backend tests, and co-authored a thesis API with 92.6% test coverage. Validated 98.22/100 accounting accuracy for client AI agents, reached 97% correct answers in Spanish and 94% in English on 94 equipment manuals, and reduced content creation time by 50%. For the past year, have administered self-hosted Fedora servers with Docker, Traefik, systemd, firewalld, SELinux and Cockpit.",
     "technologies": "Technologies",
     "otherLang": "Leer en español",
     "role": "Systems Engineer · Full Stack · Python, React & Linux (Fedora)",
