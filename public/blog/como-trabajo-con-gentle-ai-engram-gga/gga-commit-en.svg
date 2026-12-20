@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 546" width="800" height="546" role="img" aria-labelledby="v-gga-commit-t v-gga-commit-d">
+<title id="v-gga-commit-t">A commit with Guardian Angel</title>
+<desc id="v-gga-commit-d">Sequence diagram «A commit with Guardian Angel» between Me, git, gga, Claude: Me → git: git commit; git → gga: the pre-commit hook calls gga; gga → Claude: the changes and the rules (AGENTS.md); Claude → gga: approved or rejected, with the reason; gga → git: lets it through or stops it; git → Me: commit done, or what to fix.</desc>
+<rect width="100%" height="100%" fill="#0A0B10"/>
+<rect x="1" y="1" width="798" height="544" fill="none" stroke="#EDEFF5" stroke-width="2"/>
+<text x="32" y="58" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="26" font-weight="700" fill="#EDEFF5">A commit with Guardian Angel</text>
+<style>@keyframes b0{0%,4.40%{opacity:0}8.24%,93.41%{opacity:1}100%{opacity:0}}.b0{animation:b0 9.10s linear infinite}@keyframes b1{0%,12.09%{opacity:0}15.93%,93.41%{opacity:1}100%{opacity:0}}.b1{animation:b1 9.10s linear infinite}@keyframes b2{0%,19.78%{opacity:0}23.63%,93.41%{opacity:1}100%{opacity:0}}.b2{animation:b2 9.10s linear infinite}@keyframes b3{0%,27.47%{opacity:0}31.32%,93.41%{opacity:1}100%{opacity:0}}.b3{animation:b3 9.10s linear infinite}@keyframes b4{0%,35.16%{opacity:0}39.01%,93.41%{opacity:1}100%{opacity:0}}.b4{animation:b4 9.10s linear infinite}@keyframes b5{0%,42.86%{opacity:0}46.70%,93.41%{opacity:1}100%{opacity:0}}.b5{animation:b5 9.10s linear infinite}@media (prefers-reduced-motion: reduce){.b0,.b1,.b2,.b3,.b4,.b5{animation:none}}</style>
+<g transform="translate(0 78)"><line x1="124" y1="44" x2="124" y2="446" stroke="#2A2E3A" stroke-width="2" stroke-dasharray="4 6"/>
+<line x1="308" y1="44" x2="308" y2="446" stroke="#2A2E3A" stroke-width="2" stroke-dasharray="4 6"/>
+<line x1="492" y1="44" x2="492" y2="446" stroke="#2A2E3A" stroke-width="2" stroke-dasharray="4 6"/>
+<line x1="676" y1="44" x2="676" y2="446" stroke="#2A2E3A" stroke-width="2" stroke-dasharray="4 6"/>
+<rect x="40" y="0" width="168" height="44" fill="#12141C" stroke="#EDEFF5" stroke-width="2"/>
+<text x="124" y="27.5" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="700" fill="#EDEFF5">Me</text>
+<rect x="224" y="0" width="168" height="44" fill="#12141C" stroke="#EDEFF5" stroke-width="2"/>
+<text x="308" y="27.5" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="700" fill="#EDEFF5">git</text>
+<rect x="408" y="0" width="168" height="44" fill="#12141C" stroke="#EDEFF5" stroke-width="2"/>
+<text x="492" y="27.5" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="700" fill="#EDEFF5">gga</text>
+<rect x="592" y="0" width="168" height="44" fill="#12141C" stroke="#EDEFF5" stroke-width="2"/>
+<text x="676" y="27.5" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="700" fill="#EDEFF5">Claude</text>
+<g class="b0"><text x="216" y="76" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">git commit</text>
+<line x1="124" y1="92" x2="300" y2="92" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M308 92 l-10 -6 v12 z" fill="#2EE6FF"/></g>
+<g class="b1"><text x="400" y="126" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">the pre-commit hook</text>
+<text x="400" y="142" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">calls gga</text>
+<line x1="308" y1="158" x2="484" y2="158" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M492 158 l-10 -6 v12 z" fill="#2EE6FF"/></g>
+<g class="b2"><text x="584" y="192" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">the changes and the</text>
+<text x="584" y="208" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">rules (AGENTS.md)</text>
+<line x1="492" y1="224" x2="668" y2="224" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M676 224 l-10 -6 v12 z" fill="#2EE6FF"/></g>
+<g class="b3"><text x="584" y="258" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">approved or rejected,</text>
+<text x="584" y="274" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">with the reason</text>
+<line x1="676" y1="290" x2="500" y2="290" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M492 290 l10 -6 v12 z" fill="#2EE6FF"/></g>
+<g class="b4"><text x="400" y="324" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">lets it through or</text>
+<text x="400" y="340" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">stops it</text>
+<line x1="492" y1="356" x2="316" y2="356" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M308 356 l10 -6 v12 z" fill="#2EE6FF"/></g>
+<g class="b5"><text x="216" y="390" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">commit done, or what to</text>
+<text x="216" y="406" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">fix</text>
+<line x1="308" y1="422" x2="132" y2="422" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M124 422 l10 -6 v12 z" fill="#2EE6FF"/></g></g>
+</svg>

@@ -1,0 +1,107 @@
+---
+title: "How I work with gentle-ai, Engram and GGA"
+description: "How I use gentle-ai, Engram and Guardian Angel with Claude Code: the ODD workflow, SQLite memory across sessions and an AI review on every commit."
+summary: "gentle-ai configures Claude Code with a persona, skills, permissions and a workflow that decides when to plan. Engram gives it memory between sessions: a Go binary with SQLite and full-text search, exposed over MCP. Gentleman Guardian Angel reviews every commit against the project's rules with the AI provider you pick."
+date: "2026-12-20"
+slug: "como-trabajo-con-gentle-ai-engram-gga"
+locale: "en"
+category: "ai"
+articleType: "architecture"
+projects: ["bikans"]
+tags: ["gentle-ai", "Engram", "Claude Code", "MCP", "git hooks"]
+draft: true
+faq:
+  - q: "Does gentle-ai install Claude Code or another agent?"
+    a: "No. gentle-ai configures the agent you already have: it writes its persona, its skills, the Engram connection and a list of paths the agent cannot read, such as ~/.ssh or .env files. It takes a snapshot of the configuration before every change, so you can roll back."
+  - q: "Where does Engram keep its memory?"
+    a: "In a local SQLite file, ~/.engram/engram.db, with FTS5 full-text indexes. The agent talks to it over MCP on stdio. The local database is the source of truth; syncing between machines is optional. You can browse what it saved with Engram's CLI or its terminal UI."
+  - q: "What happens if Guardian Angel cannot get an answer?"
+    a: "It depends on STRICT_MODE. With strict mode on, which is the default, a provider error or timeout stops the commit. With strict mode off, the commit goes through. Files that passed are cached and are not reviewed again unless they change."
+sources:
+  - title: "gentle-ai, official page"
+    url: "https://gentlemanprogramming.com/gentle-ai/"
+  - title: "gentle-ai, GitHub repository"
+    url: "https://github.com/Gentleman-Programming/gentle-ai"
+  - title: "gentle-ai: components it configures"
+    url: "https://github.com/Gentleman-Programming/gentle-ai/blob/main/docs/components.md"
+  - title: "Engram, GitHub repository"
+    url: "https://github.com/Gentleman-Programming/engram"
+  - title: "Engram: technical documentation (schema, MCP tools, projects)"
+    url: "https://github.com/Gentleman-Programming/engram/blob/main/DOCS.md"
+  - title: "Gentleman Guardian Angel, GitHub repository"
+    url: "https://github.com/Gentleman-Programming/gentleman-guardian-angel"
+  - title: "Gentleman Guardian Angel: the rules file"
+    url: "https://github.com/Gentleman-Programming/gentleman-guardian-angel/blob/main/docs/rules-file.md"
+  - title: "Alan Buscaglia on LinkedIn"
+    url: "https://www.linkedin.com/in/alanbuscaglia/"
+  - title: "Gentleman Programming on YouTube"
+    url: "https://www.youtube.com/@GentlemanProgramming"
+---
+
+I work with Claude Code every day, and three tools from Gentleman Programming changed how it works: gentle-ai, Engram and Gentleman Guardian Angel (GGA). All three are open source under the MIT license, and [Alan Buscaglia](https://www.linkedin.com/in/alanbuscaglia/) built them. In the "Mundo Gentle" short, Quax presents them as a rose, an elephant and an owl. Here is how they work inside and how I use them.
+
+```quax
+The rose sorts things out, the elephant remembers and the owl reviews. I bring the good looks.
+```
+
+```linkedin-video
+urn: [DATO?: urn:li:ugcPost del post del video]
+url: [DATO?: URL pública del post]
+title: Quax in the "Mundo Gentle" video on LinkedIn
+```
+
+In the video I posted on LinkedIn, Quax presents the three tools with his crew.
+
+## What gentle-ai does to Claude Code
+
+gentle-ai does not install an agent: it configures the one you already use. Mine is Claude Code, though the tool supports about 17, including Codex and OpenCode. When you run `gentle-ai`, it writes into the agent's configuration a persona, a skill catalog, MCP connections to Engram and Context7, and a list of forbidden paths (`~/.ssh`, `.env`, `*.pem`, `*.key`). It snapshots the configuration before every write, so any change can be undone.
+
+![Table of what gentle-ai leaves configured in the agent: persona, skills, Engram, Context7, permissions and GGA, with what each one solves](/blog/como-trabajo-con-gentle-ai-engram-gga/gentle-ai-components-en.svg "What gentle-ai leaves configured")
+
+The part I use most is the ODD workflow (Organic Driven Development), which replaced the SDD workflow in version 4. ODD sizes the work before writing anything. A small, understood change is done directly, with its test. A large one opens a feature document in `odd/tasks/`, with the requirements quoted verbatim, the tasks and a log. A question or a review touches no files until I ask for a change.
+
+![Flow diagram of a request to Claude Code with gentle-ai: it explores, sizes the work, reviews by risk and I decide the commit](/blog/como-trabajo-con-gentle-ai-engram-gga/odd-flow-en.svg "A request to Claude Code with gentle-ai")
+
+## Why the feature document matters more than the chat
+
+The chat gets lost and the document does not. When a Claude Code session fills up, the context is compacted and the early details disappear. The feature document keeps what cannot be lost: the original request, every correction with its date and the evidence for each task. gentle-ai also mirrors it in Engram under a fixed topic, `odd/<feature>/tasks`, so there are two places to resume from.
+
+I tested that this week with the short's render. The final render stopped for a whole night because the Mac ran out of battery. Along the way, the session was compacted. I picked up from the document and the memory without explaining anything again: I knew which version was approved, what was left to check and which files not to touch.
+
+The same workflow decides when to delegate. A subagent is launched for a concrete reason, such as mapping unfamiliar code, writing in parallel or verifying a high-risk change, and never just because the task is big.
+
+## How Engram saves and recalls memory
+
+Engram is a Go binary with a SQLite database and FTS5 full-text search, at `~/.engram/engram.db`. The agent uses it over MCP on stdio; it also has a local HTTP API, a CLI and a terminal UI. The documentation lists 27 MCP tools.
+
+![Sequence diagram of Engram: the agent asks for the project, saves a decision with its topic, settles clashes and in another session recalls what was decided](/blog/como-trabajo-con-gentle-ai-engram-gga/engram-memory-en.svg "How Engram saves and recalls")
+
+Three details make it work day to day. First, the project is detected on its own, from the git remote, so my portfolio's memories do not mix with Bikans'. Second, a save with a `topic_key` updates the memory for that topic instead of duplicating it. Third, when a new save looks like an existing one, Engram returns the candidates and the agent marks with `mem_judge` whether they contradict each other or are just related.
+
+```quax
+I used to forget everything when a session closed. Now the elephant remembers for me, and never complains.
+```
+
+## How Guardian Angel reviews every commit
+
+GGA is a Bash script installed as a git hook. `gga install` writes a pre-commit hook that runs `gga run`, and if the review fails, the commit does not go through. It takes the staged files and sends them, together with the project's rules, to the AI provider you choose: Claude, Gemini, Codex, Ollama and others.
+
+![Sequence diagram of a commit with Guardian Angel: git calls gga, gga sends the changes and the rules to Claude, and the commit passes or stops with the reason](/blog/como-trabajo-con-gentle-ai-engram-gga/gga-commit-en.svg "A commit with Guardian Angel")
+
+The rules live in an `AGENTS.md` with three keywords: `REJECT if` and `REQUIRE` stop the commit, and `PREFER` only suggests. The model's answer has to include a `STATUS: PASSED` or `STATUS: FAILED` line. Files that passed are cached by their hash, and changing the rules invalidates that cache.
+
+![Example of an AGENTS.md with REJECT if, REQUIRE and PREFER rules, and of a .gga file with the Claude provider and strict mode](/blog/como-trabajo-con-gentle-ai-engram-gga/gga-rules-en.svg "Example rules for Guardian Angel")
+
+I use it on the frontend of [app.bikans.co](https://app.bikans.co) with Claude. On every commit it checks that no secrets or sensitive data slip in, that new calculations come with their test and that outside data is validated before it is used.
+
+```quax
+The owl reads every commit before anyone else. Sometimes it says no, and it is usually right.
+```
+
+## What I would do differently
+
+I would enable GGA from the first commit of every repository. gentle-ai installs the binary, but the hook is enabled by hand in each repository with `gga install`, and in my repos I let that slide for longer than I should have. I would also write the `AGENTS.md` before installing it: without clear rules, the review has nothing to compare against.
+
+I would also start using fixed topics in Engram sooner. A memory with a `topic_key` gets updated; one without a topic piles up, and months later a search returns three versions of the same decision.
+
+To see how this fits the rest of my setup, [how Apex, my Hermes fleet, works](/en/blog/como-funciona-apex-hermes-fleet) explains where Claude Code and gentle-ai run inside the fleet.

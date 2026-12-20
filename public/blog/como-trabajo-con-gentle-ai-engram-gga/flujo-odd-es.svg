@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 458" width="800" height="458" role="img" aria-labelledby="v-flujo-odd-t v-flujo-odd-d">
+<title id="v-flujo-odd-t">Un pedido a Claude Code con gentle-ai</title>
+<desc id="v-flujo-odd-d">Diagrama de flujo «Un pedido a Claude Code con gentle-ai»: 1) Pido un cambio en Claude Code; 2) gentle-ai ya dejó persona, skills y permisos; 3) Explora el código antes de escribir; 4) Chico: lo hace directo con su test; 5) Grande: documento de feature y espejo en Engram; 6) Revisión según el riesgo del cambio; 7) El commit lo decido yo.</desc>
+<rect width="100%" height="100%" fill="#0A0B10"/>
+<rect x="1" y="1" width="798" height="456" fill="none" stroke="#EDEFF5" stroke-width="2"/>
+<text x="32" y="58" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="26" font-weight="700" fill="#EDEFF5">Un pedido a Claude Code con gentle-ai</text>
+<style>@keyframes b0{0%,4.08%{opacity:0}7.65%,93.88%{opacity:1}100%{opacity:0}}.b0{animation:b0 9.80s linear infinite}@keyframes b1{0%,11.22%{opacity:0}14.80%,93.88%{opacity:1}100%{opacity:0}}.b1{animation:b1 9.80s linear infinite}@keyframes b2{0%,18.37%{opacity:0}21.94%,93.88%{opacity:1}100%{opacity:0}}.b2{animation:b2 9.80s linear infinite}@keyframes b3{0%,25.51%{opacity:0}29.08%,93.88%{opacity:1}100%{opacity:0}}.b3{animation:b3 9.80s linear infinite}@keyframes b4{0%,32.65%{opacity:0}36.22%,93.88%{opacity:1}100%{opacity:0}}.b4{animation:b4 9.80s linear infinite}@keyframes b5{0%,39.80%{opacity:0}43.37%,93.88%{opacity:1}100%{opacity:0}}.b5{animation:b5 9.80s linear infinite}@keyframes b6{0%,46.94%{opacity:0}50.51%,93.88%{opacity:1}100%{opacity:0}}.b6{animation:b6 9.80s linear infinite}@media (prefers-reduced-motion: reduce){.b0,.b1,.b2,.b3,.b4,.b5,.b6{animation:none}}</style>
+<g transform="translate(0 78)"><g class="b0"><rect x="32" y="0" width="48" height="32" fill="none" stroke="#3D7BFF" stroke-width="2"/>
+<text x="56" y="21" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" font-weight="700" fill="#EDEFF5">01</text>
+<text x="96" y="22" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="17" fill="#EDEFF5">Pido un cambio en Claude Code</text>
+<line x1="56" y1="32" x2="56" y2="52" stroke="#3D7BFF" stroke-width="2"/></g>
+<g class="b1"><rect x="32" y="52" width="48" height="32" fill="none" stroke="#3D7BFF" stroke-width="2"/>
+<text x="56" y="73" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" font-weight="700" fill="#EDEFF5">02</text>
+<text x="96" y="74" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="17" fill="#EDEFF5">gentle-ai ya dejó persona, skills y permisos</text>
+<line x1="56" y1="84" x2="56" y2="104" stroke="#3D7BFF" stroke-width="2"/></g>
+<g class="b2"><rect x="32" y="104" width="48" height="32" fill="none" stroke="#3D7BFF" stroke-width="2"/>
+<text x="56" y="125" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" font-weight="700" fill="#EDEFF5">03</text>
+<text x="96" y="126" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="17" fill="#EDEFF5">Explora el código antes de escribir</text>
+<line x1="56" y1="136" x2="56" y2="156" stroke="#3D7BFF" stroke-width="2"/></g>
+<g class="b3"><rect x="32" y="156" width="48" height="32" fill="none" stroke="#3D7BFF" stroke-width="2"/>
+<text x="56" y="177" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" font-weight="700" fill="#EDEFF5">04</text>
+<text x="96" y="178" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="17" fill="#EDEFF5">Chico: lo hace directo con su test</text>
+<line x1="56" y1="188" x2="56" y2="208" stroke="#3D7BFF" stroke-width="2"/></g>
+<g class="b4"><rect x="32" y="208" width="48" height="32" fill="none" stroke="#3D7BFF" stroke-width="2"/>
+<text x="56" y="229" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" font-weight="700" fill="#EDEFF5">05</text>
+<text x="96" y="230" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="17" fill="#EDEFF5">Grande: documento de feature y espejo en Engram</text>
+<line x1="56" y1="240" x2="56" y2="260" stroke="#3D7BFF" stroke-width="2"/></g>
+<g class="b5"><rect x="32" y="260" width="48" height="32" fill="none" stroke="#3D7BFF" stroke-width="2"/>
+<text x="56" y="281" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" font-weight="700" fill="#EDEFF5">06</text>
+<text x="96" y="282" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="17" fill="#EDEFF5">Revisión según el riesgo del cambio</text>
+<line x1="56" y1="292" x2="56" y2="312" stroke="#3D7BFF" stroke-width="2"/></g>
+<g class="b6"><rect x="32" y="312" width="48" height="32" fill="none" stroke="#3D7BFF" stroke-width="2"/>
+<text x="56" y="333" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" font-weight="700" fill="#EDEFF5">07</text>
+<text x="96" y="334" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="17" fill="#EDEFF5">El commit lo decido yo</text></g></g>
+</svg>

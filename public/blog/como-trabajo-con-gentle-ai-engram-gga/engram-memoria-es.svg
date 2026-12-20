@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 598" width="800" height="598" role="img" aria-labelledby="v-engram-memoria-t v-engram-memoria-d">
+<title id="v-engram-memoria-t">Cómo guarda y recupera Engram</title>
+<desc id="v-engram-memoria-d">Diagrama de secuencia «Cómo guarda y recupera Engram» entre Agente, Engram (MCP), SQLite + FTS5: Agente → Engram (MCP): ¿en qué proyecto estoy?; Engram (MCP) → Agente: el del remote de git; Agente → Engram (MCP): guarda una decisión con su tema (mem_save); Engram (MCP) → SQLite + FTS5: mismo tema: actualiza, no duplica; Engram (MCP) → Agente: ¿choca con algo guardado?; Agente → Engram (MCP): resuelve el choque (mem_judge); Agente → Engram (MCP): otro día: ¿qué decidimos? (mem_search); Engram (MCP) → Agente: las decisiones del proyecto.</desc>
+<rect width="100%" height="100%" fill="#0A0B10"/>
+<rect x="1" y="1" width="798" height="596" fill="none" stroke="#EDEFF5" stroke-width="2"/>
+<text x="32" y="58" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="26" font-weight="700" fill="#EDEFF5">Cómo guarda y recupera Engram</text>
+<style>@keyframes b0{0%,3.81%{opacity:0}7.14%,94.29%{opacity:1}100%{opacity:0}}.b0{animation:b0 10.50s linear infinite}@keyframes b1{0%,10.48%{opacity:0}13.81%,94.29%{opacity:1}100%{opacity:0}}.b1{animation:b1 10.50s linear infinite}@keyframes b2{0%,17.14%{opacity:0}20.48%,94.29%{opacity:1}100%{opacity:0}}.b2{animation:b2 10.50s linear infinite}@keyframes b3{0%,23.81%{opacity:0}27.14%,94.29%{opacity:1}100%{opacity:0}}.b3{animation:b3 10.50s linear infinite}@keyframes b4{0%,30.48%{opacity:0}33.81%,94.29%{opacity:1}100%{opacity:0}}.b4{animation:b4 10.50s linear infinite}@keyframes b5{0%,37.14%{opacity:0}40.48%,94.29%{opacity:1}100%{opacity:0}}.b5{animation:b5 10.50s linear infinite}@keyframes b6{0%,43.81%{opacity:0}47.14%,94.29%{opacity:1}100%{opacity:0}}.b6{animation:b6 10.50s linear infinite}@keyframes b7{0%,50.48%{opacity:0}53.81%,94.29%{opacity:1}100%{opacity:0}}.b7{animation:b7 10.50s linear infinite}@media (prefers-reduced-motion: reduce){.b0,.b1,.b2,.b3,.b4,.b5,.b6,.b7{animation:none}}</style>
+<g transform="translate(0 78)"><line x1="154.66666666666669" y1="44" x2="154.66666666666669" y2="498" stroke="#2A2E3A" stroke-width="2" stroke-dasharray="4 6"/>
+<line x1="400.00000000000006" y1="44" x2="400.00000000000006" y2="498" stroke="#2A2E3A" stroke-width="2" stroke-dasharray="4 6"/>
+<line x1="645.3333333333334" y1="44" x2="645.3333333333334" y2="498" stroke="#2A2E3A" stroke-width="2" stroke-dasharray="4 6"/>
+<rect x="40.000000000000014" y="0" width="229.33333333333334" height="44" fill="#12141C" stroke="#EDEFF5" stroke-width="2"/>
+<text x="154.66666666666669" y="27.5" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="700" fill="#EDEFF5">Agente</text>
+<rect x="285.33333333333337" y="0" width="229.33333333333334" height="44" fill="#12141C" stroke="#EDEFF5" stroke-width="2"/>
+<text x="400.00000000000006" y="27.5" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="700" fill="#EDEFF5">Engram (MCP)</text>
+<rect x="530.6666666666667" y="0" width="229.33333333333334" height="44" fill="#12141C" stroke="#EDEFF5" stroke-width="2"/>
+<text x="645.3333333333334" y="27.5" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="700" fill="#EDEFF5">SQLite + FTS5</text>
+<g class="b0"><text x="277.33333333333337" y="76" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">¿en qué proyecto estoy?</text>
+<line x1="154.66666666666669" y1="92" x2="392.00000000000006" y2="92" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M400.00000000000006 92 l-10 -6 v12 z" fill="#2EE6FF"/></g>
+<g class="b1"><text x="277.33333333333337" y="126" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">el del remote de git</text>
+<line x1="400.00000000000006" y1="142" x2="162.66666666666669" y2="142" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M154.66666666666669 142 l10 -6 v12 z" fill="#2EE6FF"/></g>
+<g class="b2"><text x="277.33333333333337" y="176" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">guarda una decisión con su tema</text>
+<text x="277.33333333333337" y="192" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">(mem_save)</text>
+<line x1="154.66666666666669" y1="208" x2="392.00000000000006" y2="208" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M400.00000000000006 208 l-10 -6 v12 z" fill="#2EE6FF"/></g>
+<g class="b3"><text x="522.6666666666667" y="242" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">mismo tema: actualiza, no duplica</text>
+<line x1="400.00000000000006" y1="258" x2="637.3333333333334" y2="258" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M645.3333333333334 258 l-10 -6 v12 z" fill="#2EE6FF"/></g>
+<g class="b4"><text x="277.33333333333337" y="292" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">¿choca con algo guardado?</text>
+<line x1="400.00000000000006" y1="308" x2="162.66666666666669" y2="308" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M154.66666666666669 308 l10 -6 v12 z" fill="#2EE6FF"/></g>
+<g class="b5"><text x="277.33333333333337" y="342" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">resuelve el choque (mem_judge)</text>
+<line x1="154.66666666666669" y1="358" x2="392.00000000000006" y2="358" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M400.00000000000006 358 l-10 -6 v12 z" fill="#2EE6FF"/></g>
+<g class="b6"><text x="277.33333333333337" y="392" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">otro día: ¿qué decidimos?</text>
+<text x="277.33333333333337" y="408" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">(mem_search)</text>
+<line x1="154.66666666666669" y1="424" x2="392.00000000000006" y2="424" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M400.00000000000006 424 l-10 -6 v12 z" fill="#2EE6FF"/></g>
+<g class="b7"><text x="277.33333333333337" y="458" text-anchor="middle" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="14" fill="#9AA3B5">las decisiones del proyecto</text>
+<line x1="400.00000000000006" y1="474" x2="162.66666666666669" y2="474" stroke="#2EE6FF" stroke-width="2"/>
+<path d="M154.66666666666669 474 l10 -6 v12 z" fill="#2EE6FF"/></g></g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 336" width="800" height="336" role="img" aria-labelledby="v-gga-rules-t v-gga-rules-d">
+<title id="v-gga-rules-t">Example rules for Guardian Angel</title>
+<desc id="v-gga-rules-d">Code snippet markdown «Example rules for Guardian Angel».</desc>
+<rect width="100%" height="100%" fill="#0A0B10"/>
+<rect x="1" y="1" width="798" height="334" fill="none" stroke="#EDEFF5" stroke-width="2"/>
+<text x="32" y="58" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif" font-size="26" font-weight="700" fill="#EDEFF5">Example rules for Guardian Angel</text>
+<style>@keyframes b0{0%,4.47%{opacity:0}8.38%,93.30%{opacity:1}100%{opacity:0}}.b0{animation:b0 8.95s linear infinite}@keyframes b1{0%,9.50%{opacity:0}13.41%,93.30%{opacity:1}100%{opacity:0}}.b1{animation:b1 8.95s linear infinite}@keyframes b2{0%,14.53%{opacity:0}18.44%,93.30%{opacity:1}100%{opacity:0}}.b2{animation:b2 8.95s linear infinite}@keyframes b3{0%,19.55%{opacity:0}23.46%,93.30%{opacity:1}100%{opacity:0}}.b3{animation:b3 8.95s linear infinite}@keyframes b4{0%,24.58%{opacity:0}28.49%,93.30%{opacity:1}100%{opacity:0}}.b4{animation:b4 8.95s linear infinite}@keyframes b5{0%,29.61%{opacity:0}33.52%,93.30%{opacity:1}100%{opacity:0}}.b5{animation:b5 8.95s linear infinite}@keyframes b6{0%,34.64%{opacity:0}38.55%,93.30%{opacity:1}100%{opacity:0}}.b6{animation:b6 8.95s linear infinite}@keyframes b7{0%,39.66%{opacity:0}43.58%,93.30%{opacity:1}100%{opacity:0}}.b7{animation:b7 8.95s linear infinite}@keyframes b8{0%,44.69%{opacity:0}48.60%,93.30%{opacity:1}100%{opacity:0}}.b8{animation:b8 8.95s linear infinite}@media (prefers-reduced-motion: reduce){.b0,.b1,.b2,.b3,.b4,.b5,.b6,.b7,.b8{animation:none}}</style>
+<g transform="translate(0 78)"><rect x="32" y="0" width="736" height="226" fill="#12141C" stroke="#2A2E3A"/>
+<text x="756" y="18" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="12" fill="#9AA3B5">markdown</text>
+<g class="b0"><text x="48" y="30" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" fill="#EDEFF5" xml:space="preserve"># AGENTS.md: rules gga reads on every commit</text></g>
+<g class="b1"><text x="48" y="52" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" fill="#EDEFF5" xml:space="preserve">REJECT if a staged file adds a secret or a token.</text></g>
+<g class="b2"><text x="48" y="74" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" fill="#EDEFF5" xml:space="preserve">REJECT if personal data is written to logs.</text></g>
+<g class="b3"><text x="48" y="96" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" fill="#EDEFF5" xml:space="preserve">REQUIRE a test for every change in a calculation.</text></g>
+<g class="b4"><text x="48" y="118" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" fill="#EDEFF5" xml:space="preserve">PREFER small, focused commits.</text></g>
+<g class="b5"><text x="48" y="140" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" fill="#EDEFF5" xml:space="preserve"></text></g>
+<g class="b6"><text x="48" y="162" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" fill="#EDEFF5" xml:space="preserve"># .gga: repo configuration</text></g>
+<g class="b7"><text x="48" y="184" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" fill="#EDEFF5" xml:space="preserve">PROVIDER=&quot;claude&quot;</text></g>
+<g class="b8"><text x="48" y="206" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="14" fill="#EDEFF5" xml:space="preserve">STRICT_MODE=&quot;true&quot;</text></g></g>
+</svg>
