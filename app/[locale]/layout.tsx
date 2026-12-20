@@ -20,6 +20,8 @@ const shoulders = localFont({
   src: "../fonts/big-shoulders-latin.woff2",
   variable: "--font-shoulders",
   weight: "800 900",
+  // Its fallback is defined by hand in globals.css: Arial at the size next/font computes (91.7%)
+  // is much wider than this condensed face and wrapped the headings until the font arrived.
   adjustFontFallback: false,
 });
 
@@ -27,7 +29,6 @@ const atkinson = localFont({
   src: "../fonts/atkinson-hyperlegible-next-latin.woff2",
   variable: "--font-atkinson",
   weight: "400 700",
-  adjustFontFallback: false,
 });
 
 // On Vercel's builder, next/font/google failed to resolve JetBrains Mono's font files
@@ -37,6 +38,8 @@ const mono = localFont({
   variable: "--font-mono",
   weight: "400 700",
   display: "swap",
+  // Fallback is a local monospace face defined in globals.css; an Arial fallback is proportional.
+  adjustFontFallback: false,
 });
 
 export function generateStaticParams() {

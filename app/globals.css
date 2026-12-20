@@ -35,11 +35,45 @@
   color-scheme: light;
 }
 
+/* Fallback for Big Shoulders sized to its width: uppercase text measures ~71.5% (800) and ~75.7% (900) of Arial Bold.
+   Liberation Sans is metric-compatible with Arial on Linux. Ascent/descent keep the line box of
+   the real face (98.55% / 21.45% of the em) so headings do not move when the font swaps in. */
+@font-face {
+  font-family: "Shoulders Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arial");
+  font-weight: 800;
+  size-adjust: 71.5%;
+  ascent-override: 137.8%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+/* Weight 900 of Big Shoulders is ~6% wider than 800, so its fallback needs its own size. */
+@font-face {
+  font-family: "Shoulders Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arial");
+  font-weight: 900;
+  size-adjust: 75.7%;
+  ascent-override: 130.2%;
+  descent-override: 28.3%;
+  line-gap-override: 0%;
+}
+
+/* JetBrains Mono advances 0.6em per glyph, like Menlo, Liberation Mono and Courier New, so a local
+   monospace face matches its widths at 100%. Ascent/descent are its hhea metrics (1020/300 per 1000). */
+@font-face {
+  font-family: "Mono Fallback";
+  src: local("Menlo"), local("Consolas"), local("Liberation Mono"), local("DejaVu Sans Mono"), local("Courier New");
+  ascent-override: 102%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
 /* Las variables de next/font viven en <body>; las pilas se resuelven ahí */
 body {
-  --font-display: var(--font-shoulders), "Arial Narrow", sans-serif;
+  --font-display: var(--font-shoulders), "Shoulders Fallback", "Arial Narrow", sans-serif;
   --font-body: var(--font-atkinson), system-ui, sans-serif;
-  --font-data: var(--font-mono), ui-monospace, monospace;
+  --font-data: var(--font-mono), "Mono Fallback", ui-monospace, monospace;
 }
 
 :root {
