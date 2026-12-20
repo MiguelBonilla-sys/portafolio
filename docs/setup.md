@@ -16,7 +16,6 @@ Plantilla de variables: [`.env.example`](../.env.example).
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | `https://mangel14.dev` (es el valor por defecto; ponla igual para dejarlo explícito) |
 | `RESEND_API_KEY` | Clave de Resend con permiso solo de envío para mangel14.dev (formulario de contacto, llega a miguel@mangel14.dev). Es secreta: sin prefijo `NEXT_PUBLIC_` |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Opcional, Google Analytics 4 |
 
 Despliega (merge a `main`). Con eso el portafolio, el blog, el CV y el SEO quedan funcionando aunque el agente no esté configurado.
 

@@ -2,19 +2,19 @@
 
 import { useEffect } from "react";
 
-// gtag.js (~180 KiB) corre dos tareas largas en el hilo principal. Con lazyOnload caían justo
-// después del load, dentro de la ventana de TBT de Lighthouse (escritorio 100 -> 91). Ahora carga
-// en la primera interacción, o a los 8 s para quien solo lee; Vercel Web Analytics cuenta todas las visitas.
+// Google Tag Manager carries the GA4 tag (G-DY947QS2LL) and any other tag configured there, so the site loads
+// only the container: loading gtag.js as well would count every page view twice.
+// gtm.js runs long tasks on the main thread. Loaded right after the load event they fell inside Lighthouse's
+// TBT window (desktop 100 -> 91), so it loads on the first interaction, or after 8 s for someone who only reads;
+// Vercel Web Analytics counts every visit.
+const GTM_ID = "GTM-W65LKJNN";
 const INTERACTIONS = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
 const FALLBACK_MS = 8000;
 
 export default function GoogleAnalytics() {
-  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-
   useEffect(() => {
-    // No cargar en desarrollo ni si no hay ID configurado
-    if (!measurementId || process.env.NODE_ENV === "development") return;
-    // Al cambiar de idioma el layout se vuelve a montar: no cargar gtag dos veces
+    if (process.env.NODE_ENV === "development") return;
+    // Switching language remounts the layout: do not load the container twice
     if ("dataLayer" in window) return;
 
     const load = () => {
@@ -24,12 +24,11 @@ export default function GoogleAnalytics() {
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-        gtag('config', '${measurementId}', { page_path: window.location.pathname });
       `;
-      const lib = document.createElement("script");
-      lib.async = true;
-      lib.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-      document.head.append(init, lib);
+      const gtm = document.createElement("script");
+      gtm.async = true;
+      gtm.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
+      document.head.append(init, gtm);
     };
     const timer = window.setTimeout(load, FALLBACK_MS);
     const cleanup = () => {
@@ -38,7 +37,7 @@ export default function GoogleAnalytics() {
     };
     INTERACTIONS.forEach((e) => window.addEventListener(e, load, { once: true, passive: true }));
     return cleanup;
-  }, [measurementId]);
+  }, []);
 
   return null;
 }

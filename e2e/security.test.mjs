@@ -1,6 +1,6 @@
 // Security headers and hreflang on the built site. Usage: pnpm build && pnpm start (another terminal) && pnpm test:e2e
 // Optional env: BASE_URL (default http://localhost:3000), CHROME_PATH (another Chromium).
-// To also exercise the Google Analytics path, build with NEXT_PUBLIC_GA_MEASUREMENT_ID set (any value).
+// The Google Tag Manager container (components/GoogleAnalytics.tsx) loads on every production build, so its CSP path is always exercised.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
@@ -40,7 +40,7 @@ test("the CSP blocks nothing the site needs: pages, Google Analytics and the con
   for (const path of ROUTES) {
     const page = await browser.newPage();
     const problems = [];
-    // Google would answer a fake measurement id with noise; only the browser's CSP decision matters here
+    // Stub Google's answer: only the browser's CSP decision matters here
     await page.route("https://www.googletagmanager.com/**", (r) => r.fulfill({ contentType: "text/javascript", body: "window.__gtagLoaded = true;" }));
     await page.route("**/api/contact", (r) => r.fulfill({ contentType: "application/json", body: "{}" }));
     page.on("console", (m) => /Content Security Policy/i.test(m.text()) && problems.push(m.text().slice(0, 200)));
@@ -50,7 +50,7 @@ test("the CSP blocks nothing the site needs: pages, Google Analytics and the con
       });
     });
     await page.goto(BASE + path, { waitUntil: "load" });
-    // gtag loads on the first interaction; the form posts to /api/contact
+    // GTM loads on the first interaction; the form posts to /api/contact
     await page.mouse.move(50, 50);
     await page.dispatchEvent("body", "pointerdown");
     await page.evaluate(() => fetch("/api/contact", { method: "POST", body: "{}" }).catch(() => {}));
