@@ -103,3 +103,8 @@
   border: var(--border);
   box-shadow: var(--shadow);
 }
+
+/* Body diagrams are SVGs with their own proportions; only raster covers use the 1200x630 frame */
+.prose img[src$=".svg"] {
+  aspect-ratio: auto;
+}

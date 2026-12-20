@@ -1,0 +1,87 @@
+/* Game-style dialogue: Quax's bust overlaps the left edge of a slanted box, a name tag sits on the box's top edge
+   and a small arrow waits in the corner. Brutalist take: flat blue, hard shadow, no glow. */
+.scene {
+  position: relative;
+  margin: 3rem 0 2rem;
+  padding-left: 7.5rem;
+  max-width: 44rem;
+  min-height: 10rem;
+}
+
+.scene .bust {
+  position: absolute;
+  left: -0.5rem;
+  bottom: 0;
+  z-index: 2;
+  width: 10.5rem;
+  height: auto;
+  aspect-ratio: auto;
+  border: 0;
+  box-shadow: none;
+  filter: drop-shadow(4px 4px 0 var(--ink));
+}
+
+.box {
+  position: relative;
+  padding: 1.75rem 2.25rem 1.5rem 3.5rem;
+  background: var(--blue);
+  color: var(--on-blue);
+  clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%);
+  filter: drop-shadow(6px 6px 0 var(--shadow-hard));
+}
+
+.name {
+  position: absolute;
+  top: 0.5rem;
+  left: 3.25rem;
+  padding: 0.125rem 0.75rem;
+  background: var(--ink);
+  color: var(--ground);
+  font-family: var(--font-data);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transform: skewX(-12deg);
+}
+
+.scene .line {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.line p {
+  margin: 0;
+}
+
+.next {
+  position: absolute;
+  right: 1.75rem;
+  bottom: 0.625rem;
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 11px solid var(--on-blue);
+  animation: wait 1s steps(2) infinite;
+}
+
+@keyframes wait {
+  50% { transform: translateY(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .next { animation: none; }
+}
+
+@media (max-width: 30rem) {
+  .scene { padding-left: 4.5rem; }
+  .scene .bust { width: 7rem; left: -0.75rem; }
+  .box { padding: 1.75rem 1.25rem 1.5rem 2.5rem; }
+  .name { left: 2.25rem; }
+}

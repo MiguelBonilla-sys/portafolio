@@ -4,7 +4,9 @@ import { blogMdxOptions } from "@/agent/lib/mdx";
 import type { Locale } from "@/i18n/routing";
 import { parseLinkedInVideo } from "@/lib/linkedin-video";
 import { ORG_LINK_REL, ORGS } from "@/lib/orgs";
+import { parseQuaxSays } from "@/lib/quax-says";
 import LinkedInVideo from "./LinkedInVideo";
+import QuaxSays from "./QuaxSays";
 import { renderWidget } from "./widgets";
 import styles from "./Prose.module.css";
 
@@ -14,10 +16,10 @@ function widgetId(children: ReactNode): string | null {
   return typeof code.props.children === "string" ? code.props.children.trim() : "";
 }
 
-/** Text of a ```linkedin-video block, or null when the code block is any other kind */
-function linkedInVideoText(children: ReactNode): string | null {
+/** Text of a ```<lang> code block, or null when the code block is any other kind */
+function fenceText(children: ReactNode, lang: string): string | null {
   const code = isValidElement(children) ? (children as ReactElement<{ className?: string; children?: ReactNode }>) : null;
-  if (code?.props.className !== "language-linkedin-video") return null;
+  if (code?.props.className !== `language-${lang}`) return null;
   return typeof code.props.children === "string" ? code.props.children : "";
 }
 
@@ -57,7 +59,12 @@ export default function Prose({ source, locale }: { source: string; locale: Loca
     pre: (props: ComponentProps<"pre">) => {
       const id = widgetId(props.children);
       if (id !== null) return renderWidget(id, locale);
-      const videoText = linkedInVideoText(props.children);
+      const quaxText = fenceText(props.children, "quax");
+      if (quaxText !== null) {
+        const says = parseQuaxSays(quaxText);
+        return says ? <QuaxSays says={says} locale={locale} /> : null;
+      }
+      const videoText = fenceText(props.children, "linkedin-video");
       if (videoText === null) return <pre {...props} />;
       const video = parseLinkedInVideo(videoText);
       return video ? <LinkedInVideo video={video} locale={locale} /> : null;
