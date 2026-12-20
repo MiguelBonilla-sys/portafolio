@@ -126,6 +126,22 @@
   text-align: right;
 }
 
+/* Narrow screens only: the context drops under the technologies instead of pushing the page sideways.
+   Screen-only on purpose, so the printed PDF that the ATS parsers read keeps its layout. */
+@media screen and (max-width: 40rem) {
+  .subRow {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+
+  .context {
+    flex-shrink: 1;
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* OpenResume glues the first line of page 2 onto the last line of page 1 and then cannot see where the
    next item starts. The bottom margin ends page 1 right after the technologies line of the
    last project: glued to its "Demo:" line, it is still no description, and nothing follows in the section.
