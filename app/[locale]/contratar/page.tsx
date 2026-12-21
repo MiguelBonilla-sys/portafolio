@@ -38,7 +38,7 @@ const TEXT: Record<Locale, Text> = {
     description: "Ingeniero de Sistemas full stack en Bogotá, más de 2 años con Python, Django, FastAPI y React. Disponible para empleo remoto o presencial.",
     crumb: "Contratar",
     intro:
-      "Soy Miguel Ángel Bonilla Torres, Ingeniero de Sistemas y desarrollador full stack con más de 2 años de experiencia profesional, en Bogotá, Colombia (UTC−5). Busco empleo remoto o presencial como Full Stack Engineer, y también tomo proyectos de automatización e integración con IA.",
+      "Soy Miguel Ángel Bonilla Torres, Ingeniero de Sistemas y desarrollador full stack con más de 2 años de experiencia profesional, en Bogotá, Colombia (UTC−5). Hoy soy Development Lead en Coordenadas.co y estoy abierto a propuestas como Full Stack Engineer, remoto o presencial.",
     glanceTitle: "En resumen",
     glance: [
       ["Profesión", "Ingeniero de Sistemas, Universidad de San Buenaventura (Bogotá)."],
@@ -63,7 +63,7 @@ const TEXT: Record<Locale, Text> = {
     cv: { lead: "Todo el detalle está en la", page: "hoja de vida completa", pdf: "descarga en PDF" },
     faqTitle: "Preguntas frecuentes",
     faq: [
-      { q: "¿Qué tipo de trabajo buscas?", a: "Empleo remoto o presencial como Full Stack Engineer, con foco en backend en Python, React e integraciones con IA. También tomo proyectos de automatización." },
+      { q: "¿Qué tipo de propuestas te interesan?", a: "Roles de Full Stack Engineer, remotos o presenciales, con foco en backend en Python, React e integraciones con IA." },
       { q: "¿Cuántos años de experiencia tienes?", a: "Más de 2 años de experiencia profesional: desde febrero de 2024 como backend freelance y desde septiembre de 2025 en Coordenadas.co, hoy como Development Lead." },
       { q: "¿Dónde estás y en qué horario trabajas?", a: "En Bogotá, Colombia, en UTC−5. Trabajo de forma remota con clientes de Colombia y EE. UU. y puedo viajar a sus sedes." },
       { q: "¿Con qué tecnologías trabajas?", a: "Python con Django y FastAPI, React y Next.js, PostgreSQL, Docker y Linux (Fedora), además de integraciones con LLM, RAG y n8n." },
@@ -78,7 +78,7 @@ const TEXT: Record<Locale, Text> = {
     description: "Full stack Systems Engineer in Bogotá with 2+ years in Python, Django, FastAPI and React. Available for remote or on-site roles in Colombia.",
     crumb: "Hire",
     intro:
-      "I'm Miguel Ángel Bonilla Torres, a Systems Engineer and full stack developer with 2+ years of professional experience, based in Bogotá, Colombia (UTC−5). I'm looking for remote or on-site work as a Full Stack Engineer, and I also take automation and AI integration projects.",
+      "I'm Miguel Ángel Bonilla Torres, a Systems Engineer and full stack developer with 2+ years of professional experience, based in Bogotá, Colombia (UTC−5). I'm currently Development Lead at Coordenadas.co and open to offers as a Full Stack Engineer, remote or on-site.",
     glanceTitle: "At a glance",
     glance: [
       ["Profession", "Systems Engineer, Universidad de San Buenaventura (Bogotá)."],
@@ -103,7 +103,7 @@ const TEXT: Record<Locale, Text> = {
     cv: { lead: "Every detail is in the", page: "full resume", pdf: "PDF download" },
     faqTitle: "Frequently asked questions",
     faq: [
-      { q: "What kind of work are you looking for?", a: "Remote or on-site work as a Full Stack Engineer, focused on Python backends, React and AI integrations. I also take automation projects." },
+      { q: "What kind of offers interest you?", a: "Full Stack Engineer roles, remote or on-site, focused on Python backends, React and AI integrations." },
       { q: "How many years of experience do you have?", a: "2+ years of professional experience: freelance backend work since February 2024 and Coordenadas.co since September 2025, now as Development Lead." },
       { q: "Where are you and what hours do you work?", a: "In Bogotá, Colombia, on UTC−5. I work remotely with clients in Colombia and the U.S. and can travel to their sites." },
       { q: "Which technologies do you work with?", a: "Python with Django and FastAPI, React and Next.js, PostgreSQL, Docker and Linux (Fedora), plus LLM, RAG and n8n integrations." },
