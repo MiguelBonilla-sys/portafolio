@@ -23,6 +23,8 @@ test("the contact button of a post opens a popup that sends the visitor's email,
       sent.push(route.request().postDataJSON());
       return route.fulfill({ contentType: "application/json", body: '{"ok":true}' });
     });
+    // Google Tag Manager still loads on interaction; block it so test leads never reach GA
+    await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
     await page.goto(BASE + path, { waitUntil: "load" });
     assert.equal(await page.locator("dialog form").count(), 0, "the form is not in the page until asked for");
 
@@ -46,6 +48,8 @@ test("the contact button of a post opens a popup that sends the visitor's email,
     await dialog.locator('button[type="submit"]').click();
     await dialog.getByText("Mensaje enviado. Te respondo pronto.").waitFor();
     assert.deepEqual(sent, [{ name: "Test Person", email: "test@example.com", message: "A message long enough to send.", locale: "es", page: path, botcheck: null }]);
+    const leads = await page.evaluate(() => (window.dataLayer ?? []).filter((e) => e[0] === "event" && e[1] === "generate_lead").map((e) => e[2]));
+    assert.deepEqual(leads, [{ form_name: "contact" }], "a delivered message is a GA4 generate_lead");
     await page.close();
   }
 });

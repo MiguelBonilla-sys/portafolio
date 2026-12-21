@@ -8,6 +8,12 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import type messagesEs from "@/messages/es.json";
 import styles from "./ContactSection.module.css";
 
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
 type FormStatus = "idle" | "loading" | "success" | "error";
 type Field = keyof ContactValues;
 type FieldErrors = Partial<Record<Field, string>>;
@@ -131,6 +137,9 @@ export function ContactForm({ messages, idPrefix = "contact", webmcp = false }: 
 
       if (res.ok) {
         setStatus("success");
+        // GA4 key event for a delivered message. The GTM Google tag processes gtag() commands; the
+        // enhanced-measurement form_submit also fires on failed sends. Honeypot hits get a fake 200.
+        if (!formData.get("botcheck")) window.gtag?.("event", "generate_lead", { form_name: "contact" });
         form.reset();
       } else {
         setStatus("error");
