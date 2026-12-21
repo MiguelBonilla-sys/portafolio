@@ -23,3 +23,34 @@
   color: var(--ink-2);
   font-size: 0.875rem;
 }
+
+/* Before the click: a short dark panel instead of the 900px card (a shift right after a click does not count as CLS) */
+.facade {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  height: 18rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.facade:hover .play,
+.facade:focus-visible .play {
+  background: var(--accent);
+  color: var(--ink-on-accent);
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: var(--border);
+  border-radius: 50%;
+  font-size: 1.5rem;
+}
