@@ -29,10 +29,10 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/proyecto
   const href = { pathname: "/proyectos/[id]" as const, params: { id } };
   // The page shows the full description; only the meta tags are cut to what search results display
   const description = metaDescription(project.description);
-  // Some projects keep the same name in both languages; the tag keeps their titles, og:title and twitter:title unique
+  // Some projects keep the same name in both languages; their main stack keeps titles, og:title and twitter:title unique
   const otherLocale = routing.locales.find((l) => l !== locale);
   const sameName = otherLocale !== undefined && getProject(otherLocale, id)?.title === project.title;
-  const title = sameName ? (await getTranslations({ locale, namespace: "projects" }))("titleWithLanguage", { title: project.title }) : project.title;
+  const title = sameName ? (await getTranslations({ locale, namespace: "projects" }))("titleWithStack", { title: project.title, stack: project.tags.slice(0, 2).join(locale === "es" ? " y " : " and ") }) : project.title;
   return {
     title,
     description,

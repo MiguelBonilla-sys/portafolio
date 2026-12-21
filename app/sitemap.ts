@@ -28,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...entries("/"),
     ...entries("/blog"),
     ...entries("/cv"),
+    ...entries("/contratar"),
     ...entries("/proyectos"),
     ...entries("/privacidad"),
     ...projectIds.flatMap((id) => entries({ pathname: "/proyectos/[id]", params: { id } })),

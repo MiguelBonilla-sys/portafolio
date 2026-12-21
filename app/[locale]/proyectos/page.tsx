@@ -15,10 +15,10 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/proyecto
   const { locale } = (await params) as { locale: Locale };
   const t = await getTranslations({ locale, namespace: "projects" });
   return {
-    title: t("otherTitle"),
+    title: t("otherMetaTitle"),
     description: t("otherLede"),
     alternates: alternatesFor(locale, "/proyectos"),
-    ...socialFor(locale, "/proyectos", { title: t("otherTitle"), description: t("otherLede") }),
+    ...socialFor(locale, "/proyectos", { title: t("otherMetaTitle"), description: t("otherLede") }),
   };
 }
 

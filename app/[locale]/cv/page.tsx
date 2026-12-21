@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, PHONE, getExperience, getProjects, getSkills } from "@/lib/content";
-import { breadcrumbSchema } from "@/lib/jsonld";
+import { breadcrumbSchema, profilePageSchema } from "@/lib/jsonld";
 import { metaDescription } from "@/lib/meta-description";
 import JsonLd from "@/components/seo/JsonLd";
 import OrgText from "@/components/ui/OrgText";
@@ -23,10 +23,11 @@ const CV_EXTRA_SKILLS = ["Java", "ChromaDB", "Docker Compose", "CI/CD", "AWS (EC
 export async function generateMetadata({ params }: PageProps<"/[locale]/cv">): Promise<Metadata> {
   const { locale } = (await params) as { locale: Locale };
   const t = await getTranslations({ locale, namespace: "cv" });
-  const title = `${t("title")}: Miguel Ángel Bonilla Torres`;
+  const title = t("metaTitle");
   const description = metaDescription(t("summaryText"));
   return {
-    title,
+    // The name is already in it, so the layout's "| Miguel Bonilla" suffix is skipped
+    title: { absolute: title },
     description,
     alternates: alternatesFor(locale, "/cv"),
     ...socialFor(locale, "/cv", { title, description }),
@@ -53,6 +54,7 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
 
   return (
     <div className={`shell ${styles.wrap}`}>
+      <JsonLd data={profilePageSchema(locale, "/cv")} />
       <JsonLd
         data={breadcrumbSchema([
           { name: "Miguel Bonilla", url: absoluteUrl(locale, "/") },

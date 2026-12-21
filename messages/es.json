@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Miguel Bonilla | Ingeniero de Sistemas · Full Stack · Linux",
-    "description": "Ingeniero de Sistemas y Full Stack Engineer en Bogotá, más de 2 años de experiencia. Backends en Python y frontends en React, operados en Linux (Fedora).",
+    "title": "Ingeniero de Sistemas Full Stack en Bogotá | Miguel Bonilla",
+    "description": "Ingeniero de Sistemas y Full Stack Developer en Bogotá, 2+ años. Creo apps web con Python, Django, FastAPI y React para empresas, remoto o presencial.",
     "ogLocale": "es_CO",
     "ogTag": "Bogotá · Remoto o presencial"
   },
@@ -23,7 +23,7 @@
   },
   "hero": {
     "role": "Ingeniero de Sistemas · Full Stack · Python, React y Linux (Fedora)",
-    "lede": "Construyo aplicaciones web de punta a punta: APIs en FastAPI y Django, interfaces en React y Next.js, e integraciones con LLM y RAG, y las opero en servidores Fedora propios. Hoy desarrollo SaaS e integraciones para clientes de Colombia y EE. UU. en Coordenadas.co.",
+    "lede": "Construyo aplicaciones web de punta a punta para empresas y equipos que necesitan un desarrollador full stack: APIs en FastAPI y Django, interfaces en React y Next.js, e integraciones con LLM y RAG, y las opero en servidores Fedora propios. Hoy desarrollo SaaS e integraciones para clientes de Colombia y EE. UU. en Coordenadas.co.",
     "ctaContact": "Escríbeme",
     "ctaProjects": "Ver proyectos",
     "factBase": "Base",
@@ -77,10 +77,11 @@
     "language": "Lenguaje",
     "otherProjects": "Otros proyectos",
     "otherTitle": "Otros proyectos",
+    "otherMetaTitle": "Proyectos de software: prototipos y cursos",
     "otherLede": "Proyectos de curso, prototipos y trabajos sin código público. Cada uno indica su estado. Los principales están en la portada.",
     "readCase": "Leer el caso de estudio",
     "solves": "Qué hace",
-    "titleWithLanguage": "{title} (ES)",
+    "titleWithStack": "{title} en {stack}",
     "featuredProjects": "Proyectos destacados",
     "status": {
       "commercial": "Producción comercial",
@@ -164,7 +165,8 @@
   "footer": {
     "place": "Bogotá, Colombia · © 2026",
     "card": "Tarjeta de contacto",
-    "privacy": "Privacidad"
+    "privacy": "Privacidad",
+    "hire": "Contratarme"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -174,6 +176,7 @@
   },
   "cv": {
     "title": "Hoja de vida",
+    "metaTitle": "Hoja de vida de Miguel Bonilla, Ingeniero de Sistemas",
     "download": "Descargar PDF",
     "print": "Imprimir",
     "summary": "Perfil profesional",

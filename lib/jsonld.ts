@@ -23,6 +23,13 @@ export function personSchema(locale: Locale) {
     // Variantes del nombre tal como aparecen en GitHub, LinkedIn y coordenadas.co, para unir la entidad
     alternateName: ["Miguel Bonilla", "Miguel Angel Bonilla Torres", "Miguel Bonilla Torres", "mangel14"],
     jobTitle: "Development Lead",
+    // The role recruiters search for; the current title above stays as it is
+    hasOccupation: {
+      "@type": "Occupation",
+      name: "Full Stack Developer",
+      occupationLocation: { "@type": "City", name: "Bogotá" },
+      skills: getSkills(locale).flatMap(skillNames).join(", "),
+    },
     description: description[locale],
     url: absoluteUrl(locale, "/"),
     image: `${SITE_URL}/avatar.png`,
@@ -40,13 +47,13 @@ export function personSchema(locale: Locale) {
 }
 
 // Página de perfil (Google ProfilePage): la persona es la entidad principal del sitio
-export function profilePageSchema(locale: Locale) {
+export function profilePageSchema(locale: Locale, path: "/" | "/cv" = "/") {
   const person: Partial<ReturnType<typeof personSchema>> = personSchema(locale);
   delete person["@context"];
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
-    url: absoluteUrl(locale, "/"),
+    url: absoluteUrl(locale, path),
     inLanguage: locale,
     dateModified: toDateTime(PROFILE_UPDATED),
     mainEntity: person,

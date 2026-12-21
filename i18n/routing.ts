@@ -16,6 +16,10 @@ export const routing = defineRouting({
       en: "/blog/category/[category]",
     },
     "/cv": "/cv",
+    "/contratar": {
+      es: "/contratar",
+      en: "/hire",
+    },
     "/privacidad": {
       es: "/privacidad",
       en: "/privacy",

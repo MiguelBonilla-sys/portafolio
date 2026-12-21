@@ -35,6 +35,7 @@ export function GET() {
     `- Email: ${EMAIL}`,
     `- LinkedIn: ${LINKEDIN_URL}`,
     `- GitHub: ${GITHUB_URL}`,
+    `- Hiring summary (English): ${absoluteUrl("en", "/contratar")} · Spanish: ${absoluteUrl("es", "/contratar")}`,
     `- Resume (English): ${absoluteUrl("en", "/cv")} · PDF: ${SITE_URL}/cv/miguel-bonilla-cv-en.pdf`,
     `- Portfolio (English): ${absoluteUrl("en", "/")}`,
     `- Portfolio (Spanish): ${absoluteUrl("es", "/")}`,

@@ -28,6 +28,9 @@ export default async function Footer() {
         </div>
         <ul className={styles.links}>
           <li>
+            <Link href="/contratar">{t("hire")}</Link>
+          </li>
+          <li>
             <Link href="/tarjeta">{t("card")}</Link>
           </li>
           <li>

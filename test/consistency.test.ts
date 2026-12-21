@@ -35,9 +35,9 @@ test("el mismo posicionamiento en hero, metadata, CV, JSON-LD, imagen OG, llms.t
   assert.equal(en.hero.role, POSITIONING);
   assert.equal(en.cv.role, en.hero.role);
   assert.equal(es.cv.role, es.hero.role);
-  // The home title is capped at 60 characters (search results cut it there), so it carries the role and the stack, not the full line
-  assert.match(en.meta.title, /Systems Engineer · Full Stack · Linux/);
-  assert.match(es.meta.title, /Ingeniero de Sistemas · Full Stack · Linux/);
+  // The home title is capped at 60 characters (search results cut it there): role and city first, the name last
+  assert.match(en.meta.title, /^Full Stack Systems Engineer in Bogotá \| Miguel Bonilla$/);
+  assert.match(es.meta.title, /^Ingeniero de Sistemas Full Stack en Bogotá \| Miguel Bonilla$/);
   assert.ok(en.meta.title.length <= 60 && es.meta.title.length <= 60);
   assert.match(read("lib/jsonld.ts"), /jobTitle: "Development Lead"/);
   assert.match(read("app/[locale]/opengraph-image.tsx"), /SYSTEMS ENGINEER · FULL STACK<\/div>\s*<div[^>]*>PYTHON · REACT · LINUX \(FEDORA\)/);

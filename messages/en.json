@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Miguel Bonilla | Systems Engineer · Full Stack · Linux",
-    "description": "Systems Engineer and Full Stack Engineer in Bogotá with 2+ years of professional experience. Python backends and React frontends, run on Linux (Fedora).",
+    "title": "Full Stack Systems Engineer in Bogotá | Miguel Bonilla",
+    "description": "Systems Engineer and Full Stack Developer in Bogotá, 2+ years. I build web apps with Python, Django, FastAPI and React for companies, remote or on-site.",
     "ogLocale": "en_US",
     "ogTag": "Bogotá · Remote or on-site"
   },
@@ -23,7 +23,7 @@
   },
   "hero": {
     "role": "Systems Engineer · Full Stack · Python, React & Linux (Fedora)",
-    "lede": "I build web applications end to end: APIs in FastAPI and Django, interfaces in React and Next.js, plus LLM and RAG integrations, and I run them on self-hosted Fedora servers. Today I build SaaS products and integrations for clients in Colombia and the U.S. at Coordenadas.co.",
+    "lede": "I build web applications end to end for companies and teams that need a full stack developer: APIs in FastAPI and Django, interfaces in React and Next.js, plus LLM and RAG integrations, and I run them on self-hosted Fedora servers. Today I build SaaS products and integrations for clients in Colombia and the U.S. at Coordenadas.co.",
     "ctaContact": "Get in touch",
     "ctaProjects": "See projects",
     "factBase": "Base",
@@ -77,10 +77,11 @@
     "language": "Language",
     "otherProjects": "Other projects",
     "otherTitle": "Other projects",
+    "otherMetaTitle": "Software projects: prototypes and courses",
     "otherLede": "Course projects, prototypes and work without public code. Each one shows its status. The main ones are on the home page.",
     "readCase": "Read the case study",
     "solves": "What it does",
-    "titleWithLanguage": "{title} (EN)",
+    "titleWithStack": "{title} in {stack}",
     "featuredProjects": "Featured projects",
     "status": {
       "commercial": "Commercial production",
@@ -164,7 +165,8 @@
   "footer": {
     "place": "Bogotá, Colombia · © 2026",
     "card": "Contact card",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "hire": "Hire me"
   },
   "notFound": {
     "title": "Page not found",
@@ -174,6 +176,7 @@
   },
   "cv": {
     "title": "Resume",
+    "metaTitle": "Miguel Bonilla's resume: Systems Engineer, Full Stack",
     "download": "Download PDF",
     "print": "Print",
     "summary": "Summary",
