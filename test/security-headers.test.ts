@@ -29,6 +29,18 @@ test("the production CSP keeps Google Analytics and the contact form working", (
   assert.match(directive("img-src"), /https:\/\/\*\.google-analytics\.com/);
 });
 
+test("the production CSP lets GA4 with Google Signals send its hits to Google's own hosts", () => {
+  const csp = find(securityHeaders(true), "Content-Security-Policy") ?? "";
+  const hosts = (name: string) => (csp.split("; ").find((d) => d.startsWith(`${name} `)) ?? "").split(" ");
+  // A *.host wildcard does not match the bare host, and Signals adds google.com and the country domain
+  for (const host of ["https://analytics.google.com", "https://www.google.com", "https://www.google.com.co"]) {
+    assert.ok(hosts("connect-src").includes(host), `connect-src ${host}`);
+  }
+  for (const host of ["https://www.google.com", "https://www.google.com.co", "https://*.g.doubleclick.net"]) {
+    assert.ok(hosts("img-src").includes(host), `img-src ${host}`);
+  }
+});
+
 test("preview deployments allow the Vercel toolbar, and production never does", () => {
   const prod = find(securityHeaders(true), "Content-Security-Policy") ?? "";
   const preview = find(securityHeaders(true, true), "Content-Security-Policy") ?? "";

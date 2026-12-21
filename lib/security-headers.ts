@@ -8,10 +8,12 @@ const DIRECTIVES: Record<string, string> = {
   "default-src": "'self'",
   "script-src": "'self' 'unsafe-inline' https://www.googletagmanager.com",
   "style-src": "'self' 'unsafe-inline'",
-  "img-src": "'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com",
+  // GA4 with Google Signals also hits google.com and the visitor's country domain (Colombia, where most visits come from)
+  "img-src":
+    "'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.co",
   "font-src": "'self'",
   "connect-src":
-    "'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net",
+    "'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.co",
   // The click-to-load LinkedIn video player (components/blog/LinkedInVideo.tsx) is the only frame the site opens.
   "frame-src": "https://www.linkedin.com",
   "frame-ancestors": "'self'",
