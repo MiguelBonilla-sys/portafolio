@@ -1,0 +1,61 @@
+---
+title: "Desarrollador full stack en Colombia"
+description: "Qué construye un desarrollador full stack en Colombia, cómo funciona el trabajo remoto desde Bogotá y qué revisar en un portafolio antes de contratar."
+summary: "Un desarrollador full stack en Colombia suele cubrir cuatro capas: la interfaz, el servidor, los datos y la operación. Define qué capas le tocan al cargo, lee el portafolio buscando decisiones y no capturas, y acuerda las horas de solapamiento con equipos de EE. UU. antes de empezar."
+date: "2026-12-16"
+slug: "desarrollador-full-stack"
+locale: "es"
+category: "software"
+articleType: "explainer"
+projects: ["api-auth-hackaton", "idn-phishing-detector"]
+tags: ["full stack", "Colombia", "contratación", "trabajo remoto"]
+draft: false
+---
+
+Pregúntale a cinco empresas qué hace un desarrollador full stack y tendrás cinco respuestas. En Colombia el cargo puede describir a quien arma una landing page o a quien es dueño de la API, la base de datos y el despliegue de una aplicación. Un punto de partida útil es nombrar las capas que toca el trabajo y después comprobar si la persona de verdad las ha construido.
+
+Revisamos 5 páginas sobre cómo contratar desarrolladores full stack en Colombia (Lemon.io, Arc, Revelo, Tecla y Twine) y solo 1 le pide al empleador revisar los proyectos anteriores del candidato. Esa misma página es la única que pide definir si el cargo cubre front-end, back-end o ambos.
+
+![Trabajo de un desarrollador full stack en Colombia, de la interfaz a la operación](/blog/desarrollador-full-stack/distribb-feature.webp)
+
+## Las cuatro capas
+
+**Interfaz.** Componentes, formularios, estados de carga y de error, y las llamadas que traen los datos de una API.
+
+**Servidor.** Endpoints REST, autenticación, permisos y las reglas de negocio que hay detrás.
+
+**Datos.** El esquema de la base de datos, las migraciones y las consultas de las que dependen las pantallas.
+
+**Operación.** Despliegue, logs, copias de seguridad y quién responde cuando algo se rompe.
+
+Casi todos los proyectos tocan las cuatro capas, pero no hace falta que una sola persona sea dueña de todas. Decide qué capas le corresponden al cargo y cuáles a otra persona del equipo.
+
+## Trabajo remoto desde Bogotá
+
+Colombia está en UTC−5 todo el año y no cambia la hora. Por eso Bogotá coincide con la hora del Este de EE. UU. en invierno y queda una hora atrás en verano. El solapamiento con equipos de EE. UU. es fácil de planear, siempre que las horas se acuerden antes de empezar.
+
+Trabajo de forma remota para Coordenadas.co, que atiende clientes en Colombia y EE. UU. Antes de arrancar un trabajo remoto conviene acordar tres cosas: las horas en que ambos lados deben estar disponibles, cómo quedan escritas las decisiones y quién revisa el código antes de integrarlo.
+
+## Lee el portafolio buscando decisiones
+
+Una captura de pantalla muestra que un proyecto existe. Una decisión muestra cómo piensa quien lo hizo. Dos de mis proyectos sirven de ejemplo:
+
+- **API Auth Gateway** (Python, prototipo de una hackatón de 2025). La API de inventario de activos de una universidad no tenía usuarios, así que cualquiera que la consultara recibía el inventario completo. El gateway se pone delante de esa API y agrega tokens JWT de acceso y de refresco. Cada persona ve solo sus activos y los superusuarios ven todo. La API original quedó intacta.
+- **Detector de phishing por homógrafos IDN** (mi tesis de Ingeniería de Sistemas en la Universidad de San Buenaventura, en coautoría). El detector combina cinco señales en un puntaje de riesgo y explica cada veredicto. Analiza un correo solo cuando la persona hace clic en Analizar, y los administradores de seguridad de la universidad siguen los incidentes en un tablero.
+
+En cualquiera de los dos, pregunta qué cambiaría hoy quien lo hizo y qué no puede hacer todavía el proyecto. La respuesta suele decir más que la lista de funciones.
+
+## Qué revisar antes de contratar
+
+- Qué partes de cada proyecto construyó el candidato y cuáles eran de otra persona
+- Cómo maneja el software el control de acceso, las peticiones que fallan y la entrada inválida
+- Quién hizo el despliegue y qué pasó la última vez que una versión salió mal
+- Qué sigue limitado. Quien sabe nombrar los límites suele haber pensado el sistema completo.
+
+Este artículo no cita rangos salariales. Antes de hacer una oferta, revisa datos locales actuales para el nivel y el tipo de contrato que necesitas.
+
+## Si estás contratando en Colombia ahora
+
+Describe la primera versión como acciones de usuarios, por ejemplo "una persona del equipo puede registrar un pago", y no con el nombre de un producto como "un CRM". Envía esa lista a dos o tres desarrolladores y compara las preguntas que te devuelven. Los que preguntan por tus datos actuales y por tus usuarios suelen entender el trabajo.
+
+Si quieres ver cómo abordaría tu caso, revisa [cómo trabajo y qué ofrezco](/es/contratar) o envía un flujo de trabajo por la sección de contacto de mangel14.dev.
