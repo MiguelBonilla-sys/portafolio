@@ -86,3 +86,11 @@ test("the hire page answers profession, experience, city and work mode first, wi
   assert.match(await (await fetch(BASE + "/llms.txt")).text(), /\/en\/hire/);
   assert.match((await page("/es")).html, /href="\/es\/contratar"/, "linked from the home");
 });
+
+test("the language switch of a post without a translation leads to the other blog, never to a 404", async () => {
+  const { html } = await page("/en/blog/self-hosted-paas-alternative-to-heroku");
+  const href = html.match(/<a[^>]*hrefLang="es"[^>]*href="([^"]+)"|<a[^>]*href="([^"]+)"[^>]*hrefLang="es"/);
+  const target = href?.[1] ?? href?.[2];
+  assert.equal(target, "/es/blog");
+  assert.equal((await fetch(BASE + target)).status, 200);
+});

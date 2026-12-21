@@ -20,7 +20,7 @@ const sections = [
 // Los textos llegan del servidor ya resueltos: así el cliente no carga el formateador de next-intl
 type NavMessages = (typeof messagesEs)["nav"];
 
-export default function Navbar({ messages }: { messages: NavMessages }) {
+export default function Navbar({ messages, untranslated = [] }: { messages: NavMessages; untranslated?: string[] }) {
   const t = (key: keyof NavMessages) => messages[key];
   const locale = useLocale();
   const pathname = usePathname();
@@ -110,7 +110,7 @@ export default function Navbar({ messages }: { messages: NavMessages }) {
         <div className={styles.actions}>
           <Link
             // @ts-expect-error -- la ruta actual y sus params vienen del router; son válidos en ambos idiomas
-            href={{ pathname, params }}
+            href={pathname === "/blog/[slug]" && untranslated.includes(String(params.slug)) ? "/blog" : { pathname, params }}
             locale={otherLocale}
             className={styles.lang}
             aria-label={t("switchLangLabel")}

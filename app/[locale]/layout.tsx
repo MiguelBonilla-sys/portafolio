@@ -10,6 +10,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import QuadShipPromo from "@/components/ui/QuadShipPromo";
 import { routing } from "@/i18n/routing";
+import { getPost, getPosts } from "@/lib/blog";
 import { SITE_URL, alternatesFor, socialFor } from "@/lib/site";
 import "../globals.css";
 
@@ -80,6 +81,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "nav" });
   const { nav, promo } = await getMessages();
+  // Posts with no version in the other language: their language switch goes to the other blog instead of a 404
+  const otherLocale = routing.locales.find((l) => l !== locale) ?? routing.defaultLocale;
+  const untranslated = getPosts(locale).filter((p) => !getPost(otherLocale, p.slug)).map((p) => p.slug);
 
   return (
     <html lang={locale} data-theme="dark" suppressHydrationWarning>
@@ -95,7 +99,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             <a href="#contenido" className="skip">
               {t("skip")}
             </a>
-            <Navbar messages={nav} />
+            <Navbar messages={nav} untranslated={untranslated} />
             <main id="contenido">{children}</main>
             <Footer />
             <QuadShipPromo messages={promo} />
