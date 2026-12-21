@@ -10,14 +10,15 @@ Objective: make mangel14.dev findable and citable by search engines and AI assis
 - S6 (L3): "cual es mi oferta, para quien necesitan de mis servicios en la homepage, y donde estoy para que google entienda" / "el meta title y meta description toca tenerlos optimisados siempre". Home states offer, audience and location in visible HTML and in title/description; every page title <=60 and description 70-155, keyword first.
 
 ## Tasks
-- T1 S2 inline: Person.hasOccupation + ProfilePage on /cv, unit test. status: open
-- T2 S3 inline: titles/descriptions pass. status: open
-- T3 S4 inline: hire page, route, links, sitemap, llms.txt, tests. status: open
-- T5 S6 inline: home offer/audience/location + meta pass on all pages. status: open
-- T4 S5 inline: ES full-stack post. status: open
+- [x] T1 S2 inline: Person.hasOccupation + ProfilePage on /cv, unit test. status: done
+- [x] T2 S3 inline: titles/descriptions pass. status: done
+- [x] T3 S4 inline: hire page, route, links, sitemap, llms.txt, tests. status: done
+- [x] T5 S6 inline: home offer/audience/location + meta pass on all pages. status: done
+- [x] T4 S5 inline: ES full-stack post. status: done
 Route evidence: no Writer trigger (units depend on shared messages/routing; each under several minutes of independent work), so the parent writes inline.
 
 ## Log
 - L1 2026-12-20 Miguel: "entonces empieza a mejorar todo porfa todo es todo porque debemos mejorar todas las paginas todo relacionados asi mejorarlo"
 - L2 2026-12-20 Research: on-page text already matches; gaps are indexing (Google 10/52), Bing unknown, no Person on /cv, no hire page, ES full-stack post missing. GSC sitemap resubmitted and 9 indexing requests made.
 - L3 2026-12-20 Miguel: "cual es mi oferta, para quien necesitan de mis servicios en la homepage, y donde estoy para que google entienda" + "el meta title y meta description toca tenerlos optimisados siempre". Also asked: "investiga tambien la mejor aplicacion del mundo para seo, que sea gratuita y asi tu lo puedas usar" (research running).
+- L4 2026-12-20 Done on feat/geo-hire-intent: 455ab09 (CSP: GA4+Signals hits were blocked in production; Risk item 2, adds Google hosts only), 0b0996b (T1 T2 T3 T5), 754e659 (T4). RED observed against production for geo e2e and the CSP unit test. pnpm test 253/253, e2e 35 pass 1 skipped, tsc and lint clean. Not pushed. Backlinks: about 3 referring domains, all own or profiles. Free tools: Bing Webmaster Tools (AI Performance) + unlighthouse + GSC API; Ahrefs API needs a paid plan.
