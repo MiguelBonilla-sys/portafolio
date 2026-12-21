@@ -35,7 +35,7 @@ const TEXT: Record<Locale, Text> = {
   es: {
     title: "Contratar a un Ingeniero de Sistemas full stack en Bogotá",
     metaTitle: "Contratar desarrollador full stack, Bogotá",
-    description: "Ingeniero de Sistemas full stack en Bogotá, más de 2 años con Python, Django, FastAPI y React. Disponible para empleo remoto o presencial.",
+    description: "Ingeniero de Sistemas full stack en Bogotá, más de 2 años con Python, Django, FastAPI y React. Abierto a propuestas, remoto o presencial.",
     crumb: "Contratar",
     intro:
       "Soy Miguel Ángel Bonilla Torres, Ingeniero de Sistemas y desarrollador full stack con más de 2 años de experiencia profesional, en Bogotá, Colombia (UTC−5). Hoy soy Development Lead en Coordenadas.co y estoy abierto a propuestas como Full Stack Engineer, remoto o presencial.",
@@ -75,7 +75,7 @@ const TEXT: Record<Locale, Text> = {
   en: {
     title: "Hire a full stack Systems Engineer in Bogotá",
     metaTitle: "Hire a full stack developer in Bogotá",
-    description: "Full stack Systems Engineer in Bogotá with 2+ years in Python, Django, FastAPI and React. Available for remote or on-site roles in Colombia.",
+    description: "Full stack Systems Engineer in Bogotá with 2+ years in Python, Django, FastAPI and React. Open to offers, remote or on-site in Colombia.",
     crumb: "Hire",
     intro:
       "I'm Miguel Ángel Bonilla Torres, a Systems Engineer and full stack developer with 2+ years of professional experience, based in Bogotá, Colombia (UTC−5). I'm currently Development Lead at Coordenadas.co and open to offers as a Full Stack Engineer, remote or on-site.",
