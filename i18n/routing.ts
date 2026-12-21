@@ -24,10 +24,6 @@ export const routing = defineRouting({
       es: "/privacidad",
       en: "/privacy",
     },
-    "/tarjeta": {
-      es: "/tarjeta",
-      en: "/card",
-    },
     "/proyectos": {
       es: "/proyectos",
       en: "/projects",

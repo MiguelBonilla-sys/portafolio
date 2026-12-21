@@ -32,6 +32,9 @@ const nextConfig: NextConfig = {
         { source: `/es/proyectos/${id}`, destination: "/es#proyectos", permanent: true },
         { source: `/en/projects/${id}`, destination: "/en#proyectos", permanent: true },
       ]),
+      // The contact card page was retired; its QR always opened /contact.vcf, which stays
+      { source: "/es/tarjeta", destination: "/es", permanent: true },
+      { source: "/en/card", destination: "/en", permanent: true },
     ];
   },
   async headers() {

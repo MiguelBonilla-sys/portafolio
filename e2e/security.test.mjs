@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-const ROUTES = ["/es", "/en/cv", "/es/blog", "/es/proyectos/bikans", "/en/card"];
+const ROUTES = ["/es", "/en/cv", "/es/blog", "/es/proyectos/bikans", "/en/hire"];
 
 let browser;
 before(async () => {
@@ -24,15 +24,6 @@ test("HTML pages send the four security headers and no hreflang Link header", as
     assert.match(res.headers.get("content-security-policy") ?? "", /default-src 'self'/, path);
     // next-intl's own Link header repeated the HTML hreflang and pointed x-default at "/" (a 307)
     assert.doesNotMatch(res.headers.get("link") ?? "", /hreflang/, `${path}: Link header`);
-  }
-});
-
-test("the card pages are noindex and declare no hreflang alternates", async () => {
-  for (const path of ["/es/tarjeta", "/en/card"]) {
-    const html = await (await fetch(BASE + path)).text();
-    assert.match(html, /<meta name="robots" content="noindex, follow"/, path);
-    // React writes the attribute as hrefLang (ignore case). Only <link> tags count: the navbar's language switch is an <a hrefLang>.
-    assert.doesNotMatch(html, /<link[^>]*hreflang=/i, `${path}: hreflang <link>`);
   }
 });
 

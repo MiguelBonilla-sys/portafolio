@@ -15,9 +15,9 @@ async function head(path) {
   };
 }
 
-test("blog and card titles fit 30 to 60 characters, and the two blog titles differ by language", async () => {
+test("blog titles fit 30 to 60 characters, and the two blog titles differ by language", async () => {
   const titles = {};
-  for (const path of ["/es/blog", "/en/blog", "/es/tarjeta", "/en/card"]) {
+  for (const path of ["/es/blog", "/en/blog"]) {
     titles[path] = (await head(path)).title;
     assert.ok(titles[path].length >= 30 && titles[path].length <= 60, `${path}: "${titles[path]}" is ${titles[path].length}`);
   }
@@ -37,8 +37,6 @@ test("meta descriptions stay within 155 characters on the pages that used to ove
     "/es/proyectos/idn-phishing-detector",
     "/es/proyectos/portafolio-content-engine",
     "/es/proyectos/etl-parcial",
-    "/es/tarjeta",
-    "/en/card",
   ];
   for (const path of paths) {
     const { description } = await head(path);

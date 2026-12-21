@@ -154,32 +154,9 @@ Telegram manda cada archivo como un mensaje aparte. Para que imágenes, Markdown
 - Límites por borrador: 10 archivos, 10 MB por archivo, 90.000 caracteres de texto en total. `/estado` muestra lo que llevas; `/cancelar` lo descarta; si pasan 6 horas sin `listo`, se descarta con aviso.
 - Si algo del material es un mensaje reenviado, todo el texto del borrador se trata como externo (menos confianza en sus afirmaciones).
 
-## 10. Tarjeta de contacto y Wallet (opcional)
+## 10. vCard de contacto
 
-La tarjeta ya funciona sin configurar nada:
-- `https://mangel14.dev/es/tarjeta` (o `/en/card`): tu tarjeta con QR, para mostrarla o compartir el enlace.
-- `https://mangel14.dev/contact.vcf`: el contacto con foto. El QR apunta aquí: quien lo escanee con la cámara lo guarda en un toque, en iPhone o Android.
-
-El botón "Agregar a Google Wallet" aparece solo cuando sus variables están en Vercel y vuelves a desplegar. Apple Wallet no está soportado: firmar pases exige el Apple Developer Program (99 USD/año). En iPhone, el QR de la vCard cumple la misma función. El pase lleva el mismo QR, así que lo muestras desde el Wallet del celular sin abrir el navegador.
-
-### Google Wallet (gratis)
-
-1. [Google Pay & Wallet Console](https://pay.google.com/business/console) → Google Wallet API → crea la cuenta de emisor y copia el **Issuer ID**.
-2. [Google Cloud Console](https://console.cloud.google.com): crea un proyecto, habilita **Google Wallet API**, crea una **cuenta de servicio** y descarga su llave JSON.
-3. En Pay & Wallet Console → **Users**, invita el correo de la cuenta de servicio con rol Developer.
-4. Variables:
-
-   | Variable | Valor |
-   |---|---|
-   | `GOOGLE_WALLET_ISSUER_ID` | el Issuer ID |
-   | `GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL` | `client_email` del JSON |
-   | `GOOGLE_WALLET_PRIVATE_KEY` | `private_key` del JSON, tal cual (con los `\n`) |
-
-5. Redespliega y abre `https://mangel14.dev/api/wallet/google` en Android.
-
-Mientras la cuenta de emisor está en modo demo, solo pueden guardar el pase los correos que agregues como usuarios de prueba en la consola (el tuyo incluido). Para que cualquiera pueda guardarlo: Google Wallet API → **Request publishing access** (Google lo revisa en unos días).
-
-Si cambias la foto o el símbolo: `pnpm wallet-assets` regenera las imágenes de `wallet/` y `public/wallet/`.
+`https://mangel14.dev/contact.vcf` es el contacto con foto; los QR impresos apuntan aquí y quien lo escanee lo guarda en un toque. Si cambias `public/avatar.png`, `pnpm wallet-assets` regenera `wallet/photo.jpg`. La página de tarjeta (`/es/tarjeta`, `/en/card`) y el pase de Google Wallet se retiraron: esas URLs redirigen al home, y las variables `GOOGLE_WALLET_*` de Vercel ya no se usan.
 
 ## Qué hace el cron diario (entre las 8:00 y las 9:00 a. m., hora de Bogotá)
 

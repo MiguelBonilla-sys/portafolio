@@ -31,9 +31,6 @@ export default async function Footer() {
             <Link href="/contratar">{t("hire")}</Link>
           </li>
           <li>
-            <Link href="/tarjeta">{t("card")}</Link>
-          </li>
-          <li>
             <Link href="/privacidad">{t("privacy")}</Link>
           </li>
           {links.map((l) => (

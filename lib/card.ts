@@ -1,7 +1,7 @@
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, PHONE, X_URL } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
-/** Datos de la tarjeta de contacto: vCard, página /tarjeta y pase de Google Wallet. */
+/** Contact data for the vCard served at /contact.vcf (printed QR codes point there). */
 export const CARD = {
   firstName: "Miguel Ángel",
   lastName: "Bonilla Torres",
@@ -12,12 +12,9 @@ export const CARD = {
   email: EMAIL,
   phone: PHONE,
   site: SITE_URL,
-  siteLabel: SITE_URL.replace(/^https?:\/\//, ""),
   linkedin: LINKEDIN_URL,
   github: GITHUB_URL,
   x: X_URL,
-  vcardUrl: `${SITE_URL}/contact.vcf`,
-  colors: { background: "#0a0b10", foreground: "#edeff5", label: "#2ee6ff" },
 } as const;
 
 // RFC 6350 §3.4: escapar \ , ; y saltos de línea en los valores

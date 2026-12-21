@@ -13,7 +13,7 @@ const ROUTES = [
   "/es/blog",
   "/en/cv",
   "/es/privacidad",
-  "/en/card",
+  "/es/contratar",
   "/es/proyectos/bikans",
   "/en/projects/idn-phishing-detector",
   "/es/proyectos/portafolio-content-engine",

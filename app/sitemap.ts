@@ -23,7 +23,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const projectIds = getProjects(routing.defaultLocale).map((p) => p.id);
   const posts = Object.fromEntries(routing.locales.map((locale) => [locale, getPosts(locale)])) as Record<(typeof routing.locales)[number], ReturnType<typeof getPosts>>;
 
-  // /tarjeta queda fuera: es noindex
   return [
     ...entries("/"),
     ...entries("/blog"),

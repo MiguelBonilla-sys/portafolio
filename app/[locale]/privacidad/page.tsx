@@ -26,7 +26,7 @@ mangel14.dev es el portafolio personal de Miguel Bonilla (Bogotá, Colombia), re
 - **Formulario de contacto.** El nombre, el correo y el mensaje que escribas se envían por Resend a mi correo, que llega a mi bandeja a través de Cloudflare. Los uso solo para responderte.
 - **Registros del servidor.** Vercel, donde está alojado el sitio, guarda registros técnicos (dirección IP, fecha y ruta) para operar y proteger el servicio.
 
-La tarjeta de contacto, la vCard y los pases de Apple Wallet y Google Wallet no recogen datos de quien los descarga.
+La vCard de contacto (/contact.vcf) no recoge datos de quien la descarga.
 
 ## Aplicación de LinkedIn
 
@@ -62,7 +62,7 @@ mangel14.dev is the personal portfolio of Miguel Bonilla (Bogotá, Colombia), wh
 - **Contact form.** The name, email and message you write are sent through Resend to my email, which reaches my inbox through Cloudflare. I use them only to reply to you.
 - **Server logs.** Vercel, which hosts the site, keeps technical logs (IP address, date and path) to run and protect the service.
 
-The contact card, the vCard and the Apple Wallet and Google Wallet passes do not collect data from whoever downloads them.
+The contact vCard (/contact.vcf) does not collect data from whoever downloads it.
 
 ## LinkedIn application
 

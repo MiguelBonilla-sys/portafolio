@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { buildVCard } from "@/lib/card";
 
-// Se genera en el build: el QR de la tarjeta y los pases de Wallet apuntan aquí
+// Se genera en el build: los QR impresos apuntan aquí
 export const dynamic = "force-static";
 
 export async function GET() {

@@ -164,7 +164,6 @@
   },
   "footer": {
     "place": "Bogotá, Colombia · © 2026",
-    "card": "Tarjeta de contacto",
     "privacy": "Privacidad",
     "hire": "Contratarme"
   },
@@ -196,18 +195,5 @@
     "gpa": "Promedio",
     "availability": "Disponibilidad",
     "availabilityText": "remoto o presencial · viajes a sedes de clientes · autorizado en Colombia, sin patrocinio de visa"
-  },
-  "card": {
-    "title": "Tarjeta de contacto",
-    "metaTitle": "Tarjeta de contacto digital",
-    "metaDescription": "Contacto de Miguel Ángel Bonilla Torres, Ingeniero de Sistemas y Full Stack en Bogotá: correo, teléfono y enlaces. Guárdalo en tu celular o Wallet.",
-    "save": "Guardar contacto",
-    "google": "Agregar a Google Wallet",
-    "scan": "Escanea el código con la cámara del celular para guardar el contacto.",
-    "qrAlt": "Código QR que abre el contacto de Miguel Bonilla",
-    "email": "Correo",
-    "phone": "Teléfono",
-    "web": "Portafolio",
-    "portfolio": "Ver portafolio"
   }
 }

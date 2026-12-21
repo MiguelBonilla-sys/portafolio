@@ -94,3 +94,16 @@ test("the language switch of a post without a translation leads to the other blo
   assert.equal(target, "/es/blog");
   assert.equal((await fetch(BASE + target)).status, 200);
 });
+
+test("the retired contact card pages redirect to the home, and the vCard the printed QR codes open still works", async () => {
+  for (const [path, home] of [["/es/tarjeta", "/es"], ["/en/card", "/en"]]) {
+    const res = await fetch(BASE + path, { redirect: "manual" });
+    assert.equal(res.status, 308, path);
+    assert.equal(new URL(res.headers.get("location"), BASE).pathname, home, path);
+  }
+  assert.equal((await fetch(BASE + "/api/wallet/google", { redirect: "manual" })).status, 404, "the Wallet pass is gone");
+  const vcf = await fetch(BASE + "/contact.vcf");
+  assert.equal(vcf.status, 200);
+  assert.match(await vcf.text(), /^BEGIN:VCARD/);
+  assert.doesNotMatch((await page("/es")).html, /\/es\/tarjeta/, "nothing links to the card");
+});

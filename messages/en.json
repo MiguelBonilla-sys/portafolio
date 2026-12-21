@@ -164,7 +164,6 @@
   },
   "footer": {
     "place": "Bogotá, Colombia · © 2026",
-    "card": "Contact card",
     "privacy": "Privacy",
     "hire": "Hire me"
   },
@@ -196,18 +195,5 @@
     "gpa": "GPA",
     "availability": "Availability",
     "availabilityText": "remote or on-site · travel to customer sites · work-authorized in Colombia, no visa sponsorship"
-  },
-  "card": {
-    "title": "Contact card",
-    "metaTitle": "Digital contact card",
-    "metaDescription": "Contact details for Miguel Ángel Bonilla Torres, Systems Engineer and Full Stack in Bogotá: email, phone and links. Save it to your phone or Wallet.",
-    "save": "Save contact",
-    "google": "Add to Google Wallet",
-    "scan": "Scan the code with your phone camera to save the contact.",
-    "qrAlt": "QR code that opens Miguel Bonilla's contact",
-    "email": "Email",
-    "phone": "Phone",
-    "web": "Portfolio",
-    "portfolio": "View portfolio"
   }
 }
