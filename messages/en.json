@@ -109,7 +109,7 @@
       "contents": "On this page"
     },
     "ctaTitle": "Interested in this kind of work?",
-    "ctaBody": "I'm looking for remote or on-site work as a Full Stack Engineer. If you'd like to talk about this project or your team, get in touch.",
+    "ctaBody": "I'm open to offers as a Full Stack Engineer, remote or on-site. If you'd like to talk about this project or your team, get in touch.",
     "ctaContact": "Get in touch",
     "ctaCv": "View resume",
     "repoWithheld": "Repository temporarily unlinked; the code is available on request.",
@@ -146,7 +146,7 @@
   },
   "contact": {
     "title": "Let's talk",
-    "intro": "I'm looking for remote or on-site work as a Full Stack Engineer, focused on Python backends, React and AI integrations. I'm also interested in automation projects. Write to me through the form or any of these channels.",
+    "intro": "I'm open to offers as a Full Stack Engineer, remote or on-site, focused on Python backends, React and AI integrations. Write to me through the form or any of these channels.",
     "name": "Name",
     "email": "Email",
     "message": "Message",

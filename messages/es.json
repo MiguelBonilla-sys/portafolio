@@ -109,7 +109,7 @@
       "contents": "En esta página"
     },
     "ctaTitle": "¿Te interesa este tipo de trabajo?",
-    "ctaBody": "Busco trabajo remoto o presencial como Full Stack Engineer. Si quieres hablar de este proyecto o de tu equipo, escríbeme.",
+    "ctaBody": "Estoy abierto a propuestas como Full Stack Engineer, remoto o presencial. Si quieres hablar de este proyecto o de tu equipo, escríbeme.",
     "ctaContact": "Escríbeme",
     "ctaCv": "Ver CV",
     "repoWithheld": "Repositorio no enlazado temporalmente; el código está disponible a pedido.",
@@ -146,7 +146,7 @@
   },
   "contact": {
     "title": "Hablemos",
-    "intro": "Busco trabajo remoto o presencial como Full Stack Engineer, con foco en backend en Python, React e integraciones con IA. También me interesan proyectos de automatización. Escríbeme por el formulario o por cualquiera de estos canales.",
+    "intro": "Estoy abierto a propuestas como Full Stack Engineer, remoto o presencial, con foco en backend en Python, React e integraciones con IA. Escríbeme por el formulario o por cualquiera de estos canales.",
     "name": "Nombre",
     "email": "Email",
     "message": "Mensaje",
