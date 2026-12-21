@@ -36,6 +36,7 @@ test("the CSP blocks nothing the site needs: pages, Google Analytics and the con
     await page.route("**/api/contact", (r) => r.fulfill({ contentType: "application/json", body: "{}" }));
     page.on("console", (m) => /Content Security Policy/i.test(m.text()) && problems.push(m.text().slice(0, 200)));
     await page.addInitScript(() => {
+      localStorage.setItem("cookie-consent", "granted");
       document.addEventListener("securitypolicyviolation", (e) => {
         (window.__csp ??= []).push(`${e.violatedDirective} ${e.blockedURI}`);
       });

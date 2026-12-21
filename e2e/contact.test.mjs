@@ -25,6 +25,8 @@ test("the contact button of a post opens a popup that sends the visitor's email,
     });
     // Google Tag Manager still loads on interaction; block it so test leads never reach GA
     await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
+    // A visitor who accepted cookies: only then does a delivered message reach GA
+    await page.addInitScript(() => localStorage.setItem("cookie-consent", "granted"));
     await page.goto(BASE + path, { waitUntil: "load" });
     assert.equal(await page.locator("dialog form").count(), 0, "the form is not in the page until asked for");
 

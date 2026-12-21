@@ -165,7 +165,8 @@
   "footer": {
     "place": "Bogotá, Colombia · © 2026",
     "privacy": "Privacy",
-    "hire": "Hire me"
+    "hire": "Hire me",
+    "cookies": "Cookies"
   },
   "notFound": {
     "title": "Page not found",
@@ -195,5 +196,12 @@
     "gpa": "GPA",
     "availability": "Availability",
     "availabilityText": "remote or on-site · travel to customer sites · work-authorized in Colombia, no visa sponsorship"
+  },
+  "consent": {
+    "label": "Cookies",
+    "text": "I use Google Analytics cookies, with Google Signals, to see what gets read on this site. They only turn on if you accept.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "privacy": "Privacy policy"
   }
 }

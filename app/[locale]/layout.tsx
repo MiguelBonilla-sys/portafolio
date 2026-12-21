@@ -80,7 +80,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "nav" });
-  const { nav, promo } = await getMessages();
+  const { nav, promo, consent } = await getMessages();
   // Posts with no version in the other language: their language switch goes to the other blog instead of a 404
   const otherLocale = routing.locales.find((l) => l !== locale) ?? routing.defaultLocale;
   const untranslated = getPosts(locale).filter((p) => !getPost(otherLocale, p.slug)).map((p) => p.slug);
@@ -92,7 +92,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <ThemeScript />
       </head>
       <body className={`${shoulders.variable} ${atkinson.variable} ${mono.variable}`}>
-        <GoogleAnalytics />
         <Analytics />
         {/* messages={null}: los componentes cliente reciben sus textos por props; el provider solo da el idioma a Link */}
         <NextIntlClientProvider messages={null}>
@@ -102,6 +101,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             <Navbar messages={nav} untranslated={untranslated} />
             <main id="contenido">{children}</main>
             <Footer />
+            <GoogleAnalytics text={consent} />
             <QuadShipPromo messages={promo} />
         </NextIntlClientProvider>
       </body>

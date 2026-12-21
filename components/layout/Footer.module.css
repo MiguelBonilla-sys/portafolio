@@ -49,7 +49,8 @@
   list-style: none;
 }
 
-.links a {
+.links a,
+.linkButton {
   display: inline-block;
   padding: 0.7rem 0;
   font-family: var(--font-data);
@@ -58,7 +59,14 @@
   text-decoration: none;
 }
 
-.links a:hover {
+.linkButton {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.links a:hover,
+.linkButton:hover {
   color: var(--blue);
   text-decoration: underline;
 }

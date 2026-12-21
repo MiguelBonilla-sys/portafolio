@@ -165,7 +165,8 @@
   "footer": {
     "place": "Bogotá, Colombia · © 2026",
     "privacy": "Privacidad",
-    "hire": "Contratarme"
+    "hire": "Contratarme",
+    "cookies": "Cookies"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -195,5 +196,12 @@
     "gpa": "Promedio",
     "availability": "Disponibilidad",
     "availabilityText": "remoto o presencial · viajes a sedes de clientes · autorizado en Colombia, sin patrocinio de visa"
+  },
+  "consent": {
+    "label": "Cookies",
+    "text": "Uso cookies de Google Analytics, con Google Signals, para saber qué se lee en el sitio. Solo se activan si las aceptas.",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "privacy": "Política de privacidad"
   }
 }
