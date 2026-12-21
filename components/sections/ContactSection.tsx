@@ -11,6 +11,7 @@ import styles from "./ContactSection.module.css";
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
+    clarity?: (...args: unknown[]) => void;
   }
 }
 
@@ -165,7 +166,8 @@ export function ContactForm({ messages, idPrefix = "contact", webmcp = false }: 
   return (
     <>
       {webmcp && <PrepareContactTool formRef={formRef} status={status} setErrors={setErrors} t={t} />}
-      <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
+      {/* data-clarity-mask: Microsoft Clarity never records what is typed here (the privacy policy promises it) */}
+      <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate data-clarity-mask="true">
         <input type="checkbox" name="botcheck" className={styles.honeypot} tabIndex={-1} aria-hidden="true" />
   
         <div className={styles.group}>

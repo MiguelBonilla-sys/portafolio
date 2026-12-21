@@ -199,7 +199,7 @@
   },
   "consent": {
     "label": "Cookies",
-    "text": "I use Google Analytics cookies, with Google Signals, to see what gets read on this site. They only turn on if you accept.",
+    "text": "I use Google Analytics (with Google Signals) and Microsoft Clarity cookies to see what gets read and how the site is used. They only turn on if you accept.",
     "accept": "Accept",
     "decline": "Decline",
     "privacy": "Privacy policy"

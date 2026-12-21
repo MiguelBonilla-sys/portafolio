@@ -6,14 +6,15 @@
 // sites, no <base> hijacking, and connections only to the hosts the site actually calls.
 const DIRECTIVES: Record<string, string> = {
   "default-src": "'self'",
-  "script-src": "'self' 'unsafe-inline' https://www.googletagmanager.com",
+  "script-src": "'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms",
   "style-src": "'self' 'unsafe-inline'",
+  // Microsoft Clarity's hosts come from learn.microsoft.com/clarity/setup-and-installation/clarity-csp
   // GA4 with Google Signals also hits google.com and the visitor's country domain (Colombia, where most visits come from)
   "img-src":
-    "'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.co",
+    "'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.co https://www.clarity.ms https://*.clarity.ms https://c.bing.com",
   "font-src": "'self'",
   "connect-src":
-    "'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.co",
+    "'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.co https://www.clarity.ms https://*.clarity.ms https://c.bing.com",
   // The click-to-load LinkedIn video player (components/blog/LinkedInVideo.tsx) is the only frame the site opens.
   "frame-src": "https://www.linkedin.com",
   "frame-ancestors": "'self'",

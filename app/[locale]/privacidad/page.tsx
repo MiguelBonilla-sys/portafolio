@@ -22,6 +22,7 @@ mangel14.dev es el portafolio personal de Miguel Bonilla (Bogotá, Colombia), re
 ## Qué datos se recogen
 
 - **Analítica.** Google Analytics 4 registra las páginas visitadas, el país aproximado, el dispositivo y el navegador, con cookies de Google. Solo se activa si aceptas las cookies en el aviso del sitio, y puedes cambiar tu respuesta cuando quieras con el enlace «Cookies» del pie de página. Lo uso para saber qué se lee. Con Google Signals también recibe datos agregados de edad, sexo e intereses de quienes tienen la sesión iniciada en Google y lo permiten en su cuenta; puedes desactivarlo en [Mi Centro de Anuncios](https://myadcenter.google.com/).
+- **Mapas de calor y grabaciones.** Microsoft Clarity registra clics, desplazamiento y movimientos del puntero, y graba sesiones para ver dónde se traba la navegación. Oculta lo que escribes en los formularios. Usa cookies de Microsoft y se activa con el mismo aviso que la analítica; si rechazas o retiras el consentimiento, no carga y se borran sus cookies.
 - **Vercel Web Analytics.** Cuenta visitas y páginas vistas con datos anónimos (página, referente, país, dispositivo y navegador). No usa cookies: identifica la visita con un hash de la petición.
 - **Formulario de contacto.** El nombre, el correo y el mensaje que escribas se envían por Resend a mi correo, que llega a mi bandeja a través de Cloudflare. Los uso solo para responderte.
 - **Registros del servidor.** Vercel, donde está alojado el sitio, guarda registros técnicos (dirección IP, fecha y ruta) para operar y proteger el servicio.
@@ -58,6 +59,7 @@ mangel14.dev is the personal portfolio of Miguel Bonilla (Bogotá, Colombia), wh
 ## What data is collected
 
 - **Analytics.** Google Analytics 4 records the pages visited, approximate country, device and browser, using Google cookies. It only turns on if you accept cookies in the site's notice, and you can change your answer at any time with the "Cookies" link in the footer. I use it to see what gets read. With Google Signals it also receives aggregated age, gender and interest data about people signed in to Google who allow it in their account; you can turn this off in [My Ad Center](https://myadcenter.google.com/).
+- **Heatmaps and recordings.** Microsoft Clarity records clicks, scrolling and pointer movement, and records sessions to see where browsing gets stuck. It hides what you type in forms. It uses Microsoft cookies and turns on with the same notice as analytics; if you decline or withdraw consent, it does not load and its cookies are removed.
 - **Vercel Web Analytics.** Counts visits and page views with anonymized data (page, referrer, country, device and browser). It does not use cookies: it identifies the visit with a hash of the request.
 - **Contact form.** The name, email and message you write are sent through Resend to my email, which reaches my inbox through Cloudflare. I use them only to reply to you.
 - **Server logs.** Vercel, which hosts the site, keeps technical logs (IP address, date and path) to run and protect the service.

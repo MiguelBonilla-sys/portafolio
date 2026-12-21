@@ -12,6 +12,8 @@ import styles from "./CookieConsent.module.css";
 // TBT window (desktop 100 -> 91), so for a returning visitor who already accepted it loads on the first
 // interaction, or after 8 s for someone who only reads.
 const GTM_ID = "GTM-W65LKJNN";
+// Microsoft Clarity (heatmaps and session recordings) loads under the same consent as GTM
+const CLARITY_ID = "zwatvtqsp9";
 const INTERACTIONS = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
 const FALLBACK_MS = 8000;
 const KEY = "cookie-consent";
@@ -53,15 +55,24 @@ function loadGtm() {
   const gtm = document.createElement("script");
   gtm.async = true;
   gtm.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
-  document.head.append(init, gtm);
+  // Clarity's own bootstrap: queues calls until clarity.ms/tag loads, and is told consent was given
+  const clarity = document.createElement("script");
+  clarity.textContent = `
+    (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(CLARITY_ID)});
+    window.clarity('consentv2', { ad_Storage: 'granted', analytics_Storage: 'granted' });
+  `;
+  document.head.append(init, gtm, clarity);
 }
 
 /** Withdrawing consent: stop the tag and remove the cookies it already set. */
 function revoke() {
   window.gtag?.("consent", "update", consent("denied"));
+  window.clarity?.("consentv2", { ad_Storage: "denied", analytics_Storage: "denied" });
   const domain = location.hostname.replace(/^www\./, "");
   for (const name of document.cookie.split("; ").map((c) => c.split("=")[0])) {
-    if (!/^_ga/.test(name)) continue;
+    if (!/^(_ga|_clck|_clsk)/.test(name)) continue;
     for (const d of ["", `; domain=.${domain}`]) document.cookie = `${name}=; Max-Age=0; path=/${d}`;
   }
 }

@@ -41,6 +41,16 @@ test("the production CSP lets GA4 with Google Signals send its hits to Google's 
   }
 });
 
+test("the production CSP lets Microsoft Clarity load its tag and send its data", () => {
+  const csp = find(securityHeaders(true), "Content-Security-Policy") ?? "";
+  const hosts = (name: string) => (csp.split("; ").find((d) => d.startsWith(`${name} `)) ?? "").split(" ");
+  // The tag comes from www.clarity.ms and then a lettered *.clarity.ms host; uploads also reach c.bing.com
+  for (const host of ["https://www.clarity.ms", "https://*.clarity.ms"]) assert.ok(hosts("script-src").includes(host), `script-src ${host}`);
+  for (const name of ["connect-src", "img-src"]) {
+    for (const host of ["https://www.clarity.ms", "https://*.clarity.ms", "https://c.bing.com"]) assert.ok(hosts(name).includes(host), `${name} ${host}`);
+  }
+});
+
 test("preview deployments allow the Vercel toolbar, and production never does", () => {
   const prod = find(securityHeaders(true), "Content-Security-Policy") ?? "";
   const preview = find(securityHeaders(true, true), "Content-Security-Policy") ?? "";

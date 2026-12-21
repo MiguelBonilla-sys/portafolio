@@ -199,7 +199,7 @@
   },
   "consent": {
     "label": "Cookies",
-    "text": "Uso cookies de Google Analytics, con Google Signals, para saber qué se lee en el sitio. Solo se activan si las aceptas.",
+    "text": "Uso cookies de Google Analytics (con Google Signals) y de Microsoft Clarity para saber qué se lee y cómo se usa el sitio. Solo se activan si las aceptas.",
     "accept": "Aceptar",
     "decline": "Rechazar",
     "privacy": "Política de privacidad"

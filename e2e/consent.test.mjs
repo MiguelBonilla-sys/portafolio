@@ -11,7 +11,7 @@ before(async () => {
 });
 after(() => browser?.close());
 
-/** A page whose GTM requests are counted and stubbed, so no test hit reaches Google. */
+/** A page whose GTM and Clarity requests are counted and stubbed, so no test hit reaches Google or Microsoft. */
 async function open(path, context) {
   const page = await context.newPage();
   const gtm = [];
@@ -19,8 +19,13 @@ async function open(path, context) {
     gtm.push(r.request().url());
     return r.fulfill({ contentType: "text/javascript", body: "" });
   });
+  const clarity = [];
+  await page.route("https://www.clarity.ms/**", (r) => {
+    clarity.push(r.request().url());
+    return r.fulfill({ contentType: "text/javascript", body: "" });
+  });
   await page.goto(BASE + path, { waitUntil: "load" });
-  return { page, gtm };
+  return { page, gtm, clarity };
 }
 
 const interact = async (page) => {
@@ -31,7 +36,7 @@ const interact = async (page) => {
 
 test("nothing from Google loads until the visitor answers, and declining keeps it that way", async () => {
   const context = await browser.newContext();
-  const { page, gtm } = await open("/es", context);
+  const { page, gtm, clarity } = await open("/es", context);
   const banner = page.getByRole("region", { name: "Cookies" });
   await banner.waitFor();
   await interact(page);
@@ -39,6 +44,7 @@ test("nothing from Google loads until the visitor answers, and declining keeps i
   await banner.getByRole("button", { name: "Rechazar" }).click();
   await interact(page);
   assert.equal(gtm.length, 0, "no GTM after declining");
+  assert.equal(clarity.length, 0, "no Clarity after declining");
   assert.equal(await banner.count(), 0, "the banner closes");
   const again = await open("/es/blog", context);
   await interact(again.page);
@@ -47,14 +53,17 @@ test("nothing from Google loads until the visitor answers, and declining keeps i
   await context.close();
 });
 
-test("accepting loads Google Tag Manager with consent granted, and the footer link reopens the choice", async () => {
+test("accepting loads Google Tag Manager and Clarity with consent granted, and the footer link reopens the choice", async () => {
   const context = await browser.newContext();
-  const { page, gtm } = await open("/en", context);
+  const { page, gtm, clarity } = await open("/en", context);
   await page.getByRole("region", { name: "Cookies" }).getByRole("button", { name: "Accept" }).click();
   await page.waitForTimeout(400);
   assert.equal(gtm.length, 1, "GTM loads once");
   const consent = await page.evaluate(() => (window.dataLayer ?? []).map((e) => Array.from(e)).find((e) => e[0] === "consent"));
   assert.equal(consent?.[2]?.analytics_storage, "granted");
+  assert.equal(clarity.length, 1, "Clarity loads once");
+  const clarityConsent = await page.evaluate(() => (window.clarity?.q ?? []).map((a) => Array.from(a)).find((a) => a[0] === "consentv2"));
+  assert.equal(clarityConsent?.[1]?.analytics_Storage, "granted", "Clarity is told consent was given");
   await page.getByRole("button", { name: "Cookies" }).click();
   assert.equal(await page.getByRole("region", { name: "Cookies" }).count(), 1, "the footer reopens the banner");
   await context.close();
