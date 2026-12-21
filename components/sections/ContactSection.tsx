@@ -22,7 +22,8 @@ type FieldErrors = Partial<Record<Field, string>>;
 const contactItems = [
   { label: "Email", href: `mailto:${EMAIL}`, value: EMAIL },
   { label: "LinkedIn", href: LINKEDIN_URL, value: "in/miguel-bonilla-sys" },
-  { label: "Upwork", href: UPWORK_URL, value: "~017e4436a4d034717b" },
+  // Upwork profiles have no readable handle, only an id: show the profile name instead
+  { label: "Upwork", href: UPWORK_URL, value: "Miguel Bonilla" },
   { label: "GitHub", href: GITHUB_URL, value: "MiguelBonilla-sys" },
   { label: "X", href: X_URL, value: "@_mangel14_" },
 ];
