@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "@/i18n/navigation";
+import { linkEvent } from "@/lib/analytics";
 import styles from "./CookieConsent.module.css";
 
 // Google Tag Manager carries the GA4 tag (G-DY947QS2LL) and any other tag configured there, so the site loads
@@ -90,6 +91,20 @@ export default function GoogleAnalytics({ text }: { text: Text }) {
     const reopen = () => setReopened(true);
     window.addEventListener(OPEN_EVENT, reopen);
     return () => window.removeEventListener(OPEN_EVENT, reopen);
+  }, []);
+
+  // Both globals exist only once the visitor accepted, so nothing is recorded without consent
+  useEffect(() => {
+    const track = (e: MouseEvent) => {
+      const href = (e.target as Element).closest("a")?.getAttribute("href");
+      const name = href && linkEvent(href);
+      if (!name) return;
+      window.clarity?.("event", name);
+      // GA4 enhanced measurement already records file downloads and outbound clicks, but not mailto
+      if (name === "email_click") window.gtag?.("event", name);
+    };
+    document.addEventListener("click", track);
+    return () => document.removeEventListener("click", track);
   }, []);
 
   useEffect(() => {
