@@ -22,6 +22,16 @@ Antes de pegar: cada cifra tiene que ser una que puedas defender en una entrevis
 | Lista de configuración sin foto, URL personalizada ni skills completas | Foto, URL, hasta 50 skills y contacto revisados en la configuración | Son los puntos que las skills públicas revisadas piden; cambios de bajo costo |
 | Sin revisión de visibilidad en buscadores de IA | Checklist de 8 puntos con el estado actual del perfil | Una de las skills revisadas lo usa como auditoría final |
 
+## En vivo en LinkedIn (2026-12-21)
+
+Esto es lo que hoy muestra el perfil. Las variantes de abajo quedan como borradores.
+
+- Titular: `Ingeniero de Sistemas (Systems Engineer) · Development Lead & Full Stack Developer | Python (Django, FastAPI), React/Next.js, PostgreSQL | Docker & Linux | LLM & RAG | Bogotá · Remote or on-site`
+- About: abre con `Ingeniero de Sistemas y desarrollador full stack en Bogotá, con más de 2 años de experiencia.` y sigue en inglés.
+- Educación, campo de estudio: `Ingeniería de Sistemas (Systems Engineering)`.
+- Idiomas: Español (nativo) e Inglés (Elementary).
+- Pendiente: la descripción de Development Lead espera la entrega de ARM/Hermes.
+
 ## Headline (máx. 220 caracteres)
 
 El límite de 220 caracteres lo confirma el blog de talento de LinkedIn. No usar el corte de 60 caracteres en móvil que citan algunos artículos: no encontramos esa regla en una fuente oficial.
