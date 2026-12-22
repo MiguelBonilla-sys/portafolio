@@ -33,6 +33,7 @@ test("the CSP blocks nothing the site needs: pages, Google Analytics and the con
     const problems = [];
     // Stub Google's answer: only the browser's CSP decision matters here
     await page.route("https://www.googletagmanager.com/**", (r) => r.fulfill({ contentType: "text/javascript", body: "window.__gtagLoaded = true;" }));
+    await page.route("https://www.clarity.ms/**", (r) => r.fulfill({ contentType: "text/javascript", body: "" }));
     await page.route("**/api/contact", (r) => r.fulfill({ contentType: "application/json", body: "{}" }));
     page.on("console", (m) => /Content Security Policy/i.test(m.text()) && problems.push(m.text().slice(0, 200)));
     await page.addInitScript(() => {

@@ -23,8 +23,8 @@ test("the contact button of a post opens a popup that sends the visitor's email,
       sent.push(route.request().postDataJSON());
       return route.fulfill({ contentType: "application/json", body: '{"ok":true}' });
     });
-    // Google Tag Manager still loads on interaction; block it so test leads never reach GA
-    await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
+    // The tags still load on interaction; block them so test visits and leads never reach GA or Clarity
+    await page.route(/googletagmanager\.com|google-analytics\.com|clarity\.ms/, (route) => route.abort());
     // A visitor who accepted cookies: only then does a delivered message reach GA
     await page.addInitScript(() => localStorage.setItem("cookie-consent", "granted"));
     await page.goto(BASE + path, { waitUntil: "load" });
