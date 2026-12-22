@@ -144,3 +144,8 @@ test("the blog post author carries the same profile links as the home Person", (
   const post = jsonld.slice(jsonld.indexOf("export function blogPostingSchema"));
   assert.match(post.slice(0, post.indexOf("citation:")), /sameAs: \[GITHUB_URL, LINKEDIN_URL, X_URL\]/);
 });
+
+// The project social cards only exist under the internal /proyectos/ route: /en/projects/<id>/opengraph-image is a 404.
+test("hire page loads project images from the internal route", () => {
+  assert.match(read("app/[locale]/contratar/page.tsx"), /src=\{`\/\$\{locale\}\/proyectos\/\$\{p\.id\}\/opengraph-image`\}/);
+});

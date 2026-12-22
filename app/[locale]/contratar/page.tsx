@@ -207,7 +207,7 @@ export default async function HirePage({ params }: PageProps<"/[locale]/contrata
             <li key={p.id}>
               <Link href={{ pathname: "/proyectos/[id]", params: { id: p.id } }} className={styles.case}>
                 {/* The project's own social card: real artwork, already sized 1200×630 */}
-                <Image src={`/${locale}/${locale === "es" ? "proyectos" : "projects"}/${p.id}/opengraph-image`} alt="" width={1200} height={630} sizes="(max-width: 700px) 100vw, 420px" unoptimized className={styles.caseImg} />
+                <Image src={`/${locale}/proyectos/${p.id}/opengraph-image`} alt="" width={1200} height={630} sizes="(max-width: 700px) 100vw, 420px" unoptimized className={styles.caseImg} />
                 <span className={styles.caseBody}>
                   <span className={styles.caseName}>{p.name}</span>
                   <span className={styles.caseText}>{p.text}</span>
