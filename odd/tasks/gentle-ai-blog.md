@@ -29,3 +29,4 @@ Objective: a technical blog post (ES + EN) on how Miguel works with gentle-ai, E
 - L3 (2026-12-20) Miguel reported the runtime error "Too big: expected string to have <=170 characters → at description"; descriptions shortened to 141/146 chars. Prose forced a 1200/630 aspect on every img; SVG diagrams now opt out.
 - L4 (2026-12-20) Miguel: "apruebo las frases de Quax". Also asked "ahora solo falta el espacio donde va estar el video": linkedin-video block added with [DATO?] urn/url until the video is posted.
 - L5 (2026-12-20) Miguel: "si, agendalo para el 28 tanto aca como mi calendario". Added to content/blog-schedule.json (2026-12-28) and a Google Calendar event 2026-12-28 09:00 Bogotá. The scheduler reads main on GitHub and refuses to publish while [DATO?] remains.
+- L6 (2026-12-22) app.bikans.co has no DNS record; both posts now link https://app.bikans.com (S5 quote kept verbatim). Miguel: "sí, cámbialo a .com y súbelo".
