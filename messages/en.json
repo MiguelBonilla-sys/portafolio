@@ -18,7 +18,7 @@
     "close": "Close",
     "theme": "Toggle light and dark theme",
     "switchLang": "ES",
-    "switchLangLabel": "Leer esta página en español",
+    "switchLangLabel": "ES: Leer esta página en español",
     "cv": "Resume"
   },
   "hero": {
@@ -76,9 +76,8 @@
     "back": "Back to projects",
     "language": "Language",
     "otherProjects": "Other projects",
-    "otherTitle": "Other projects",
-    "otherMetaTitle": "Software projects: prototypes and courses",
-    "otherLede": "Course projects, prototypes and work without public code. Each one shows its status. The main ones are on the home page.",
+    "allMetaTitle": "Software projects: Python, React and Rust",
+    "allLede": "Payroll and tax withholding, a PaaS in Rust, phishing detection and more. Each project shows its status and stack.",
     "readCase": "Read the case study",
     "solves": "What it does",
     "titleWithStack": "{title} in {stack}",
@@ -113,8 +112,8 @@
     "ctaContact": "Get in touch",
     "ctaCv": "View resume",
     "repoWithheld": "Repository temporarily unlinked; the code is available on request.",
-    "seeOthers": "{count, plural, one {See the other project} other {See the other # projects}}",
-    "backHome": "Back to the main projects"
+    "seeAll": "See all projects",
+    "backHome": "Back to home"
   },
   "blog": {
     "title": "Blog",

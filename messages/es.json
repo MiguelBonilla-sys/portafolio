@@ -18,7 +18,7 @@
     "close": "Cerrar",
     "theme": "Cambiar entre tema claro y oscuro",
     "switchLang": "EN",
-    "switchLangLabel": "Read this page in English",
+    "switchLangLabel": "EN: Read this page in English",
     "cv": "CV"
   },
   "hero": {
@@ -76,9 +76,8 @@
     "back": "Volver a proyectos",
     "language": "Lenguaje",
     "otherProjects": "Otros proyectos",
-    "otherTitle": "Otros proyectos",
-    "otherMetaTitle": "Proyectos de software: prototipos y cursos",
-    "otherLede": "Proyectos de curso, prototipos y trabajos sin código público. Cada uno indica su estado. Los principales están en la portada.",
+    "allMetaTitle": "Proyectos de software: Python, React y Rust",
+    "allLede": "Nómina y retención, un PaaS en Rust, detección de phishing y más. Cada proyecto indica su estado y su stack.",
     "readCase": "Leer el caso de estudio",
     "solves": "Qué hace",
     "titleWithStack": "{title} en {stack}",
@@ -113,8 +112,8 @@
     "ctaContact": "Escríbeme",
     "ctaCv": "Ver CV",
     "repoWithheld": "Repositorio no enlazado temporalmente; el código está disponible a pedido.",
-    "seeOthers": "{count, plural, one {Ver el otro proyecto} other {Ver los otros # proyectos}}",
-    "backHome": "Volver a los proyectos principales"
+    "seeAll": "Ver todos los proyectos",
+    "backHome": "Volver al inicio"
   },
   "blog": {
     "title": "Blog",

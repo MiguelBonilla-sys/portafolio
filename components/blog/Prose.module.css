@@ -99,7 +99,8 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1200 / 630;
+  /* The image's own ratio once known; 1200x630 only reserves the space while it loads */
+  aspect-ratio: auto 1200 / 630;
   border: var(--border);
   box-shadow: var(--shadow);
 }

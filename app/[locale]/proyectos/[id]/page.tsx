@@ -67,23 +67,15 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proye
           projectSchema(locale, project),
           breadcrumbSchema([
             { name: "Miguel Bonilla", url: absoluteUrl(locale, "/") },
-            project.featured
-              ? { name: t("title"), url: `${absoluteUrl(locale, "/")}#proyectos` }
-              : { name: t("otherTitle"), url: absoluteUrl(locale, "/proyectos") },
+            { name: t("title"), url: absoluteUrl(locale, "/proyectos") },
             { name: project.title, url: absoluteUrl(locale, href) },
           ]),
         ]}
       />
       <nav aria-label="Breadcrumb">
-        {project.featured ? (
-          <Link href={{ pathname: "/", hash: "proyectos" }} className={`data ${styles.back}`}>
-            ← {t("back")}
-          </Link>
-        ) : (
-          <Link href="/proyectos" className={`data ${styles.back}`}>
-            ← {t("otherTitle")}
-          </Link>
-        )}
+        <Link href="/proyectos" className={`data ${styles.back}`}>
+          ← {t("back")}
+        </Link>
       </nav>
 
       <header className={styles.header}>

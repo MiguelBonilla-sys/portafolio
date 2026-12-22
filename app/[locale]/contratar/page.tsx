@@ -6,7 +6,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { EMAIL } from "@/lib/content";
-import { breadcrumbSchema, faqSchema } from "@/lib/jsonld";
+import { breadcrumbSchema, faqSchema, personSchema } from "@/lib/jsonld";
 import { absoluteUrl, alternatesFor, socialFor } from "@/lib/site";
 import styles from "./hire.module.css";
 
@@ -144,6 +144,7 @@ export default async function HirePage({ params }: PageProps<"/[locale]/contrata
       {/* The FAQ below is rendered from the same list as its FAQPage, so the two cannot drift apart */}
       <JsonLd
         data={[
+          personSchema(locale),
           faqSchema(text.faq),
           breadcrumbSchema([
             { name: "Miguel Bonilla", url: absoluteUrl(locale, "/") },

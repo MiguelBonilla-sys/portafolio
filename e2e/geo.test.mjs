@@ -43,8 +43,8 @@ test("titles name the role and city where they are true, with no language tags",
   assert.equal((await page("/en")).title, "Full Stack Systems Engineer in Bogotá | Miguel Bonilla");
   assert.equal((await page("/es/cv")).title, "Hoja de vida de Miguel Bonilla, Ingeniero de Sistemas");
   assert.equal((await page("/en/cv")).title, "Miguel Bonilla's resume: Systems Engineer, Full Stack");
-  assert.equal((await page("/es/proyectos")).title, "Proyectos de software: prototipos y cursos | Miguel Bonilla");
-  assert.equal((await page("/en/projects")).title, "Software projects: prototypes and courses | Miguel Bonilla");
+  assert.equal((await page("/es/proyectos")).title, "Proyectos de software: Python, React y Rust | Miguel Bonilla");
+  assert.equal((await page("/en/projects")).title, "Software projects: Python, React and Rust | Miguel Bonilla");
   for (const path of ["/es/proyectos/api-auth-hackaton", "/en/projects/api-auth-hackaton"]) {
     const { title } = await page(path);
     assert.doesNotMatch(title, /\((ES|EN)\)/, `${path}: "${title}"`);
@@ -78,6 +78,7 @@ test("the hire page answers profession, experience, city and work mode first, wi
     for (const w of words) assert.ok(firstParagraph.includes(w), `${path}: first paragraph names "${w}"`);
     const faq = blocks.find((b) => b["@type"] === "FAQPage");
     assert.ok(faq?.mainEntity.length >= 4, `${path}: FAQPage`);
+    assert.ok(blocks.some((b) => b["@type"] === "Person"), `${path}: Person`);
     for (const q of faq.mainEntity) assert.ok(decode(html).includes(q.name), `${path}: visible question "${q.name}"`);
   }
   const sitemap = await (await fetch(BASE + "/sitemap.xml")).text();

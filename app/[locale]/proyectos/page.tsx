@@ -7,7 +7,7 @@ import { ArrowIcon, GithubIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getProjects, GITHUB_URL } from "@/lib/content";
-import { breadcrumbSchema } from "@/lib/jsonld";
+import { breadcrumbSchema, projectListSchema } from "@/lib/jsonld";
 import { absoluteUrl, alternatesFor, socialFor } from "@/lib/site";
 import styles from "@/components/sections/ProjectsSection.module.css";
 
@@ -15,32 +15,35 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/proyecto
   const { locale } = (await params) as { locale: Locale };
   const t = await getTranslations({ locale, namespace: "projects" });
   return {
-    title: t("otherMetaTitle"),
-    description: t("otherLede"),
+    title: t("allMetaTitle"),
+    description: t("allLede"),
     alternates: alternatesFor(locale, "/proyectos"),
-    ...socialFor(locale, "/proyectos", { title: t("otherMetaTitle"), description: t("otherLede") }),
+    ...socialFor(locale, "/proyectos", { title: t("allMetaTitle"), description: t("allLede") }),
   };
 }
 
-/** Los proyectos que no son principales: cursos, prototipos y trabajos sin código público */
-export default async function OtherProjects({ params }: PageProps<"/[locale]/proyectos">) {
+/** Todos los proyectos publicados; la portada muestra solo los principales */
+export default async function AllProjects({ params }: PageProps<"/[locale]/proyectos">) {
   const { locale } = (await params) as { locale: Locale };
   setRequestLocale(locale);
   const t = await getTranslations("projects");
-  const others = getProjects(locale).filter((p) => !p.featured);
+  const projects = getProjects(locale);
 
   return (
-    <section className={styles.section} aria-labelledby="otros-proyectos-title">
+    <section className={styles.section} aria-labelledby="proyectos-title">
       <JsonLd
-        data={breadcrumbSchema([
-          { name: "Miguel Bonilla", url: absoluteUrl(locale, "/") },
-          { name: t("otherTitle"), url: absoluteUrl(locale, "/proyectos") },
-        ])}
+        data={[
+          projectListSchema(locale, projects),
+          breadcrumbSchema([
+            { name: "Miguel Bonilla", url: absoluteUrl(locale, "/") },
+            { name: t("title"), url: absoluteUrl(locale, "/proyectos") },
+          ]),
+        ]}
       />
       <div className="shell">
-        <SectionHeader as="h1" id="otros-proyectos-title" title={t("otherTitle")} lede={t("otherLede")} />
+        <SectionHeader as="h1" id="proyectos-title" title={t("title")} lede={t("allLede")} />
         <ul className={styles.list}>
-          {others.map((project) => (
+          {projects.map((project) => (
             <li key={project.id}>
               <ProjectCard project={project} variant="compact" />
             </li>

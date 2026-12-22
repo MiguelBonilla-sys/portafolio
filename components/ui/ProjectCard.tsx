@@ -20,7 +20,6 @@ export default async function ProjectCard({ project, variant = "featured" }: Pro
   const compact = variant === "compact";
   const tags = project.tags.slice(0, VISIBLE_TAGS);
   const hasLinks = !compact && (project.links.repo || project.links.demo);
-  // En el archivo, los proyectos cuelgan del h3 "Otros proyectos"
   // compact solo se usa en /proyectos, bajo el h1 de la página
   const Heading = compact ? "h2" : "h3";
 

@@ -113,22 +113,25 @@ test("los destacados muestran el caso de estudio y los demás no tienen seccione
   await other.page.close();
 });
 
-test("la portada muestra solo los principales y los demás viven en /proyectos", async () => {
+test("la portada muestra solo los principales y /proyectos los lista todos", async () => {
   const { page } = await open("/es");
   const section = page.locator("#proyectos");
   assert.equal(await section.locator('a[href="/es/proyectos/bikans"]').count() > 0, true, "Bikans en la portada");
   assert.equal(await section.locator('a[href="/es/proyectos/etl-parcial"]').count(), 0, "un proyecto secundario en la portada");
-  await section.getByRole("link", { name: /Ver (el otro proyecto|los otros \d+ proyectos)/ }).click();
+  await section.getByRole("link", { name: "Ver todos los proyectos" }).click();
   await page.waitForURL(`${BASE}/es/proyectos`);
-  assert.equal(await page.getByRole("heading", { level: 1, name: "Otros proyectos" }).count(), 1);
-  assert.ok(await page.locator('a[href="/es/proyectos/etl-parcial"]').count(), "ETL en Otros proyectos");
-  assert.equal(await page.locator('a[href="/es/proyectos/bikans"]').count(), 0, "un principal repetido en Otros proyectos");
+  assert.equal(await page.getByRole("heading", { level: 1, name: "Proyectos" }).count(), 1);
+  for (const id of ["bikans", "etl-parcial", "idn-phishing-detector"]) {
+    assert.ok(await page.locator(`a[href="/es/proyectos/${id}"]`).count(), `${id} en /proyectos`);
+  }
   await page.close();
 
-  const other = await open("/es/proyectos/etl-parcial");
-  await other.page.getByRole("link", { name: "← Otros proyectos" }).click();
-  await other.page.waitForURL(`${BASE}/es/proyectos`);
-  await other.page.close();
+  for (const id of ["bikans", "etl-parcial"]) {
+    const project = await open(`/es/proyectos/${id}`);
+    await project.page.getByRole("link", { name: "← Volver a proyectos" }).click();
+    await project.page.waitForURL(`${BASE}/es/proyectos`);
+    await project.page.close();
+  }
 });
 
 test("el 404 responde 404 y no se indexa, también después de hidratar", async () => {

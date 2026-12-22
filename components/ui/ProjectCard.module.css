@@ -25,6 +25,11 @@
   gap: 0.5rem;
 }
 
+/* A long status label wraps inside its column instead of running into the title */
+.meta > span {
+  white-space: normal;
+}
+
 .context {
   flex-basis: 100%;
   font-family: var(--font-data);

@@ -7,13 +7,12 @@ import { getProjects } from "@/lib/content";
 import type { Locale } from "@/i18n/routing";
 import styles from "./ProjectsSection.module.css";
 
-/** Portada: solo los proyectos principales. Los demás viven en /proyectos */
+/** Portada: solo los proyectos principales. /proyectos los lista todos */
 export default async function ProjectsSection() {
   const t = await getTranslations("projects");
   const locale = (await getLocale()) as Locale;
   const projects = getProjects(locale);
   const featured = projects.filter((p) => p.featured);
-  const others = projects.filter((p) => !p.featured);
 
   return (
     <section id="proyectos" className={styles.section} aria-labelledby="proyectos-title">
@@ -27,12 +26,10 @@ export default async function ProjectsSection() {
           ))}
         </ul>
 
-        {others.length > 0 && (
-          <Link href="/proyectos" className={styles.more}>
-            <span>{t("seeOthers", { count: others.length })}</span>
-            <ArrowIcon />
-          </Link>
-        )}
+        <Link href="/proyectos" className={styles.more}>
+          <span>{t("seeAll")}</span>
+          <ArrowIcon />
+        </Link>
       </div>
     </section>
   );
