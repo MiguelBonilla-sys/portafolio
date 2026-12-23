@@ -79,3 +79,5 @@ There is one exception I decided on: a card that starts from a GitHub call deliv
 With a single Hermes, separation between profiles is logical, not at the operating-system level. They all run in the same process and the same volume. A vulnerability in Hermes itself that allows code execution would reach the memory of every profile. That is why I moved the highest-damage secrets out of Hermes and cut back what each profile can do. If that risk stops being acceptable, the way out I wrote down is to go back to separate instances for the finance profile.
 
 The second limit is technical. The gentle-ai native review cycle is not available to Hermes, so that layer always lives in Claude Code and Hermes never runs it. Both limits are written in the fleet security document, in a section called "Accepted limit".
+
+_Also on [dev.to](https://dev.to/mangel14/how-apex-my-hermes-fleet-works-44l4)._

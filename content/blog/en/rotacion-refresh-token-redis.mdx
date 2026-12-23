@@ -110,3 +110,5 @@ end
 ```
 
 It has a cost. In the five-request case, the second request would delete the session the first one has just renewed, so a legitimate client that renews twice at once would be logged out. Before turning it on, clients have to guarantee a single renewal in flight. The background process of the project's browser extension already does: if a renewal is pending, other calls wait for that same one.
+
+_Also on [dev.to](https://dev.to/mangel14/single-use-refresh-tokens-with-redis-2f49)._
