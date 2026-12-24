@@ -16,6 +16,13 @@ const HIDDEN_PROJECTS = (
   .filter((p) => p.hidden)
   .map((p) => p.id);
 
+// Chrome origin trial for WebMCP (document.modelContext). Public by design, bound to https://mangel14.dev.
+// Expires 2027-05-24: renew at https://developer.chrome.com/origintrials
+const WEBMCP_TRIAL = {
+  key: "Origin-Trial",
+  value: "Anw1Jomvug0olavpGV8BYOHeO2GvIs8yi3fvnKKqxLI2om4bqeO6FzL+0Uk5Jwg6mzkqZnD74A3MJAIAluEdvAwAAABMeyJvcmlnaW4iOiJodHRwczovL21hbmdlbDE0LmRldjo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODExMjAzMjAwfQ==",
+};
+
 const nextConfig: NextConfig = {
   // app/global-not-found.tsx: 404 para rutas fuera de [locale] (sin esto daban 500)
   // inlineCss: el CSS va en <style> dentro del HTML en vez de <link>, sin solicitudes que bloqueen el render
@@ -40,6 +47,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders(process.env.NODE_ENV === "production", process.env.VERCEL_ENV === "preview") },
+      { source: "/:path*", headers: [WEBMCP_TRIAL] },
       { source: "/cv/:file(.+\\.pdf)", headers: [PDF_CANONICAL] },
     ];
   },
