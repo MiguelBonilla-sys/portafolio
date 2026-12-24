@@ -116,6 +116,7 @@
     "backHome": "Volver al inicio"
   },
   "blog": {
+    "devto": "Leer en dev.to",
     "title": "Blog",
     "metaTitle": "Blog: agentes, automatización y backend",
     "lede": "Notas de lo que construyo: agentes, automatización, backend y lo que aprendo en el camino. Cada artículo sale de un proyecto real.",

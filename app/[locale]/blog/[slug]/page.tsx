@@ -7,7 +7,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import ContactButton from "@/components/ui/ContactButton";
-import { ArrowIcon } from "@/components/ui/icons";
+import { ArrowIcon, ExternalIcon } from "@/components/ui/icons";
 import { CATEGORY_PAGE_MIN_POSTS, CATEGORY_LABEL, ARTICLE_TYPE_LABEL } from "@/lib/taxonomy";
 import { categoriesWithPages, getPost, getPosts, relatedPosts } from "@/lib/blog";
 import { GITHUB_URL, LINKEDIN_URL, getProject } from "@/lib/content";
@@ -128,6 +128,14 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
         </div>
         <h1 className={styles.title}>{post.title}</h1>
         <p className={styles.summary}>{post.summary}</p>
+        {post.devto && (
+          <p className={styles.devto}>
+            <a href={post.devto} target="_blank" rel="noopener" className="btn btn-ghost">
+              {t("devto")}
+              <ExternalIcon />
+            </a>
+          </p>
+        )}
         <p className={`data ${styles.byline}`}>
           {t("author")}:{" "}
           <Link href={{ pathname: "/", hash: "sobreMi" }} rel="author">

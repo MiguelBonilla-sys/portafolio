@@ -116,6 +116,7 @@
     "backHome": "Back to home"
   },
   "blog": {
+    "devto": "Read on dev.to",
     "title": "Blog",
     "metaTitle": "Blog: agents, automation and backend",
     "lede": "Notes on what I build: agents, automation, backend, and what I learn along the way. Every post comes from a real project.",

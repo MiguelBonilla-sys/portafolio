@@ -24,6 +24,8 @@ export const frontmatterSchema = z.object({
   articleType: z.enum(ARTICLE_TYPES).optional(),
   /** ids de proyectos del portafolio relacionados (data/projects.*.json) */
   projects: z.array(z.string()).default([]),
+  /** Copy of the article on dev.to, linked from the header */
+  devto: z.string().url().optional(),
   version: z.number().int().positive().optional(),
   tags: z.array(z.string()).max(5).default([]),
   faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),

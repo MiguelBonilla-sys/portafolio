@@ -103,6 +103,10 @@
   overflow-wrap: anywhere;
 }
 
+.devto {
+  margin: 28px 0 8px;
+}
+
 .byline {
   margin-top: 1.25rem;
   font-size: 0.875rem;
