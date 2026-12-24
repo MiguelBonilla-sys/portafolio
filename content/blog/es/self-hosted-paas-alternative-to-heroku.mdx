@@ -1,0 +1,105 @@
+---
+title: "PaaS self-hosted como alternativa a Heroku"
+description: "Siete PaaS self-hosted que pueden reemplazar a Heroku, con su modelo de despliegue, su licencia y el trabajo de servidor que cada una te deja."
+summary: "Dokku es la opción self-hosted más cercana al flujo de git push de Heroku, pero ninguna de las siete elimina el trabajo de servidor. Esta comparación recoge lo que confirma la documentación de cada herramienta, dónde las fuentes no coinciden y qué sigues operando tú. Lee las páginas de licencia y de copias de seguridad antes de decidirte."
+date: "2026-12-18"
+slug: "self-hosted-paas-alternative-to-heroku"
+locale: "es"
+category: "software"
+articleType: "comparison"
+projects: ["quadship"]
+tags: ["self-hosting", "PaaS", "Heroku", "despliegue"]
+draft: false
+---
+
+Una PaaS self-hosted te permite desplegar aplicaciones en servidores que controlas y conservar parte del flujo de publicación que quizá conoces de Heroku. El problema es que el servidor pasa a ser tu trabajo. Esta comparación cubre siete opciones: sobre qué está construida cada una, qué confirma su documentación y qué sigues operando tú.
+
+![Comparación de opciones PaaS self-hosted que pueden reemplazar a Heroku en tu propio servidor](/blog/self-hosted-paas-alternative-to-heroku/distribb-feature.webp)
+
+## Cómo revisé estas opciones
+
+Leí la documentación de cada proyecto, su repositorio y sus páginas públicas de precios o licencia. No desplegué las siete. Donde las fuentes no coinciden, lo digo, y dejé fuera todo dato que no pude confirmar.
+
+## Qué cambia con una PaaS self-hosted
+
+Una PaaS alojada administra los servidores por ti. Una self-hosted se instala en una máquina que alquilas o que es tuya, y te da un git push, un comando de despliegue o un panel. Tu aplicación sigue necesitando lo de siempre: base de datos, copias de seguridad, HTTPS, registros y alguien que aplique actualizaciones. La herramienta automatiza la publicación. No automatiza la operación.
+
+## 1. Dokku: git push a un servidor
+
+Dokku se define como un mini Heroku impulsado por Docker. Un push a su remoto de Git compila la aplicación, y por defecto usa los buildpacks de Heroku mediante Herokuish. También documenta despliegues con Dockerfile. Tu aplicación debe escuchar en el puerto de la variable PORT, o puede que no responda las peticiones web.
+
+![Captura del sitio web de Dokku](/blog/self-hosted-paas-alternative-to-heroku/distribb-body-1.webp)
+
+Servicios como Postgres llegan por plugins, no como una base de datos incluida. La configuración por defecto corre en un solo servidor, así que necesitas un plan de recuperación para ese host. Si tu equipo se mueve bien en la línea de comandos y con una sola máquina, Dokku es lo más parecido al flujo de Heroku.
+
+## 2. Coolify: un panel para despliegues con Docker
+
+Coolify te da un panel web para desplegar aplicaciones en tu propio servidor. Su página de instalación pide como mínimo 2 núcleos de CPU, 2 GB de RAM y 30 GB de disco. Algunas guías de terceros citan menos disco, así que revisa la página vigente antes de dimensionar un VPS.
+
+![Captura del sitio web de Coolify](/blog/self-hosted-paas-alternative-to-heroku/distribb-body-2.webp)
+
+La misma página agrupa los sistemas soportados en familias basadas en Debian, en Red Hat y en SUSE. Confirma que tu distribución esté en esa lista antes de planear la instalación. No verifiqué su licencia ni los lenguajes que soporta, así que no los incluyo.
+
+## 3. Dokploy: Docker Compose con panel
+
+Dokploy está construido alrededor de despliegues con Docker Compose, con un panel web para administrarlos. Su repositorio lo publica bajo Apache 2.0. Un espejo de la documentación que encontré describe copias automáticas para PostgreSQL, MySQL, MongoDB y MariaDB, con destino en almacenamiento compatible con S3 o local. Confirma esos detalles en la documentación oficial antes de depender de ellos.
+
+![Captura del sitio web de Dokploy](/blog/self-hosted-paas-alternative-to-heroku/distribb-body-3.webp)
+
+No pude confirmar que las copias cubran una base de datos definida dentro de tu propio archivo Compose. Prueba ese camino con una restauración antes de meterle datos. Si tu aplicación ya corre con Compose, vale la pena probar Dokploy en un servidor de pruebas.
+
+## 4. CapRover: captain-definition y Docker Swarm
+
+CapRover lee un archivo captain-definition, un JSON en la raíz del proyecto con schemaVersion 2. Ese archivo puede apuntar a un Dockerfile o incluir directamente sus líneas. El instalador configura Docker Swarm y ejecuta CapRover como servicios de Swarm, que se reinician cuando el servidor arranca de nuevo.
+
+![Captura del sitio web de CapRover](/blog/self-hosted-paas-alternative-to-heroku/distribb-body-4.webp)
+
+Su sección de instalación con un clic incluye bases de datos además de aplicaciones, así que revisa cómo se respaldan y restauran antes de mover datos de producción. No verifiqué los términos de su licencia. Una guía de terceros dice que la instalación exige aceptar sus términos de uso mediante una variable de entorno, así que léelos antes de instalar.
+
+## 5. Levelrail: un binario en Go para varios servidores
+
+La documentación de Levelrail lo describe como una plataforma Apache 2.0 que corre como un solo binario en Go. Habla directamente con la API de Docker Engine. Para varios servidores, su sitio describe una malla WireGuard entre nodos. Sus páginas listan despliegues con git push, HTTPS gratuito, copias de seguridad, entornos de vista previa y rollbacks.
+
+![Captura del sitio web de Levelrail](/blog/self-hosted-paas-alternative-to-heroku/distribb-body-5.webp)
+
+Casi todo lo que encontré viene del propio proyecto, así que toma sus afirmaciones como no revisadas por terceros. La cifra de memoria en reposo difiere entre la documentación y su página de GitHub, así que mídela en tu host antes de dimensionarlo. No pude confirmar cómo se empaqueta su agente de nodo.
+
+## 6. Server Compass: control desde el escritorio por SSH
+
+Server Compass es una aplicación de escritorio. Administra tu VPS por SSH y el proveedor afirma que en el servidor no corre ningún panel de control. Puede instalar Docker con un clic. Su catálogo incluye plantillas de IA y LLM, como Ollama con Open WebUI, y la versión v1.19.0 agregó 11 plantillas de IA y aprendizaje automático, entre ellas Langflow y Qdrant.
+
+![Captura del sitio web de Server Compass](/blog/self-hosted-paas-alternative-to-heroku/distribb-body-6.webp)
+
+Su función AI Access expone un endpoint protegido por token que permite a herramientas de IA administrar tus servidores. Lee qué puede hacer ese endpoint antes de activarlo en un servidor con datos del negocio. La cantidad de plantillas y los precios también difieren entre sus páginas, así que revisa la página de precios vigente.
+
+## 7. EasyPanel: revisa primero la licencia
+
+La página de precios de EasyPanel lista un plan gratuito de hasta tres proyectos. Sus términos describen una licencia por servidor. No pude confirmar si el plan gratuito sirve para uso comercial, y los listados de terceros no coinciden sobre si es gratis solo para uso personal.
+
+![Captura del sitio web de EasyPanel](/blog/self-hosted-paas-alternative-to-heroku/distribb-body-7.webp)
+
+Ubuntu aparece en listados de revendedores. No encontré confirmación para Debian. Lee los términos de la licencia antes de poner el servicio de un cliente encima.
+
+## Lo que ninguna elimina
+
+Todas las opciones de la lista te dejan el mismo trabajo: actualizaciones del sistema operativo, configuración de seguridad, copias de la base de datos, monitoreo y recuperación cuando falla un host. Prueba un despliegue fallido y una restauración de la base de datos antes de mover algo de lo que dependan clientes o personal. Una copia que nunca has restaurado es apenas una suposición.
+
+Estoy construyendo QuadShip, una PaaS self-hosted escrita en Rust para quienes operan su propio VPS. Está en pre-alfa: el código está en un repositorio privado, todavía no hay ninguna versión publicada y no se ha desplegado ninguna aplicación con ella en un host real. Está pensada alrededor de los mismos vacíos de esta comparación: un usuario de Linux por proyecto, una verificación de salud antes de que una ruta pase al nuevo despliegue y copias cuya suma de verificación se comprueba antes de restaurar. Son objetivos de diseño, no funciones terminadas. Puedes leer su estado en la [página del proyecto QuadShip](https://mangel14.dev/es/projects/quadship).
+
+## Preguntas frecuentes
+
+### ¿Cuál opción se parece más a Heroku?
+
+Dokku. Usa git push y, por defecto, los buildpacks de Heroku mediante Herokuish, y corre en un solo servidor. Los servicios como Postgres se agregan con plugins.
+
+### ¿Cuál opción incluye plantillas de IA?
+
+Server Compass. Su catálogo incluye plantillas de IA y LLM, como Ollama con Open WebUI. Revisa la configuración y el acceso a datos de cada plantilla antes de conectarla a un sistema en producción.
+
+### ¿Las PaaS self-hosted eliminan el trabajo de servidor?
+
+No. Automatizan la publicación, pero el servidor, sus actualizaciones, sus copias y su plan de recuperación siguen siendo tuyos.
+
+## Conclusión
+
+Si quieres un git push al estilo Heroku, prueba Dokku en un VPS de repuesto. Si prefieres un panel, compara Coolify y Dokploy contra sus requisitos vigentes y su documentación de copias. Elijas la que elijas, restaura una vez una base de datos desde una copia antes de mover algo real. Si quieres conversar la elección para tu equipo, envía una descripción corta desde la [sección de contacto de mangel14.dev](https://mangel14.dev/es#contacto).

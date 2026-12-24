@@ -1,0 +1,161 @@
+---
+title: "Chatbot RAG para documentos internos"
+description: "Cómo un chatbot RAG para documentos internos recupera la información de la empresa, controla los accesos, se conecta a tus sistemas y hasta dónde llega."
+summary: "Un chatbot RAG para documentos internos recupera pasajes aprobados antes de responder, cita sus fuentes y revisa los permisos de cada usuario antes de que el modelo vea el texto. Define quién es dueño de cada fuente y cómo se actualiza antes de indexar; después prueba la recuperación, los permisos y los rechazos antes del lanzamiento."
+date: "2026-12-24"
+slug: "rag-chatbot-for-internal-documents"
+locale: "es"
+category: "ai"
+articleType: "architecture"
+projects: ["api-auth-hackaton", "quadship"]
+tags: ["RAG", "documentos internos", "LLM", "control de acceso"]
+draft: false
+---
+
+Un chatbot RAG para documentos internos responde preguntas a partir de los archivos de la empresa, y solo lo hace bien cuando primero encuentra la evidencia correcta. Soy Miguel Ángel Bonilla Torres, ingeniero de sistemas en Bogotá. Cuando planeo uno, empiezo por los documentos y por quién puede leerlos, y sobre esa base construyo la recuperación y las respuestas.
+
+![Esquema de un chatbot RAG que recupera pasajes de documentos internos de una empresa.](/blog/rag-chatbot-for-internal-documents/distribb-feature.webp)
+
+## Qué hace un chatbot RAG con los documentos internos
+
+La generación aumentada por recuperación (RAG, por sus siglas en inglés) significa que el chatbot busca en una fuente de conocimiento antes de responder. El sistema envía los pasajes seleccionados a un modelo de lenguaje y el modelo redacta la respuesta con ese material. El modelo no aprende tus archivos. El sistema los consulta cuando llega una pregunta, así que al cambiar un documento cambia la siguiente respuesta sin reentrenar nada.
+
+El enfoque viene de una investigación que combinó un modelo de lenguaje con un índice externo de documentos.
+
+En una empresa, ese índice puede contener políticas aprobadas, manuales de producto, notas de soporte o guías técnicas internas. Una persona pregunta dónde radicar un reembolso de gastos. El chatbot encuentra el procedimiento vigente y responde con un enlace o una cita a la sección correcta.
+
+Esa respuesta depende de trabajo hecho antes de generar. El sistema extrae texto legible, lo divide en pasajes, mantiene cada pasaje atado a su fuente y encuentra los que responden la pregunta. Si la extracción pierde los encabezados de las columnas de una tabla, el modelo recibe números sin etiquetas.
+
+RAG compensa cuando la información es demasiado grande para caber en cada prompt, cambia con el tiempo o tiene reglas de acceso mezcladas. Un manual corto y estable probablemente no necesita recuperación. Un conjunto grande de archivos con permisos distintos sí, porque la recuperación le da a la aplicación un punto donde filtrar la evidencia antes de que el modelo la vea.
+
+Trabajo con Python, React, Linux e integraciones de IA. Mi stack incluye ChromaDB, Redis, integraciones con LLM y Fedora Server para despliegues propios. Esas herramientas sirven para un sistema a medida, pero el diseño sigue dependiendo de los documentos y de quién puede leerlos.
+
+Alojarlo tú trae trabajo adicional. Una aplicación en tu servidor necesita un plan de actualizaciones, copias de seguridad, control de acceso y alguien que la mantenga. Mi [proyecto QuadShip](https://mangel14.dev/es/projects/quadship) es una plataforma de despliegue self-hosted y todavía está en pre-alfa: ninguna aplicación ha corrido en un host real.
+
+Un sistema RAG responde con los pasajes que encuentra, y aun así puede leerlos mal. Debe mostrar de dónde salió cada respuesta y decirlo cuando las fuentes no permiten contestar con claridad.
+
+## Ingesta, actualizaciones y conexión con los sistemas de la empresa
+
+La ingesta convierte el material de la empresa en registros que se pueden buscar. Un conector trae un archivo o un registro, la aplicación extrae su texto y el indexador guarda los pasajes con los datos de su origen. Un proceso de consulta aparte usa esos pasajes cuando alguien pregunta.
+
+Antes de construir conectores, haz un inventario de fuentes. Anota cada sistema, qué tipos de archivo tiene, con qué frecuencia cambian, quién es su dueño y quién puede leerlos. Así detectas pronto un problema común: la misma política puede existir como PDF aprobado, como una exportación vieja y como borrador en una carpeta compartida.
+
+Esas copias pueden contradecirse. Si el índice guarda las tres, el chatbot puede citar una regla vencida como si siguiera vigente. El responsable del contenido tiene que decidir cuál copia manda. El equipo de ingeniería puede construir el proceso, pero no debería tomar solo esa decisión.
+
+El formato del documento cambia lo que la recuperación puede encontrar. Los PDF con texto y los PDF escaneados piden tratamientos distintos, y las tablas deben conservar la relación entre filas y columnas. Con archivos complejos, prueba la extracción en una muestra pequeña y lee el resultado. Un parser puede terminar sin errores y aun así producir texto ilegible.
+
+Cada pasaje debe llevar metadatos suficientes para rastrearlo hasta el original: un identificador estable del documento, el título, la ruta de la sección, la fecha de actualización, el sistema de origen y las reglas de acceso. Ese registro también dice qué pasajes borrar cuando un documento se reemplaza o se elimina.
+
+Las actualizaciones necesitan un camino definido. Un conector puede revisar cambios cada cierto tiempo o reaccionar a eventos que envía el sistema de origen. Si cambia un párrafo, el sistema puede reindexar ese pasaje en lugar de reconstruir todo. Un archivo borrado o recién restringido merece la misma atención que uno nuevo.
+
+Conectarse a los sistemas de la empresa es otra cuestión. La búsqueda en documentos puede decirte qué dice una política. No puede confirmar el estado actual de un cliente si la aplicación no lee también el CRM. Y no debería escribir en el registro de un cliente si esa acción no se construyó, se revisó y se aprobó a propósito.
+
+Una buena primera versión es estrecha: un departamento, un conjunto pequeño de documentos con dueño y unas pocas preguntas frecuentes. Cuando el equipo haya revisado las respuestas y los permisos, suma fuentes. Así un conector defectuoso o un archivo desordenado no afecta a todos a la vez.
+
+En resumen: define quién es dueño de cada fuente y las reglas de actualización antes de indexar. El contenido vigente y aprobado pesa más que una montaña de archivos.
+
+## Calidad de la recuperación, citas y respuestas que admiten dudas
+
+La recuperación decide qué evidencia llega al modelo. Una pregunta sobre el número exacto de una política puede necesitar coincidencia por palabras clave. Una pregunta en lenguaje cotidiano puede necesitar búsqueda semántica, que encuentra el significado aunque cambien las palabras.
+
+Si el contenido es mixto, prueba las dos. La recuperación híbrida combina búsqueda por palabras clave y búsqueda vectorial, y un reranker puede reordenar los resultados según qué tan bien encaja cada pasaje con la pregunta. Estas piezas ayudan con los términos exactos y con las paráfrasis, pero cada una es otro componente que ajustar y mantener.
+
+El tamaño de los fragmentos importa igual. Un fragmento demasiado corto puede decir "el plazo es de 30 días" sin decir qué plazo. Uno demasiado largo entierra la respuesta en texto que no viene al caso. Dividir por títulos y secciones es un punto de partida razonable. Después pruébalo con las preguntas que tu equipo hace de verdad.
+
+Guarda los datos de la fuente con cada pasaje. Si una respuesta dice que un procedimiento viene de la política de viajes, el usuario debe poder abrir ese documento y encontrar la sección. Una cita sirve solo cuando respalda la afirmación que acompaña. El modelo nunca debe inventar nombres de documentos ni enlaces.
+
+Prueba la recuperación y la calidad de las respuestas como dos tareas separadas. Primero revisa si los pasajes correctos aparecen en los resultados. Luego revisa si cada afirmación de la respuesta se desprende de esos pasajes. Una respuesta fluida puede estar mal si la búsqueda encontró un tema cercano en lugar de la regla que contesta la pregunta.
+
+Arma un conjunto pequeño de preguntas reales y pide al departamento dueño de los documentos que revise las respuestas. Incluye preguntas corrientes, seguimientos ambiguos, nombres exactos y preguntas que los archivos no pueden contestar. Corre el mismo conjunto después de cada cambio en la fragmentación, los prompts, los embeddings o los modelos.
+
+Cuando la evidencia es débil, el bot debe decirlo. Un puntaje de similitud puede activar una respuesta de reserva, pero no mide la verdad. Fija el umbral con tu propio conjunto de prueba y revisa tanto los casos que acepta como los que rechaza. Ante una duda de recursos humanos, el bot puede remitir al responsable de la política en lugar de adivinar un derecho.
+
+Las preguntas de seguimiento necesitan contexto. "¿Y los contratistas?" tiene sentido después de una pregunta sobre licencias, pero no por sí sola. El sistema puede reescribir el seguimiento como una búsqueda autónoma usando los últimos turnos. Debe enviar solo el contexto pertinente, no todo el historial por defecto.
+
+Por último, deja que los usuarios marquen las respuestas que fallaron. Revisa esos casos con el responsable del contenido. A veces hay que ajustar la recuperación. Otras veces la fuente falta, está vieja o es confusa. Son problemas distintos con arreglos distintos.
+
+## Control de acceso, privacidad y protección de datos en Colombia
+
+Los permisos se revisan antes de que el modelo vea cualquier documento. Si la aplicación recupera todo y después quita los pasajes restringidos, el texto sensible puede estar ya en el contexto del modelo. Una instrucción que le pida al modelo respetar los accesos no hace cumplir nada.
+
+Cada pasaje indexado conserva un enlace a su fuente y las reglas de acceso que le aplican. Al consultar, la aplicación identifica al usuario y aplica esas reglas durante la recuperación. Una jefatura que puede leer el plan de un área recibe los pasajes relevantes. Un colega sin acceso no recibe nada de ese plan, ni en la respuesta ni en las citas.
+
+Los permisos cambian. Alguien sale de un grupo o el dueño revoca un acceso. El índice necesita una forma de recibir esos cambios y dejar de devolver material con las reglas anteriores. Si el contenido es sensible, vuelve a revisar el acceso justo antes de enviar el texto recuperado al modelo.
+
+Prueba el límite con cuentas que tengan accesos distintos. Pon información parecida en un documento para un grupo restringido y en otro para un público más amplio. Haz la misma pregunta desde cada cuenta e inspecciona los resultados de búsqueda y el contexto del modelo, no solo la respuesta final.
+
+Los registros piden el mismo cuidado. Una traza puede contener la pregunta del usuario, los pasajes recuperados y la respuesta generada. Limita quién puede leer esas trazas, fija un periodo de retención y guarda solo lo que el equipo necesita para depurar problemas.
+
+Si el sistema trata datos personales en Colombia, incluye la **Ley 1581 de 2012** en la revisión legal y de privacidad. Identifica qué datos personales entran al índice, por qué el negocio los necesita, quién puede acceder a ellos y cuánto tiempo se conservan. La Superintendencia de Industria y Comercio (SIC) es la autoridad en protección de datos personales. Pide a un abogado colombiano que revise los roles y las obligaciones de tu sistema concreto.
+
+Alojarlo tú te da control sobre dónde corre la aplicación. No resuelve todas las preguntas de privacidad. El modelo puede correr en la infraestructura de otro, y los registros o las copias de seguridad pueden tener datos personales. Traza el recorrido completo, incluidos el proveedor del modelo y las personas que operan el servidor.
+
+Mi [proyecto API Auth Gateway](https://mangel14.dev/es/projects/api-auth-hackaton) muestra el mismo principio. La API de inventario de activos de una universidad devolvía el inventario completo a cualquiera que lo pidiera, y no se podía modificar. El gateway exige iniciar sesión, consulta la API original en nombre del usuario y devuelve solo los activos que le pertenecen. También tiene un límite: filtra después de traer hasta 2.000 activos en cada petición, así que con más datos tendría que filtrar en el origen o guardar los resultados en caché.
+
+![Control de permisos que protege documentos privados de una empresa en un chatbot RAG en Colombia.](/blog/rag-chatbot-for-internal-documents/distribb-body-1.webp)
+
+Conviértelo en una prueba de lanzamiento: los pasajes restringidos nunca deben llegar a los resultados de búsqueda ni al contexto del modelo de un usuario sin autorización. Si la prueba falla, detén el lanzamiento.
+
+## Cuándo un chatbot RAG a medida encaja en un CRM o en un flujo de n8n
+
+Un chatbot de documentos se gana su lugar en un CRM o en un flujo de n8n cuando el equipo necesita respuestas de archivos y de registros del negocio en el mismo proceso. Una persona de ventas puede necesitar una cláusula del contrato y el estado actual de una cuenta. Las dos fuentes cumplen funciones distintas. El documento dice el término acordado. El CRM guarda el registro de la cuenta.
+
+Mantén clara esa frontera. RAG recupera el pasaje del contrato. Una integración con el CRM trae el campo actual de la cuenta. El chatbot debe decir qué fuente respalda cada afirmación, sobre todo cuando un documento y un registro en vivo no coinciden.
+
+n8n puede unir esos pasos. Un flujo puede recibir una pregunta, pedir evidencia aprobada y devolver la respuesta a un chat interno. Si el mismo flujo modifica un registro del CRM, trata ese cambio como una acción aparte, con sus propios controles y su aprobación.
+
+Empieza en modo de solo lectura. Deja que el sistema encuentre una sección de un contrato o resuma una nota de soporte aprobada. Agrega acciones de escritura solo cuando hayas definido quién las aprueba, qué datos pueden cambiar y cómo se revierte un error.
+
+Construyo aplicaciones full stack e integraciones con Python y React, además de APIs, webhooks y funciones de IA. Para una empresa que ya usa un CRM o n8n, la primera pregunta es qué paso necesita ayuda: encontrar información, contestar una pregunta del equipo o cambiar un registro. La respuesta define los permisos y el flujo de aprobación.
+
+Un proyecto RAG también necesita un responsable claro de la ingesta, el control de acceso, la evaluación y el despliegue después de la primera versión. Mi [perfil de ingeniería de sistemas y desarrollo full stack](https://mangel14.dev/es/cv) cubre Python, React, APIs, Linux e integración de IA.
+
+Un desarrollo a medida tiene sentido cuando el flujo requiere conectores propios, reglas de acceso o un despliegue que encaje en la infraestructura existente. Si la tarea es solo buscar en un manual compartido, puede bastar una herramienta más simple. Mantén la primera versión en una sola tarea que el equipo pueda medir.
+
+## Límites, mantenimiento y qué validar antes del lanzamiento
+
+RAG puede seguir dando una respuesta equivocada. La búsqueda puede saltarse el pasaje correcto, la fuente puede estar desactualizada o el modelo puede estirar una regla estrecha hasta volverla general. Las citas facilitan la revisión. No prueban que la respuesta sea correcta ni que el usuario tuviera permiso para ver la fuente.
+
+La calidad de las fuentes también pone un techo. Los escaneos malos, las tablas rotas, los documentos duplicados y la falta de responsables debilitan la recuperación. Si dos documentos de la empresa se contradicen, el chatbot puede mostrar el conflicto, pero no puede decidir cuál política quiere seguir la empresa.
+
+Algunas preguntas no son de documentos. "¿En qué estado está este pedido?" necesita consultar un sistema en vivo. "¿Aprobamos esta excepción?" necesita una persona. Define qué solicitudes contesta el chatbot, cuáles requieren conectarse a un sistema y cuáles pasan a alguien.
+
+El mantenimiento sigue después del lanzamiento. Asigna responsables del contenido fuente y de los conectores. Haz seguimiento a las actualizaciones fallidas, los documentos vencidos, los comentarios de los usuarios y los cambios de permisos. Cuando se elimina un archivo, sus pasajes deben salir también del índice.
+
+Los cambios de modelo y de recuperación necesitan pruebas. Un modelo de embeddings nuevo puede obligar a reconstruir el índice, y un cambio de prompt puede alterar la forma en que las respuestas citan la evidencia. Corre el conjunto de prueba antes de cada versión y trata los controles de permisos como algo que bloquea el lanzamiento, no como un puntaje más.
+
+Linux self-hosted es una de las opciones de despliegue con las que trabajo. Traslada la responsabilidad a tu equipo: las actualizaciones del servidor, las copias, el monitoreo y la recuperación necesitan cada uno un responsable con nombre. Si el modelo está alojado en otra parte, tus datos salen del servidor, así que revisa ese recorrido aparte.
+
+Antes de lanzar, pide al equipo que demuestre que:
+
+- Un usuario puede rastrear una respuesta hasta el pasaje exacto de la fuente.
+- Un usuario sin permiso no puede recuperar texto restringido.
+- Un documento modificado o eliminado actualiza el índice de búsqueda.
+- El chatbot se abstiene cuando la evidencia aprobada no responde la pregunta.
+- El equipo puede revisar los fallos sin exponer registros sensibles a demasiada gente.
+
+Estas comprobaciones no atraparán todos los fallos. Hacen visibles las formas de fallar y le dan al equipo una manera de responder, lo que importa más que una demo armada con preguntas que el sistema ya contesta bien.
+
+Por defecto, mantengo el chatbot en solo lectura hasta que la recuperación, los permisos y la vigencia de las fuentes pasen las pruebas con usuarios reales. Solo entonces decido si una acción acotada cabe en el flujo. En un asistente de documentos internos, "no puedo confirmarlo" es mejor respuesta que una afirmación segura sin evidencia.
+
+## Preguntas frecuentes
+
+### ¿Qué es un chatbot RAG para documentos internos?
+
+Busca en los documentos de la empresa antes de responder, envía los pasajes seleccionados a un modelo de lenguaje y redacta la respuesta con ellos. Un sistema bien construido muestra sus fuentes y comprueba que el usuario tenga permiso para leerlas. RAG no garantiza la exactitud, así que el equipo necesita pruebas de la recuperación y de las respuestas.
+
+### ¿Un chatbot RAG puede usar datos del CRM?
+
+Sí, si la aplicación se conecta al CRM a propósito. El índice de documentos responde con contratos y políticas, y la conexión al CRM devuelve los campos actuales de la cuenta. Mantén las dos fuentes separadas para que el usuario sepa qué registro respalda cada respuesta. Cualquier acción que edite el CRM necesita su propio permiso y aprobación.
+
+### ¿Alojarlo en tu servidor vuelve privados los documentos internos?
+
+No. El self-hosting controla dónde corre la aplicación, no todos los recorridos de los datos. Un modelo de lenguaje alojado por terceros, las copias de seguridad, los registros o el acceso de soporte de un proveedor pueden exponer información fuera de tu servidor. Identifica cada sistema que recibe datos y define reglas de acceso y retención para todo el flujo.
+
+### ¿Cómo sabe un chatbot RAG cuándo decir que no sabe?
+
+La aplicación comprueba si los pasajes recuperados cumplen las reglas que probaste con tus propias preguntas. Si la evidencia es débil, falta o se contradice, devuelve una respuesta de reserva en lugar de pedirle al modelo que adivine. Los puntajes de similitud ayudan, pero no son una medida universal de confianza. Revisa las respuestas aceptadas y rechazadas con los dueños de los documentos.
+
+## Conclusión
+
+Construye la versión más pequeña que pueda demostrar sus fuentes, sus permisos y su forma de actualizarse. Empieza con un solo conjunto de documentos y un flujo de solo lectura, y pruébalo con los dueños de esos archivos. Si planeas un desarrollo a medida o estás evaluando un ingeniero full stack y de IA en remoto, define ese primer caso de uso antes de elegir la arquitectura. Puedes enviarme una descripción corta de tu caso desde la [sección de contacto de mangel14.dev](https://mangel14.dev/es#contacto).
