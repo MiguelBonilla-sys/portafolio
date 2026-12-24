@@ -142,7 +142,6 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
             Miguel Ángel Bonilla Torres
           </Link>
         </p>
-        <p className={`data ${styles.process}`}>{t("process")}</p>
       </header>
 
       <div className={styles.layout}>
