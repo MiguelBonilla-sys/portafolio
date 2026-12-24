@@ -44,7 +44,7 @@ export default function QuadShipPromo({ messages }: { messages: PromoMessages })
   if (!open || !isHome) return null;
 
   return (
-    <aside className={styles.promo} role="dialog" aria-label={messages.label}>
+    <div className={styles.promo} role="dialog" aria-label={messages.label}>
       <button type="button" className={styles.close} onClick={dismiss} aria-label={messages.close}>
         <CloseIcon size={18} />
       </button>
@@ -76,6 +76,6 @@ export default function QuadShipPromo({ messages }: { messages: PromoMessages })
         {messages.cta}
         <ExternalIcon />
       </a>
-    </aside>
+    </div>
   );
 }
