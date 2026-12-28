@@ -88,12 +88,23 @@ test("the hire page answers profession, experience, city and work mode first, wi
   assert.match((await page("/es")).html, /href="\/es\/contratar"/, "linked from the home");
 });
 
-test("the language switch of a post without a translation leads to the other blog, never to a 404", async () => {
-  const { html } = await page("/en/blog/self-hosted-paas-alternative-to-heroku");
-  const href = html.match(/<a[^>]*hrefLang="es"[^>]*href="([^"]+)"|<a[^>]*href="([^"]+)"[^>]*hrefLang="es"/);
-  const target = href?.[1] ?? href?.[2];
-  assert.equal(target, "/es/blog");
-  assert.equal((await fetch(BASE + target)).status, 200);
+test("the language switch of every post leads to its translation, or to the other blog when it has none, never to a 404", async () => {
+  // Every published post, read from the sitemap: a fixed example stops being one the day it gets a translation
+  const sitemap = await (await fetch(BASE + "/sitemap.xml")).text();
+  const posts = new Set([...sitemap.matchAll(/<loc>[^<]*(\/(?:es|en)\/blog\/[a-z0-9-]+)<\/loc>/g)].map((m) => m[1]));
+  assert.ok(posts.size > 0, "the sitemap lists posts");
+  await Promise.all(
+    [...posts].map(async (path) => {
+      const [, locale, , slug] = path.split("/");
+      const other = locale === "es" ? "en" : "es";
+      const translation = `/${other}/blog/${slug}`;
+      const { status, html } = await page(path);
+      assert.equal(status, 200, path);
+      const link = html.match(new RegExp(`<a[^>]*hrefLang="${other}"[^>]*>`))?.[0];
+      assert.equal(link?.match(/href="([^"]+)"/)?.[1], posts.has(translation) ? translation : `/${other}/blog`, path);
+    })
+  );
+  for (const blog of ["/es/blog", "/en/blog"]) assert.equal((await fetch(BASE + blog)).status, 200, blog);
 });
 
 test("the retired contact card pages redirect to the home, and the vCard the printed QR codes open still works", async () => {
