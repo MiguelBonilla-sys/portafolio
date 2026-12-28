@@ -39,7 +39,10 @@ const baseComponents = {
     );
   },
   a: ({ href = "", ...props }: ComponentProps<"a">) =>
-    href.startsWith("http") ? (
+    // A link to one of my live demos is drawn as a button
+    href.startsWith("https://claude.ai/artifact/") ? (
+      <a href={href} target="_blank" rel="noopener" className={`btn btn-primary ${styles.cta}`} {...props} />
+    ) : href.startsWith("http") ? (
       // A las empresas con las que trabajo se les deja ver de dónde viene la visita (sin noreferrer)
       <a href={href} target="_blank" rel={ORGS.some((o) => href.startsWith(o.url)) ? ORG_LINK_REL : "noopener noreferrer"} {...props} />
     ) : (

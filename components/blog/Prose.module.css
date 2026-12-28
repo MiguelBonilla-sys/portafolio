@@ -109,3 +109,8 @@
 .prose img[src$=".svg"] {
   aspect-ratio: auto;
 }
+
+.prose a.cta {
+  color: var(--on-blue);
+  text-decoration: none;
+}
