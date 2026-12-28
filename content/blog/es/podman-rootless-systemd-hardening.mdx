@@ -1,0 +1,123 @@
+---
+title: "Por qué systemd rompe Podman rootless"
+description: "Cinco opciones de systemd que rompen Podman rootless, el error «mount proc to proc: Operation not permitted», por qué el orden decide y cómo se arregla."
+summary: "Cinco opciones de systemd rompen un servicio que arranca contenedores con Podman rootless: ProtectKernelLogs, ProtectKernelTunables, ProtectControlGroups, ProtectHostname y PrivateTmp. En cuatro de ellas el fallo sigue después de quitar la opción, porque Podman conserva los montajes de su primer comando. Se arregla quitándolas del servicio y ejecutando podman system migrate."
+date: "2026-12-28"
+slug: "podman-rootless-systemd-hardening"
+locale: "es"
+category: "security"
+articleType: "postmortem"
+projects: ["quadship"]
+tags: ["Podman", "systemd", "Linux", "Contenedores", "Seguridad"]
+draft: false
+faq:
+  - q: "¿Qué significa «crun: mount proc to proc: Operation not permitted»?"
+    a: "El kernel no dejó que el contenedor montara su propio /proc. Con Podman rootless pasa cuando una parte del /proc existente está tapada, por ejemplo /proc/kmsg con ProtectKernelLogs=yes. Quita la opción del servicio que ejecuta Podman y reinicia el proceso pause con podman system migrate."
+  - q: "¿Por qué sigue fallando si ya quité la opción de la unit?"
+    a: "Podman rootless mantiene vivo un proceso pause con los montajes que tenía su primer comando. Quitar la opción cambia el servicio, no ese proceso. Hay que ejecutar podman system migrate como el usuario que corre los contenedores, y eso también detiene los que estén en marcha."
+  - q: "¿Qué opciones de hardening puedo dejar?"
+    a: "En mi prueba, ProtectProc=invisible, ProtectKernelModules, ProtectClock, LockPersonality y RestrictRealtime funcionaron por separado y las cinco juntas, en tres arranques seguidos. Lo medí con Podman 6.0.2 y systemd 259; en otras versiones conviene repetir la prueba."
+sources:
+  - title: "systemd.exec(5): opciones de aislamiento de un servicio"
+    url: "https://man7.org/linux/man-pages/man5/systemd.exec.5.html"
+  - title: "Podman: podman system migrate y el proceso pause"
+    url: "https://docs.podman.io/en/latest/markdown/podman-system-migrate.1.html"
+  - title: "Kernel de Linux: fs/namespace.c, mnt_already_visible()"
+    url: "https://github.com/torvalds/linux/blob/master/fs/namespace.c"
+  - title: "passt/pasta: isolation.c, el aislamiento sobre /tmp"
+    url: "https://passt.top/passt/tree/isolation.c"
+---
+
+## El problema
+
+Estoy construyendo [QuadShip](https://quadship.app), una PaaS self-hosted en Rust que está en prealfa. Su agente es un servicio de systemd que ejecuta Podman rootless con un usuario de Linux por proyecto. El 12 de diciembre lo probé en una máquina virtual nueva con Debian 13 y los contenedores no arrancaban:
+
+```text
+crun: mount `proc` to `proc`: Operation not permitted
+```
+
+El mensaje habla de `/proc`, pero la causa estaba en mi archivo de servicio. Le había puesto opciones de hardening de systemd y dos de ellas montaban algo encima de `/proc`. Y quitarlas no basta: Podman sigue fallando hasta que reinicias un proceso que él mismo deja vivo.
+
+Para escribir esto repetí la prueba el 28 de diciembre en otra máquina virtual, con una opción a la vez: Fedora 44, Podman 6.0.2, systemd 259 y crun 1.28.
+
+## Las opciones que lo rompen
+
+Probé diez. Un servicio de root ejecutaba Podman como otro usuario, y antes de cada opción dejaba el estado limpio. Cinco dieron problemas:
+
+- **`ProtectKernelLogs` y `ProtectKernelTunables`:** el contenedor no puede montar su `/proc`. Es el error de arriba.
+- **`ProtectControlGroups`:** `/sys/fs/cgroup` queda en solo lectura y crun no puede crear el cgroup del contenedor.
+- **`ProtectHostname`:** crun no puede ponerle nombre al contenedor (`sethostname: Operation not permitted`).
+- **`PrivateTmp`:** el primer contenedor arranca. Cuando el servicio se detiene, los siguientes fallan con `Failed to sandbox process, exiting`.
+
+Estas otras cinco no rompieron nada, ni por separado ni juntas: `ProtectProc=invisible`, `ProtectKernelModules`, `ProtectClock`, `LockPersonality` y `RestrictRealtime`.
+
+El manual de systemd recomienda `ProtectKernelLogs`, `ProtectKernelTunables` y `ProtectControlGroups` para la mayoría de los servicios. Solo en la última menciona a los gestores de contenedores como excepción.
+
+## Por qué el kernel dice que no
+
+Cada contenedor necesita su propio `/proc`. Cuando lo monta un usuario sin privilegios, el kernel exige que en ese espacio de montajes ya haya un `/proc` visible por completo. El comentario del código dice cuándo deja de estarlo:
+
+> This mount is not fully visible if there are any locked child mounts that cover anything except for empty directories.
+
+`ProtectKernelLogs` tapa `/proc/kmsg` con un archivo inaccesible. Desde ese momento, el `/proc` del servicio ya no cuenta como visible y el kernel rechaza el del contenedor. La función que lo decide se llama `mount_too_revealing`: un `/proc` nuevo volvería a mostrar lo que el servicio tenía oculto.
+
+## El primer comando decide
+
+![Animación: si la shell usa Podman primero, el servicio con la opción arranca; si el servicio va primero, fallan el servicio, el servicio sin la opción y la shell hasta ejecutar podman system migrate](/blog/podman-rootless-systemd-hardening/portada-es.gif "El orden cambia el resultado")
+
+Podman rootless mantiene vivo un proceso pequeño, llamado pause, y los comandos siguientes entran en sus namespaces. Ese proceso conserva los montajes de quien usó Podman primero.
+
+Con `ProtectKernelLogs` medí los dos órdenes. Si primero usé Podman desde una shell, el servicio con la opción arrancó sin problema. Si el servicio fue primero, falló todo lo de ese usuario: el servicio, el mismo servicio sin la opción y la shell.
+
+Por eso la misma unit puede funcionar en tu equipo, donde ya habías usado Podman a mano, y fallar en un servidor nuevo.
+
+Con `ProtectKernelTunables` y `ProtectControlGroups` el fallo también quedó después de quitar la opción. Con `ProtectHostname` no. El caso de `PrivateTmp` es distinto: el proceso pause se queda con un `/tmp` que systemd borra al detener el servicio, y pasta, el programa que da red al contenedor, lo necesita para aislarse. Con `--network=none` el contenedor sí arrancó.
+
+## Cómo saber si te pasa
+
+Mira qué tiene montado el proceso pause del usuario que ejecuta los contenedores. En mi prueba el usuario es `app` y el proceso se llama `catatonit`:
+
+```bash
+sudo grep -E ' (/proc/|/tmp )' \
+  /proc/$(pgrep -u app -o catatonit)/mountinfo | awk '{print $4, $5}'
+```
+
+Estas dos líneas delatan el problema. La primera es de `ProtectKernelLogs` y la segunda, de `PrivateTmp`:
+
+```text
+/systemd/inaccessible/reg /proc/kmsg
+/systemd-private-…/tmp//deleted /tmp
+```
+
+En una máquina sana puede salir `/proc/sys/fs/binfmt_misc`. Ese montaje no molesta.
+
+## El arreglo
+
+Quita las cinco opciones de la unit que ejecuta Podman. Después reinicia el proceso pause, porque cambiar la unit no lo toca:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl stop mi-agente
+sudo runuser -l app -c \
+  'XDG_RUNTIME_DIR=/run/user/$(id -u) podman system migrate'
+sudo systemctl start mi-agente
+```
+
+`podman system migrate` detiene todos los contenedores en marcha de ese usuario, así que elige bien el momento.
+
+En QuadShip quité las dos opciones que tapaban `/proc` y agregué una prueba que falla si alguien pone en esa unit otra que monte algo sobre `/proc` o `/sys`.
+
+## Lo que haría distinto
+
+Quitarle protecciones a un servicio que corre como root tiene un costo. Hay otra salida: que el servicio no ejecute Podman directamente, sino a través del gestor systemd del propio usuario. Así el proceso pause no nace con los montajes del servicio.
+
+```bash
+systemd-run --user -M app@ --quiet --pipe --wait --collect \
+  podman run --rm docker.io/library/alpine:3 echo runs
+```
+
+Lo ejecuté desde un servicio con `ProtectKernelLogs`, `ProtectKernelTunables`, `ProtectControlGroups` y `PrivateTmp` activas, y el contenedor arrancó las dos veces. Necesita que el usuario tenga su gestor en marcha (`loginctl enable-linger app`). En QuadShip todavía no está hecho.
+
+## Límites de la prueba
+
+Son dos combinaciones de versiones: la de Fedora 44 y la de Debian 13, donde apareció el fallo, con Podman 5.4.2 y systemd 257. No probé otros runtimes ni otras distribuciones, y las opciones que rompen Podman las medí de una en una.
