@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permission-aware RAG demo</title>
+<meta name="description" content="Interactive demo: see what a chatbot over internal documents reads when permissions are checked before or after the search.">
+<link rel="canonical" href="https://mangel14.dev/demos/rag-permissions.html">
+<link rel="icon" href="/brand/mark.svg">
+<meta property="og:title" content="What does the AI get to read?">
+<meta property="og:image" content="https://mangel14.dev/demos/rag-permissions.png">
+<style>
+  @font-face { font-family:"Big Shoulders"; src:url(/demos/fonts/big-shoulders-latin.woff2) format("woff2"); font-weight:800 900; font-display:swap; }
+  @font-face { font-family:"Atkinson Hyperlegible Next"; src:url(/demos/fonts/atkinson-hyperlegible-next-latin.woff2) format("woff2"); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:"JetBrains Mono"; src:url(/demos/fonts/jetbrains-mono-latin.woff2) format("woff2"); font-weight:400 700; font-display:swap; }
+  :root { --ground:#0a0b10; --surface:#12141c; --ink:#edeff5; --ink-2:#9aa3b5; --hair:#2a2e3a; --blue:#3d7bff; --on-blue:#0a0b10; --accent:#2ee6ff; --danger:#ff8a7e; --shadow:var(--accent); }
+  @media (prefers-color-scheme: light) { :root { --ground:#e9eaec; --surface:#f7f7f8; --ink:#0b0c10; --ink-2:#454b57; --hair:#c4c7ce; --blue:#1d4fbf; --on-blue:#fff; --accent:#22c3e6; --danger:#b42318; --shadow:var(--ink); } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink); font:17px/1.5 "Atkinson Hyperlegible Next", system-ui, sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:24px 16px 64px; }
+  h1, h2 { font-family:"Big Shoulders", "Arial Narrow", sans-serif; text-transform:uppercase; line-height:.92; margin:0; }
+  h1 { font-size:clamp(2.6rem, 8vw, 5rem); font-weight:900; margin:24px 0 12px; }
+  h2 { font-size:1.6rem; font-weight:800; margin:32px 0 12px; }
+  p { margin:0; max-width:65ch; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:2px solid var(--ink); padding-bottom:12px; }
+  .brand { display:flex; align-items:center; gap:10px; font-family:"JetBrains Mono", monospace; font-size:.85rem; }
+  .brand svg { width:40px; height:40px; }
+  button { font:inherit; font-weight:700; color:var(--ink); background:var(--surface); border:2px solid var(--ink); border-radius:0; padding:10px 14px; cursor:pointer; text-align:left; transition:transform .16s, box-shadow .16s; }
+  button:hover { transform:translate(-2px,-2px); box-shadow:4px 4px 0 var(--shadow); }
+  button[aria-pressed="true"] { background:var(--blue); color:var(--on-blue); box-shadow:4px 4px 0 var(--shadow); }
+  button.bad[aria-pressed="true"] { background:var(--danger); }
+  button:focus-visible, a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  .switch { display:flex; }
+  .switch button { text-align:center; min-width:56px; }
+  .switch button + button { border-left:0; }
+  .switch button:hover { transform:none; box-shadow:none; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; }
+  .verdict { margin-top:32px; border:2px solid var(--ink); background:var(--surface); box-shadow:6px 6px 0 var(--shadow); padding:16px; font-size:1.2rem; font-weight:700; }
+  .verdict.leak { border-color:var(--danger); box-shadow:6px 6px 0 var(--danger); }
+  .flow { display:grid; gap:20px; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); align-items:start; }
+  .doc { border:2px solid var(--ink); background:var(--surface); padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .doc.locked { border:2px dashed var(--hair); background:transparent; color:var(--ink-2); }
+  .doc.found { background:var(--blue); color:var(--on-blue); }
+  .doc.leaked { background:var(--danger); border-color:var(--danger); color:var(--ground); }
+  .tag { font-family:"JetBrains Mono", monospace; font-size:.72rem; font-weight:700; text-transform:uppercase; white-space:nowrap; }
+  .box { border:2px solid var(--ink); background:var(--surface); padding:16px; min-height:150px; }
+  .box.leak { border-color:var(--danger); }
+  .src { font-family:"JetBrains Mono", monospace; font-size:.78rem; color:var(--ink-2); margin-top:12px; }
+  footer { border-top:2px solid var(--ink); margin-top:48px; padding-top:16px; color:var(--ink-2); font-size:.95rem; }
+  a { color:var(--blue); font-weight:700; }
+  @media (prefers-reduced-motion: reduce) { button { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#0A0B10"/><circle cx="60" cy="62" r="44" fill="none" stroke="#3D7BFF" stroke-width="10"/><path d="M38 84V46l22 22 22-22v38" fill="none" stroke="#3D7BFF" stroke-width="12" stroke-linecap="square"/><rect x="52" y="10" width="16" height="16" transform="rotate(45 60 18)" fill="#2EE6FF"/></svg>
+      <span>MIGUEL BONILLA</span>
+    </div>
+    <div class="switch" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" aria-label="Español">ES</button><button type="button" data-lang="en" aria-label="English">EN</button></div>
+  </div>
+
+  <h1 data-t="title"></h1>
+  <p data-t="intro"></p>
+
+  <h2 data-t="step1"></h2>
+  <div class="row" id="roles"></div>
+  <h2 data-t="step2"></h2>
+  <div class="row" id="questions"></div>
+  <h2 data-t="step3"></h2>
+  <div class="row" id="modes"></div>
+
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+
+  <div class="flow">
+    <section><h2 data-t="col1"></h2><div id="docs"></div></section>
+    <section><h2 data-t="col2"></h2><div class="box" id="context"></div></section>
+    <section><h2 data-t="col3"></h2><div class="box" id="answer"></div></section>
+  </div>
+
+  <footer>
+    <p data-t="note"></p>
+    <p><a id="article"></a></p>
+    <p class="row" style="margin-top:12px">
+      <a href="https://mangel14.dev" target="_blank" rel="me noopener">mangel14.dev</a>
+      <a href="https://github.com/MiguelBonilla-sys" target="_blank" rel="me noopener">GitHub</a>
+      <a href="https://dev.to/mangel14" target="_blank" rel="me noopener">dev.to</a>
+    </p>
+  </footer>
+</main>
+<script>
+const T = {
+  es: {
+    title:"¿Qué alcanza a leer la IA?",
+    intro:"Un chatbot que responde con documentos de la empresa debe revisar los permisos antes de que la IA lea nada. Haz tres elecciones y mira qué pasa.",
+    step1:"1. Quién pregunta", step2:"2. Qué pregunta", step3:"3. Cómo se revisan los permisos",
+    col1:"Documentos", col2:"Lo que lee la IA", col3:"Lo que ve la persona",
+    roles:["Empleado","Gerente de ventas","Recursos humanos"],
+    questions:["¿Cómo cobro un gasto?","¿Qué descuento se puede aprobar?","¿Cuánto se gana en ventas?","¿Puedo traer mi perro?"],
+    modes:["Antes de buscar (bien)","Después de responder (mal)"],
+    docs:[["Política de gastos","Presenta el gasto en el portal de finanzas antes de 30 días y adjunta el recibo."],
+          ["Política de vacaciones","Pide las vacaciones con dos semanas de anticipación."],
+          ["Guía de TI","Para cambiar la contraseña, entra a la mesa de ayuda."],
+          ["Manual de ventas","Un gerente de ventas puede aprobar hasta 10 % de descuento."],
+          ["Bandas salariales","En ventas, el nivel 2 gana entre 3.000 y 3.800 al mes (cifra inventada)."]],
+    locked:"Bloqueado", open:"Permitido", found:"Encontrado", leaked:"Filtrado",
+    ok:"Encontró el documento correcto y la persona tiene permiso.",
+    blocked:"Protegido: ese documento está bloqueado para esta persona, así que la IA nunca lo lee.",
+    leak:"Fuga: la respuesta se oculta, pero la IA ya leyó un documento que esta persona no puede ver.",
+    none:"Ningún documento responde eso. Es mejor decirlo que inventar.",
+    nothing:"Nada.", cant:"No puedo confirmarlo con los documentos que puedes leer.", source:"Fuente: ",
+    note:"Ilustración del flujo: documentos inventados y sin modelo de IA conectado. Por Miguel Bonilla, ingeniero de sistemas en Bogotá.",
+    article:"Leer cómo se diseña (en español)", url:"https://mangel14.dev/es/blog/rag-chatbot-for-internal-documents"
+  },
+  en: {
+    title:"What does the AI get to read?",
+    intro:"A chatbot that answers from company documents must check permissions before the AI reads anything. Make three choices and see what happens.",
+    step1:"1. Who is asking", step2:"2. What they ask", step3:"3. When permissions are checked",
+    col1:"Documents", col2:"What the AI reads", col3:"What the person sees",
+    roles:["Employee","Sales manager","Human resources"],
+    questions:["How do I claim an expense?","What discount can be approved?","How much does sales pay?","Can I bring my dog?"],
+    modes:["Before searching (right)","After answering (wrong)"],
+    docs:[["Expense policy","Submit the expense in the finance portal within 30 days and attach the receipt."],
+          ["Leave policy","Request vacation two weeks in advance."],
+          ["IT guide","To change your password, open the help desk."],
+          ["Sales playbook","A sales manager can approve up to a 10% discount."],
+          ["Salary bands","In sales, level 2 earns 3,000 to 3,800 a month (made-up figure)."]],
+    locked:"Locked", open:"Allowed", found:"Found", leaked:"Leaked",
+    ok:"It found the right document and this person may read it.",
+    blocked:"Protected: that document is locked for this person, so the AI never reads it.",
+    leak:"Leak: the answer is hidden, but the AI already read a document this person cannot see.",
+    none:"No document answers that. Saying so is better than making something up.",
+    nothing:"Nothing.", cant:"I can't confirm that from the documents you can read.", source:"Source: ",
+    note:"An illustration of the flow: made-up documents and no AI model connected. By Miguel Bonilla, systems engineer in Bogotá.",
+    article:"Read how it is designed", url:"https://mangel14.dev/en/blog/rag-chatbot-for-internal-documents"
+  }
+};
+// Who can read each document (role indexes), and which document answers each question.
+const ACCESS = [[0,1,2],[0,1,2],[0,1,2],[1],[2]];
+const ANSWERS = [0,3,4,null];
+
+function run(role, question, unsafe) {
+  const doc = ANSWERS[question];
+  const allowed = doc !== null && ACCESS[doc].includes(role);
+  const read = doc !== null && (allowed || unsafe) ? doc : null;
+  const state = doc === null ? "none" : allowed ? "ok" : unsafe ? "leak" : "blocked";
+  return { allowed, read, state };
+}
+
+const wanted = new URLSearchParams(location.search).get("lang");
+let lang = T[wanted] ? wanted : navigator.language.startsWith("en") ? "en" : "es";
+const sel = { role:0, question:2, mode:0 };
+const $ = id => document.getElementById(id);
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  parent.appendChild(el);
+  return el;
+}
+function choices(id, key, labels, badIndex) {
+  const box = $(id);
+  box.replaceChildren();
+  labels.forEach((label, i) => {
+    const b = add(box, "button", label, i === badIndex ? "bad" : "");
+    b.type = "button";
+    b.setAttribute("aria-pressed", sel[key] === i);
+    b.onclick = () => { sel[key] = i; render(); box.children[i].focus(); };
+  });
+}
+function render() {
+  const t = T[lang], r = run(sel.role, sel.question, sel.mode === 1);
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t[el.dataset.t]);
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $("article").textContent = t.article;
+  $("article").href = t.url;
+  choices("roles", "role", t.roles);
+  choices("questions", "question", t.questions);
+  choices("modes", "mode", t.modes, 1);
+
+  $("verdict").textContent = t[r.state];
+  $("verdict").className = r.state === "leak" ? "verdict leak" : "verdict";
+
+  $("docs").replaceChildren();
+  t.docs.forEach(([name], i) => {
+    const can = ACCESS[i].includes(sel.role);
+    const kind = r.read === i ? (can ? "found" : "leaked") : can ? "open" : "locked";
+    const row = add($("docs"), "div", "", "doc " + kind);
+    add(row, "span", name);
+    add(row, "span", t[kind], "tag");
+  });
+
+  $("context").className = r.state === "leak" ? "box leak" : "box";
+  $("context").replaceChildren();
+  if (r.read === null) add($("context"), "p", t.nothing);
+  else {
+    add($("context"), "p", t.docs[r.read][1]);
+    add($("context"), "p", t.docs[r.read][0], "src");
+  }
+
+  $("answer").replaceChildren();
+  if (r.allowed) {
+    add($("answer"), "p", t.docs[r.read][1]);
+    add($("answer"), "p", t.source + t.docs[r.read][0], "src");
+  } else add($("answer"), "p", t.cant);
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { lang = b.dataset.lang; render(); });
+render();
+</script>
+</body>
+</html>
