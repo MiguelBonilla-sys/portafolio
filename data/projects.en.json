@@ -177,8 +177,8 @@
         "`pnpm test:e2e`: Playwright walks the main routes at seven screen widths and checks horizontal overflow, the mobile menu, the language switch and the 404."
       ],
       "limitations": [
-        "The agent's variables are configured in production (the webhook rejects requests without the secret instead of answering “not configured”), but it hasn't published real content yet.",
-        "The first blog post is still a draft.",
+        "The agent's drafting flow is configured in production, but no published post has come out of it yet: every post on this blog so far was prepared outside it.",
+        "The part in regular use is scheduled publishing: on the date I set, it publishes posts that are already in the repository and sends me the links and a guide for the LinkedIn post on Telegram.",
         "LinkedIn publishing is implemented with the Posts API but hasn't been tested against the real account; LinkedIn has no idempotency key, so an attempt cut off midway asks for confirmation before repeating."
       ],
       "role": "Personal project: design, code, content and deployment."
