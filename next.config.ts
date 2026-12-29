@@ -57,6 +57,7 @@ const nextConfig: NextConfig = {
         pathname: "/avatar.png",
         search: "?v=20260315",
       },
+      { pathname: "/videos/**", search: "" },
     ],
   },
 };

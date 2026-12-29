@@ -142,7 +142,9 @@ test("Coordenadas.co se referencia con su sitio y su página de LinkedIn, sin de
 test("the blog post author carries the same profile links as the home Person", () => {
   const jsonld = read("lib/jsonld.ts");
   const post = jsonld.slice(jsonld.indexOf("export function blogPostingSchema"));
-  assert.match(post.slice(0, post.indexOf("citation:")), /sameAs: \[GITHUB_URL, LINKEDIN_URL, X_URL\]/);
+  assert.match(post.slice(0, post.indexOf("citation:")), /sameAs: \[GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL\]/);
+  assert.equal(jsonld.split("sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL]").length - 1, 2);
+  assert.match(read("app/llms.txt/route.ts"), /YouTube: \$\{YOUTUBE_URL\}/);
 });
 
 // The project social cards only exist under the internal /proyectos/ route: /en/projects/<id>/opengraph-image is a 404.

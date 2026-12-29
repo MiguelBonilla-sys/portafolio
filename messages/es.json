@@ -12,6 +12,7 @@
     "stack": "Stack",
     "path": "Trayectoria",
     "projects": "Proyectos",
+    "videos": "Videos",
     "blog": "Blog",
     "contact": "Contacto",
     "menu": "Menú",
@@ -114,6 +115,17 @@
     "repoWithheld": "Repositorio no enlazado temporalmente; el código está disponible a pedido.",
     "seeAll": "Ver todos los proyectos",
     "backHome": "Volver al inicio"
+  },
+  "videos": {
+    "title": "Mis videos",
+    "lede": "Lo que construyo y pruebo con mis agentes de IA, contado en video.",
+    "newTab": "se abre en otra pestaña",
+    "watch": "Ver en YouTube",
+    "details": "Capítulos y transcripción",
+    "channel": "Ver mi canal de YouTube",
+    "back": "Volver a videos",
+    "language": "En español, con subtítulos en inglés",
+    "translated": "La transcripción está traducida del idioma original."
   },
   "blog": {
     "devto": "Leer en dev.to",

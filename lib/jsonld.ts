@@ -1,10 +1,11 @@
 import type { Locale } from "@/i18n/routing";
 import type { Project } from "@/types";
 import type { Post } from "@/lib/blog";
-import { getSkills, skillNames, GITHUB_URL, LINKEDIN_URL, X_URL } from "@/lib/content";
+import { getSkills, skillNames, GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL } from "@/lib/content";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
 import { COORDENADAS } from "@/lib/orgs";
 import { CATEGORY_LABEL } from "@/lib/taxonomy";
+import { chapterClips, isoDuration, playerUrl, watchUrl, type Video } from "@/lib/videos";
 import { PROFILE_UPDATED, toDateTime } from "@/lib/dates";
 
 const PERSON_ID = `${SITE_URL}/#person`;
@@ -33,7 +34,7 @@ export function personSchema(locale: Locale) {
     description: description[locale],
     url: absoluteUrl(locale, "/"),
     image: `${SITE_URL}/avatar.png`,
-    sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL],
+    sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL],
     // Solo una referencia: los datos de la empresa los declara su propio sitio
     worksFor: { "@type": "Organization", name: COORDENADAS.name, url: COORDENADAS.url, sameAs: [COORDENADAS.linkedin] },
     alumniOf: [
@@ -138,11 +139,33 @@ export function blogPostingSchema(locale: Locale, post: Post) {
       "@type": "Person",
       name: "Miguel Ángel Bonilla Torres",
       url: absoluteUrl(locale, "/"),
-      sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL],
+      sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL],
     },
     citation: post.sources.map((s) => s.url),
     // Proyectos del portafolio de los que trata el artículo
     about: post.projects.map((id) => ({ "@type": "CreativeWork", url: absoluteUrl(locale, { pathname: "/proyectos/[id]", params: { id } }) })),
+  };
+}
+
+/** For the watch page only: Google shows a video from the page whose main purpose is that video. */
+export function videoSchema(locale: Locale, video: Video) {
+  const url = absoluteUrl(locale, { pathname: "/videos/[slug]", params: { slug: video.slug } });
+  const { title, description } = video.text[locale];
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: title,
+    description,
+    thumbnailUrl: [`${SITE_URL}${video.thumbnail}`],
+    uploadDate: video.published,
+    duration: isoDuration(video.seconds),
+    embedUrl: playerUrl(video),
+    url,
+    sameAs: watchUrl(video),
+    inLanguage: video.language,
+    author: { "@id": PERSON_ID, "@type": "Person", name: "Miguel Ángel Bonilla Torres", url: absoluteUrl(locale, "/") },
+    // Key moments: ?t= starts the player there (components/video/VideoPlayer.tsx)
+    hasPart: chapterClips(video, locale).map((c) => ({ "@type": "Clip", name: c.title, startOffset: c.start, endOffset: c.end, url: `${url}?t=${c.start}` })),
   };
 }
 

@@ -1,0 +1,338 @@
+[
+  {
+    "slug": "quax-ledger-apex",
+    "youtubeId": "iFdmdgg4hYI",
+    "published": "2026-12-28T21:16:25-05:00",
+    "seconds": 100,
+    "language": "es",
+    "thumbnail": "/videos/quax-ledger-apex.jpg",
+    "chapterStarts": [
+      0,
+      21,
+      32,
+      48,
+      62,
+      77
+    ],
+    "text": {
+      "es": {
+        "title": "Programo con un equipo de agentes de IA: te los presento",
+        "metaTitle": "Programo con un equipo de agentes de IA",
+        "description": "Video de 1:40 en el que presento a Quax, Ledger y Apex, los agentes de IA con los que programo: qué hace cada uno y para qué lo creé.",
+        "summary": "Quax revisa mis errores, Ledger verifica las fuentes y Apex diseña y construye. En este video te presento a los tres y te cuento para qué creé a cada uno.",
+        "thumbnailAlt": "Quax, Ledger y Apex junto al texto «Mi equipo no es humano»",
+        "chapters": [
+          {
+            "title": "Quién soy y qué construyo",
+            "lines": [
+              {
+                "who": "Quax",
+                "text": "¿Ya está grabando?"
+              },
+              {
+                "who": "Ledger",
+                "text": "Desde hace rato."
+              },
+              {
+                "who": "Quax",
+                "text": "¡Miguel! Preséntate tú primero."
+              },
+              {
+                "who": "Miguel",
+                "text": "Hola. Soy Miguel Bonilla, ingeniero de sistemas y desarrollador full stack."
+              },
+              {
+                "who": "Miguel",
+                "text": "Desde Bogotá hago aplicaciones web, integraciones con IA y los servidores donde corren."
+              },
+              {
+                "who": "Miguel",
+                "text": "Y no trabajo solo. Este es mi equipo de agentes de IA."
+              }
+            ]
+          },
+          {
+            "title": "Legend of Alchemist, el mundo de mis agentes",
+            "lines": [
+              {
+                "who": "Apex",
+                "text": "Esto es Legend of Alchemist."
+              },
+              {
+                "who": "Miguel",
+                "text": "Es el mundo donde viven mis agentes: medio medieval y medio futurista."
+              },
+              {
+                "who": "Ledger",
+                "text": "El desorden es de Apex."
+              },
+              {
+                "who": "Apex",
+                "text": "Se llama prototipo."
+              }
+            ]
+          },
+          {
+            "title": "Quax, mi segundo al mando en DevOps",
+            "lines": [
+              {
+                "who": "Quax",
+                "text": "¡Hey! Yo soy Quax."
+              },
+              {
+                "who": "Miguel",
+                "text": "A Quax lo creé para que me ayudara a aprender. Es mi segundo al mando en DevOps."
+              },
+              {
+                "who": "Quax",
+                "text": "Vivo en Orca, GitHub y Telegram. Reviso sus errores y le digo qué mejorar."
+              },
+              {
+                "who": "Ledger",
+                "text": "No te falta trabajo."
+              },
+              {
+                "who": "Miguel",
+                "text": "Te estoy oyendo, Ledger."
+              }
+            ]
+          },
+          {
+            "title": "Ledger, el que investiga y guarda las fuentes",
+            "lines": [
+              {
+                "who": "Ledger",
+                "text": "Soy Ledger. Investigo, verifico y guardo las fuentes."
+              },
+              {
+                "who": "Miguel",
+                "text": "A Ledger lo creé para mantenerme informado y no repetir nada sin verificarlo."
+              },
+              {
+                "who": "Quax",
+                "text": "Le preguntas la hora y te trae tres fuentes."
+              },
+              {
+                "who": "Ledger",
+                "text": "Cuatro."
+              }
+            ]
+          },
+          {
+            "title": "Apex, de una idea grande a un proyecto real",
+            "lines": [
+              {
+                "who": "Apex",
+                "text": "Yo soy Apex. Exploro, diseño y construyo."
+              },
+              {
+                "who": "Miguel",
+                "text": "A Apex lo creé para convertir ideas grandes en proyectos reales."
+              },
+              {
+                "who": "Apex",
+                "text": "Y para decirte cuándo una idea no funciona."
+              },
+              {
+                "who": "Quax",
+                "text": "Es mi mejor amigo. Casi siempre tiene razón."
+              },
+              {
+                "who": "Apex",
+                "text": "Siempre."
+              }
+            ]
+          },
+          {
+            "title": "Qué vas a ver en este canal",
+            "lines": [
+              {
+                "who": "Miguel",
+                "text": "En este canal vamos a construir, probar cosas con IA y contar también lo que salga mal."
+              },
+              {
+                "who": "Ledger",
+                "text": "Con fuentes."
+              },
+              {
+                "who": "Quax",
+                "text": "¡Y con patos!"
+              },
+              {
+                "who": "Apex",
+                "text": "Un pato."
+              },
+              {
+                "who": "Miguel",
+                "text": "En el próximo video escondemos una orden en tres líneas de código, a ver si una IA la encuentra."
+              },
+              {
+                "who": "Miguel",
+                "text": "Soy Miguel. Nos vemos en el taller."
+              }
+            ]
+          }
+        ]
+      },
+      "en": {
+        "title": "I code with a team of AI agents: meet them",
+        "metaTitle": "I code with a team of AI agents",
+        "description": "A 1:40 video introducing Quax, Ledger and Apex, the AI agents I code with: what each one does and why I created it. In Spanish, with English subtitles.",
+        "summary": "Quax reviews my mistakes, Ledger verifies the sources, and Apex designs and builds. In this video I introduce all three and explain why I created each one.",
+        "thumbnailAlt": "Quax, Ledger and Apex next to the Spanish text “Mi equipo no es humano” (my team is not human)",
+        "chapters": [
+          {
+            "title": "Who I am and what I build",
+            "lines": [
+              {
+                "who": "Quax",
+                "text": "Is it recording already?"
+              },
+              {
+                "who": "Ledger",
+                "text": "It has been for a while."
+              },
+              {
+                "who": "Quax",
+                "text": "Miguel! You introduce yourself first."
+              },
+              {
+                "who": "Miguel",
+                "text": "Hi. I'm Miguel Bonilla, a systems engineer and full stack developer."
+              },
+              {
+                "who": "Miguel",
+                "text": "From Bogotá I build web applications, AI integrations and the servers they run on."
+              },
+              {
+                "who": "Miguel",
+                "text": "And I don't work alone. This is my team of AI agents."
+              }
+            ]
+          },
+          {
+            "title": "Legend of Alchemist, the world of my agents",
+            "lines": [
+              {
+                "who": "Apex",
+                "text": "This is Legend of Alchemist."
+              },
+              {
+                "who": "Miguel",
+                "text": "It's the world where my agents live: half medieval and half futuristic."
+              },
+              {
+                "who": "Ledger",
+                "text": "The mess is Apex's."
+              },
+              {
+                "who": "Apex",
+                "text": "It's called a prototype."
+              }
+            ]
+          },
+          {
+            "title": "Quax, my second in command in DevOps",
+            "lines": [
+              {
+                "who": "Quax",
+                "text": "Hey! I'm Quax."
+              },
+              {
+                "who": "Miguel",
+                "text": "I created Quax to help me learn. He's my second in command in DevOps."
+              },
+              {
+                "who": "Quax",
+                "text": "I live in Orca, GitHub and Telegram. I review his mistakes and tell him what to improve."
+              },
+              {
+                "who": "Ledger",
+                "text": "You're never short of work."
+              },
+              {
+                "who": "Miguel",
+                "text": "I can hear you, Ledger."
+              }
+            ]
+          },
+          {
+            "title": "Ledger, who researches and keeps the sources",
+            "lines": [
+              {
+                "who": "Ledger",
+                "text": "I'm Ledger. I research, verify and keep the sources."
+              },
+              {
+                "who": "Miguel",
+                "text": "I created Ledger to keep me informed and to never repeat anything unverified."
+              },
+              {
+                "who": "Quax",
+                "text": "You ask Ledger the time and you get three sources."
+              },
+              {
+                "who": "Ledger",
+                "text": "Four."
+              }
+            ]
+          },
+          {
+            "title": "Apex, from a big idea to a real project",
+            "lines": [
+              {
+                "who": "Apex",
+                "text": "I'm Apex. I explore, design and build."
+              },
+              {
+                "who": "Miguel",
+                "text": "I created Apex to turn big ideas into real projects."
+              },
+              {
+                "who": "Apex",
+                "text": "And to tell you when an idea doesn't work."
+              },
+              {
+                "who": "Quax",
+                "text": "He's my best friend. He's almost always right."
+              },
+              {
+                "who": "Apex",
+                "text": "Always."
+              }
+            ]
+          },
+          {
+            "title": "What this channel is about",
+            "lines": [
+              {
+                "who": "Miguel",
+                "text": "On this channel we're going to build, try things with AI and also share what goes wrong."
+              },
+              {
+                "who": "Ledger",
+                "text": "With sources."
+              },
+              {
+                "who": "Quax",
+                "text": "And with ducks!"
+              },
+              {
+                "who": "Apex",
+                "text": "One duck."
+              },
+              {
+                "who": "Miguel",
+                "text": "In the next video we hide an instruction in three lines of code, to see if an AI finds it."
+              },
+              {
+                "who": "Miguel",
+                "text": "I'm Miguel. See you in the workshop."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+]

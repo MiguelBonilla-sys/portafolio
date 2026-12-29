@@ -32,6 +32,7 @@ export const routing = defineRouting({
       es: "/proyectos/[id]",
       en: "/projects/[id]",
     },
+    "/videos/[slug]": "/videos/[slug]",
   },
 });
 

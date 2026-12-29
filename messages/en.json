@@ -12,6 +12,7 @@
     "stack": "Stack",
     "path": "Experience",
     "projects": "Projects",
+    "videos": "Videos",
     "blog": "Blog",
     "contact": "Contact",
     "menu": "Menu",
@@ -114,6 +115,17 @@
     "repoWithheld": "Repository temporarily unlinked; the code is available on request.",
     "seeAll": "See all projects",
     "backHome": "Back to home"
+  },
+  "videos": {
+    "title": "My videos",
+    "lede": "What I build and try with my AI agents, on video.",
+    "newTab": "opens in a new tab",
+    "watch": "Watch on YouTube",
+    "details": "Chapters and transcript",
+    "channel": "Visit my YouTube channel",
+    "back": "Back to videos",
+    "language": "In Spanish, with English subtitles",
+    "translated": "The transcript is translated from the original Spanish."
   },
   "blog": {
     "devto": "Read on dev.to",

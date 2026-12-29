@@ -15,6 +15,7 @@ const sections = [
   { id: "habilidades", key: "stack" },
   { id: "formacion", key: "path" },
   { id: "proyectos", key: "projects" },
+  { id: "videos", key: "videos" },
 ] as const;
 
 // Los textos llegan del servidor ya resueltos: así el cliente no carga el formateador de next-intl

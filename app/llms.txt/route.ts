@@ -1,7 +1,8 @@
 import { getPosts } from "@/lib/blog";
-import { getExperience, getProjects, getSkills, skillNames, EMAIL, GITHUB_URL, LINKEDIN_URL } from "@/lib/content";
+import { getExperience, getProjects, getSkills, skillNames, EMAIL, GITHUB_URL, LINKEDIN_URL, YOUTUBE_URL } from "@/lib/content";
 import { withOrgUrls } from "@/lib/orgs";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
+import { clock, videos, watchUrl } from "@/lib/videos";
 import type { Project } from "@/types";
 
 export const dynamic = "force-static";
@@ -35,6 +36,7 @@ export function GET() {
     `- Email: ${EMAIL}`,
     `- LinkedIn: ${LINKEDIN_URL}`,
     `- GitHub: ${GITHUB_URL}`,
+    `- YouTube: ${YOUTUBE_URL}`,
     `- Hiring summary (English): ${absoluteUrl("en", "/contratar")} · Spanish: ${absoluteUrl("es", "/contratar")}`,
     `- Resume (English): ${absoluteUrl("en", "/cv")} · PDF: ${SITE_URL}/cv/miguel-bonilla-cv-en.pdf`,
     `- Portfolio (English): ${absoluteUrl("en", "/")}`,
@@ -55,6 +57,15 @@ export function GET() {
     "",
     ...getSkills("en").map((c) => `- ${c.label}: ${skillNames(c).join(", ")}`),
   ];
+
+  lines.push(
+    "",
+    "## Videos",
+    "",
+    ...videos.map(
+      (v) => `- [${v.text.en.title}](${absoluteUrl("en", { pathname: "/videos/[slug]", params: { slug: v.slug } })}) (${clock(v.seconds)}, YouTube: ${watchUrl(v)}): ${v.text.en.description}`
+    )
+  );
 
   if (posts.length > 0) {
     lines.push(

@@ -1,0 +1,103 @@
+.article {
+  padding-top: clamp(2rem, 5vw, 3.5rem);
+  padding-bottom: clamp(5rem, 10vw, 8rem);
+}
+
+.back {
+  display: inline-block;
+  padding: 0.6rem 0;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 0.9375rem;
+}
+
+.back:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+.header {
+  margin: 1rem 0 2rem;
+}
+
+.title {
+  max-width: 24ch;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.meta {
+  margin-top: 1rem;
+  font-family: var(--font-data);
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.lede {
+  margin-top: 2.5rem;
+  max-width: 44rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.transcript {
+  margin-top: clamp(4rem, 8vw, 6rem);
+}
+
+.heading {
+  font-weight: 900;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1;
+}
+
+.chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 44rem);
+  gap: 1rem 3rem;
+  padding: 1.75rem 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.chapterTitle {
+  font-weight: 800;
+  font-size: 1.375rem;
+  line-height: 1.1;
+}
+
+.chapterTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.chapterTitle a:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+.time {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--font-data);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.lines {
+  display: grid;
+  gap: 0.6rem;
+}
+
+@media (max-width: 800px) {
+  .chapter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

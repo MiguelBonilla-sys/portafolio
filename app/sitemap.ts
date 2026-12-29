@@ -4,6 +4,7 @@ import { routing } from "@/i18n/routing";
 import { getPosts } from "@/lib/blog";
 import { getProjects } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
+import { playerUrl, videos } from "@/lib/videos";
 import { articleLanguages, articleSitemapEntries } from "@/lib/article-seo";
 
 type Href = Parameters<typeof getPathname>[0]["href"];
@@ -31,6 +32,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...entries("/proyectos"),
     ...entries("/privacidad"),
     ...projectIds.flatMap((id) => entries({ pathname: "/proyectos/[id]", params: { id } })),
+    // Video sitemap fields, so search engines find the player and the thumbnail of each watch page
+    ...videos.flatMap((video) =>
+      entries({ pathname: "/videos/[slug]", params: { slug: video.slug } }).map((entry, i) => {
+        const { title, description } = video.text[routing.locales[i]];
+        return {
+          ...entry,
+          videos: [
+            {
+              title,
+              description,
+              thumbnail_loc: `${SITE_URL}${video.thumbnail}`,
+              player_loc: playerUrl(video),
+              duration: video.seconds,
+              publication_date: video.published,
+            },
+          ],
+        };
+      })
+    ),
     ...articleSitemapEntries(posts, routing.locales, routing.defaultLocale, (locale, slug) =>
       `${SITE_URL}${getPathname({ locale, href: { pathname: "/blog/[slug]", params: { slug } } })}`),
   ];

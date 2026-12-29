@@ -15,8 +15,9 @@ const DIRECTIVES: Record<string, string> = {
   "font-src": "'self'",
   "connect-src":
     "'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.co https://www.clarity.ms https://*.clarity.ms https://c.bing.com",
-  // The click-to-load LinkedIn video player (components/blog/LinkedInVideo.tsx) is the only frame the site opens.
-  "frame-src": "https://www.linkedin.com",
+  // The only frames the site opens: the click-to-load LinkedIn player (components/blog/LinkedInVideo.tsx)
+  // and the YouTube player of a video page (components/video/VideoPlayer.tsx).
+  "frame-src": "https://www.linkedin.com https://www.youtube-nocookie.com",
   "frame-ancestors": "'self'",
   "base-uri": "'self'",
   "form-action": "'self'",
