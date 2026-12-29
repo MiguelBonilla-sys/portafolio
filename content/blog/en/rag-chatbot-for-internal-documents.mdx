@@ -1,166 +1,136 @@
 ---
 title: "RAG Chatbot for Internal Documents"
-description: "Learn how a RAG chatbot for internal documents retrieves company knowledge, manages access, connects to business systems, and handles its limits."
-summary: "A RAG chatbot for internal documents retrieves approved passages before it answers, cites its sources, and checks each user's permissions before the model sees any text. Set source ownership and update rules before indexing, then test retrieval, permissions, and refusals before launch."
+description: "How a RAG chatbot for internal documents retrieves, ranks and deletes files, with examples, tests and failures from the public code of my thesis."
+summary: "A RAG chatbot for internal documents searches approved files before it answers, and it has to check permissions before the search. The examples come from the public code of my thesis: five collections, a level of trust for each source, and a sync script that could bring deleted documents back."
 date: "2026-12-24"
+updated: "2026-12-29"
 slug: "rag-chatbot-for-internal-documents"
 locale: "en"
 devto: "https://dev.to/mangel14/rag-chatbot-for-internal-documents-6od"
 category: "ai"
 articleType: "architecture"
-projects: ["api-auth-hackaton", "quadship"]
+projects: ["idn-phishing-detector", "api-auth-hackaton"]
 tags: ["RAG", "internal documents", "LLM", "access control"]
+faq:
+  - q: "What is a RAG chatbot for internal documents?"
+    a: "It searches company documents before it answers, sends the passages it found to a language model, and writes a response from them. A well-built one shows its sources and checks that the user may read them."
+  - q: "Does RAG guarantee correct answers?"
+    a: "No. The search can miss the right passage, the source can be out of date, and the model can misread it. A citation lets a person check the answer, but it doesn't prove that the answer is right."
+  - q: "Can a RAG chatbot use CRM data?"
+    a: "Yes, if the application connects to the CRM as a separate step. Documents answer what a contract or a policy says, and the CRM returns the current state of an account. The chatbot should say which of the two supports each statement."
+  - q: "Does self-hosting make internal documents private?"
+    a: "Not by itself. Self-hosting controls where the application runs. A hosted language model, backups, and logs can still take the text outside your server, so review every system that receives it."
+sources:
+  - title: "Lewis et al., 2020: Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+    url: "https://arxiv.org/abs/2005.11401"
+  - title: "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation"
+    url: "https://arxiv.org/abs/2402.07867"
+  - title: "OWASP LLM08:2025, Vector and Embedding Weaknesses"
+    url: "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+  - title: "Cormack et al., 2009: Reciprocal Rank Fusion"
+    url: "https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf"
+  - title: "Chroma documentation: metadata filtering"
+    url: "https://docs.trychroma.com/docs/querying-collections/metadata-filtering"
+  - title: "Ley 1581 de 2012 (Colombia)"
+    url: "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981"
+  - title: "backendTesis: code of the thesis"
+    url: "https://github.com/MiguelBonilla-sys/backendTesis"
 draft: false
 ---
 
-A RAG chatbot for internal documents answers questions from company files, and it only does that well when it finds the right evidence first. I'm Miguel Ángel Bonilla Torres, a systems engineer in Bogotá. When I plan one, I start with the documents and with who may read them, then build retrieval and answers on top of that.
+A RAG chatbot for internal documents searches your files before it answers, then writes the reply from the passages it found. When I plan one, I start with the documents and with who may read them.
+
+I'm Miguel Ángel Bonilla Torres, a systems engineer in Bogotá. The examples here come from [my thesis](https://mangel14.dev/en/projects/idn-phishing-detector), which I built with Juan Sebastián Fandiño Novoa. It is a phishing detector, not a chatbot for staff: before a language model judges an email, the system retrieves similar past cases and public security references. A company assistant has to solve the same retrieval problems, and [our code is public](https://github.com/MiguelBonilla-sys/backendTesis), so you can check each example.
 
 ![Diagram of a RAG chatbot retrieving passages from internal company documents.](/blog/rag-chatbot-for-internal-documents/distribb-feature.webp)
 
 ## What a RAG chatbot does with internal documents
 
-Retrieval-augmented generation (RAG) means the chatbot searches a knowledge source before it answers. The system sends the selected passages to a language model, and the model writes a response from that material. The model doesn't learn your files. The system looks them up when a question arrives, so changing a document changes the next answer without retraining anything.
+Retrieval-augmented generation (RAG) comes from [a 2020 paper](https://arxiv.org/abs/2005.11401) that combined a language model with an external document index. The model doesn't learn your files. The application looks them up when a question arrives, so changing a document changes the next answer without retraining anything.
 
-The approach comes from research that combined a language model with an external document index.
+It pays off when the information is too large to fit in every prompt, changes often, or has mixed access rules. A short, stable handbook probably doesn't need it.
 
-For a company, that index might hold approved policies, product manuals, support notes, or internal technical guides. An employee asks where to submit an expense claim. The chatbot finds the current procedure and answers with a link or citation to the right section.
+## What our system retrieves
 
-That answer depends on work done before generation. The system extracts readable text, splits it into passages, keeps each passage tied to its source, and finds the passages that answer the question. If extraction drops a table's column headings, the model receives numbers with no labels.
+We split the knowledge into five ChromaDB collections: emails already analyzed, lookalike domains, threat campaigns, normal university mail, and public references. Each analysis takes up to three passages from each collection. That is 15 passages at most, inside [a budget of 6,000 characters](https://github.com/MiguelBonilla-sys/backendTesis/blob/ac91a1379abc973f9e260e4eec6db224743056b4/core/config.py#L201).
 
-RAG pays off when the information is too large to fit in every prompt, changes over time, or has mixed access rules. A short, stable handbook probably doesn't need retrieval. A large set of files with different permissions does, because retrieval gives the application a point where it can filter evidence before the model sees it.
+The collections take turns, so a long attack report can't push the examples of normal mail out of the prompt. Each passage carries a label with its origin and, for public references, its URL.
 
-I work with Python, React, Linux, and AI integrations. My stack includes ChromaDB, Redis, LLM integrations, and Fedora Server for self-hosted deployments. Those tools can support a custom system, but the design still depends on the documents and on who can read them.
+In September 2026 we loaded [122 passages from 16 public sources](https://github.com/MiguelBonilla-sys/backendTesis/blob/ac91a1379abc973f9e260e4eec6db224743056b4/docs/rag-knowledge.md), including Unicode, MITRE, CISA, and Microsoft. Every passage has a stable ID made from its URL and its text, so loading the same source twice creates no duplicates.
 
-Self-hosting adds its own work. An app on your server needs a plan for updates, backups, access checks, and someone who maintains it. My [QuadShip project](https://mangel14.dev/en/projects/quadship) is a self-hosted deployment platform, and it is still pre-alpha: no application has run on a real host yet.
+For company files, keep the equivalent fields: document ID, title, section, owner, last update, and who may read it. You need them to cite a source, to replace an old version, and to delete it.
 
-A RAG system answers from the passages it finds, and it can still misread them. It should show where each answer came from, and it should say so when the sources don't support a clear answer.
+## Search by meaning and by exact words
 
-## Ingestion, updates, and connections to business systems
+Vector search finds text with a similar meaning, but it blurs exact strings. In our case those strings decide the result: a fake domain such as `xn--pypal-4ve` has to match exactly. A company has the same need with policy numbers, part codes, and contract IDs.
 
-Ingestion turns company material into searchable records. A connector pulls a file or data record, the application extracts its text, and the indexer stores passages along with their source details. A separate query process uses those passages when someone asks a question.
+So [each query runs twice](https://github.com/MiguelBonilla-sys/backendTesis/blob/ac91a1379abc973f9e260e4eec6db224743056b4/data_pipeline/hybrid_retrieval.py), once by vectors and once by keywords. The system then merges both lists by position, with a method called [Reciprocal Rank Fusion](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf).
 
-Before building connectors, make a source inventory. Record each system, the file types it holds, how often they change, who owns them, and who may read them. This catches a common problem early: the same policy can exist as an approved PDF, an old export, and a draft in a shared folder.
+Did the second search improve the results? Our test can't say. We ran 14 questions with a known source, and the right source appeared in the top three all 14 times, with vectors alone and with both searches. What we did prove is narrower: when the vector search fails, the keyword search still finds the document.
 
-Those copies can disagree. If the index holds all three, the chatbot may quote an outdated rule as if it were current. A content owner has to decide which copy is authoritative. Engineers can build the process, but they shouldn't make that policy call alone.
+If you build a test set, include questions you expect the system to fail. A set that everything passes won't help you choose.
 
-Document format changes what retrieval can find. Text PDFs and scanned PDFs need different handling, and tables must keep their row and column relationships. For complex files, test extraction on a small sample and read the output. A parser can finish without errors and still produce garbled text.
+## Give each source its own level of trust
 
-Each passage should carry enough metadata to trace it back to the original: a stable document ID, title, section path, update time, source system, and access rules. That record also tells you which passages to remove when a document is replaced or deleted.
+An index can also store things that are wrong. Someone uploads a draft, or an attacker plants a text written to be retrieved. In the [PoisonedRAG study](https://arxiv.org/abs/2402.07867), five malicious texts per question reached a 90% attack success rate in a database with millions of texts.
 
-Updates need a defined path. A connector can poll for changes on a schedule, or react to events when the source system sends them. If one paragraph changes, the system can re-index that passage instead of rebuilding everything. A deleted file or a newly restricted one needs the same attention as a new file.
+Our system adds its own analyses to the index, so one bad verdict could support the next one. That is why [each source has a weight](https://github.com/MiguelBonilla-sys/backendTesis/blob/ac91a1379abc973f9e260e4eec6db224743056b4/core/constants.py#L94):
 
-Connecting to business systems is a separate question. Document search can tell you what a policy says. It can't confirm a live customer status unless the application also reads the CRM. And it shouldn't write to a customer record unless that action is built, checked, and approved on purpose.
+- **Confirmed by an administrator:** 1.0
+- **Official reference:** 0.9
+- **Added automatically:** between 0.6 and 0.3, depending on the verdict
+- **In quarantine:** excluded, even when it is the only match
 
-A good first release is narrow: one department, a small set of owned documents, and a few common questions. After the team checks the answers and the permissions, add more sources. That keeps one bad connector or messy archive from affecting every user at once.
+Automatic entries also expire after 30 days and can't fill more than 60% of a collection.
 
-The short version: set source ownership and update rules before you index anything. Current, approved content matters more than a large pile of files.
+The formula has a trap. If you compute similarity as 1 minus distance, a distance above 1 gives a negative number. Multiply it by a lower weight and the less trusted document wins. We keep [a regression test](https://github.com/MiguelBonilla-sys/backendTesis/blob/ac91a1379abc973f9e260e4eec6db224743056b4/tests/unit/test_rag_hardening.py#L37) for that case.
 
-## Retrieval quality, citations, and answers that admit uncertainty
+Retrieved text can carry instructions for the model too. We mark it as untrusted data in the prompt, and [a test](https://github.com/MiguelBonilla-sys/backendTesis/blob/ac91a1379abc973f9e260e4eec6db224743056b4/tests/security/test_llm04_rag_poisoning.py#L69) checks that a planted order stays inside that block. The test doesn't prove that the model ignores the order. Treat retrieved text as something to read, and never let it trigger an action by itself.
 
-Retrieval decides which evidence reaches the model. A question about a specific policy number may need exact keyword matching. A question in everyday language may need semantic search, which matches meaning even when the wording differs.
+## Deleted documents can come back
 
-For mixed content, test both. Hybrid retrieval combines keyword and vector search, and a reranker can reorder the results by how well each passage fits the question. These parts help with exact terms and paraphrases, but each one is another component to tune and maintain.
+When an administrator marks an alert as a false positive, our system deletes its documents from the index. [A full review on September 25, 2026](https://github.com/MiguelBonilla-sys/backendTesis/blob/ac91a1379abc973f9e260e4eec6db224743056b4/docs/revision-integral-2026-09-25.md#L83) found that they could return.
 
-Chunk size matters just as much. A chunk that is too short can say "the limit is 30 days" without saying which limit. A chunk that is too long buries the answer in unrelated text. Splitting along headings and sections is a reasonable starting point. Then test it with the questions your staff actually asks.
+We kept a second copy of the database, and the sync script copied whatever was missing in either direction. It kept no record of deletions. A document deleted in one copy and still present in the other looked like a missing document, so the script restored it.
 
-Keep the source details with every passage. If an answer says a procedure comes from the travel policy, the user should be able to open that document and find the section. A citation helps only when it supports the claim next to it. The model should never invent document names or links.
+The fix was to choose one copy as the authority and make the other mirror it, deletions included. [A test against a real ChromaDB](https://github.com/MiguelBonilla-sys/backendTesis/blob/ac91a1379abc973f9e260e4eec6db224743056b4/tests/integration/test_chroma_replica.py#L131) now deletes a document, syncs, and checks that it is gone from the second copy.
 
-Test retrieval and answer quality as two separate tasks. First check whether the right passages appear in the results. Then check whether each claim in the answer follows from those passages. A fluent answer can still be wrong if the search found a nearby topic instead of the rule that answers the question.
+Caches need the same care. Our keyword index stays in memory for five minutes, so a deletion clears it at once. Before you trust the delete button on company files, list every place that keeps a copy: replicas, caches, logs, and backups.
 
-Build a small set of real questions, and have the department that owns the documents check the answers. Include ordinary questions, vague follow-ups, exact names, and questions the files can't answer. Run the same set after every change to chunking, prompts, embeddings, or models.
+## Check permissions before the search
 
-When the evidence is weak, the bot should say so. A similarity score can drive a fallback rule, but it doesn't measure truth. Set the threshold from your own test set, then review the cases it accepts and the cases it rejects. For an unclear HR question, the bot can point to the policy owner instead of guessing at an entitlement.
+Our thesis doesn't filter passages by user, because every analysis reads the same knowledge. An internal chatbot has to: a manager and an intern can ask the same question and should get different passages.
 
-Follow-up questions need context. "What about contractors?" makes sense after a question about leave, but not on its own. The system can rewrite a follow-up into a standalone search query using recent turns. It should send only the relevant context, not the full chat history by default.
+Apply the permission during the search. If the application retrieves everything and hides passages afterward, restricted text may already be in the model's context. OWASP lists [unauthorized access to embeddings](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/) among the risks of RAG systems. In ChromaDB, you can filter a query by metadata with [the `where` argument](https://docs.trychroma.com/docs/querying-collections/metadata-filtering).
 
-Finally, let users flag answers that missed. Review those cases with the content owner. Sometimes the retrieval settings need work. Sometimes the source is missing, old, or unclear. Those are different problems with different fixes.
-
-## Access control, privacy, and Colombian data protection
-
-Permission checks come before the model sees any document. If the application retrieves everything and removes restricted passages afterward, sensitive text may already be in the model's context. An instruction telling the model to respect access rules doesn't enforce anything.
-
-Each indexed passage keeps a link to its source and the access rules that apply to it. At query time, the application identifies the user and applies those rules during retrieval. A manager who can read a department plan gets the relevant passages. A colleague without access gets nothing from that plan, neither in the answer nor in the citations.
-
-Permissions change. Someone leaves a group, or an owner revokes access. The index needs a way to receive those changes and stop returning material under the old rules. For sensitive content, check access again just before the retrieved text goes to the model.
-
-Test the boundary with accounts that have different access. Put similar information in one document for a restricted group and another for a wider audience. Ask the same question from each account, and inspect the search results and the model context, not only the final reply.
-
-Logs need the same care. A trace can hold the user's question, the retrieved passages, and the generated answer. Limit who can read those traces, set a retention period, and keep only what the team needs to debug problems.
-
-If the system handles personal data in Colombia, include **Ley 1581 de 2012** in the legal and privacy review. Map which personal data enters the index, why the business needs it, who can access it, and how long it stays. The Superintendencia de Industria y Comercio (SIC) is the authority for personal data protection. Have Colombian legal counsel review the roles and obligations for your specific system.
-
-Self-hosting gives you control over where the application runs. It doesn't settle every privacy question. The model may run on someone else's infrastructure, and logs or backups may hold personal data. Map the full path, including the model provider and the people who operate the server.
-
-My [API Auth Gateway project](https://mangel14.dev/en/projects/api-auth-hackaton) shows the same principle. A university's asset inventory API returned the whole inventory to anyone who asked, and it couldn't be modified. The gateway requires sign-in, queries the original API on the user's behalf, and returns only the assets that user owns. It also has a limit: it filters after fetching up to 2,000 assets on each request, so with more data it would have to filter at the source or cache the results.
+My [API Auth Gateway](https://mangel14.dev/en/projects/api-auth-hackaton) applies the same rule to an inventory. A university's asset API returned everything to anyone who asked, and it couldn't be modified. The gateway requires sign-in and returns only the assets that user owns. It has a limit: it filters after fetching up to 2,000 assets on each request, so with more data it would have to filter at the source or cache the results.
 
 ![Permission checks protecting private company documents in a Colombian RAG chatbot.](/blog/rag-chatbot-for-internal-documents/distribb-body-1.webp)
-
-Make this a release test: restricted passages must never reach an unauthorized user's search results or model context. If the test fails, pause the launch.
 
 You can try this yourself: choose who is asking and see what reaches the model when permissions are checked before the search, after the answer, or with a shared cache.
 
 [Try the permission demo](https://claude.ai/artifact/BVSPMCycyPkszUMao7Ky6L)
 
-## When a custom RAG chatbot fits a CRM or n8n workflow
+## Personal data in Colombia
 
-A document chatbot earns its place in a CRM or n8n workflow when staff need answers from files and from business records in the same process. A sales rep may need a contract clause and the current status of an account. The two sources do different jobs. The document states an agreed term. The CRM holds the account record.
+If the documents hold personal data, include [Ley 1581 de 2012](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981) in the legal review. Write down which data enters the index, who can read it, how long it stays, and which companies receive it. The model provider is one of them, even when the rest runs on your own server.
 
-Keep that boundary clear. RAG retrieves the contract passage. A CRM integration fetches the current account field. The chatbot should say which source supports each statement, especially when a document and a live record disagree.
+Our system [masks emails, phone numbers, and ID numbers](https://github.com/MiguelBonilla-sys/backendTesis/blob/ac91a1379abc973f9e260e4eec6db224743056b4/core/redaction.py) before it sends a prompt. It works by pattern, so a person's name goes through. That lowers the exposure and doesn't make the text anonymous. Ask a Colombian lawyer to review your case.
 
-n8n can connect those steps. A workflow might receive a question, request approved evidence, and return the answer to an internal chat. If the same flow changes a CRM record, treat that change as a separate action with its own checks and approval.
+## Decide what happens when the search finds nothing
 
-Start read-only. Let the system find a contract section or summarize an approved support note. Add write actions only after you've defined who can approve them, which data may change, and how to reverse a mistake.
+If ChromaDB fails, our detector continues without context, because the language model is only one of its five signals. A document chatbot has no other signal. It should say that it couldn't check the files and point to the person who owns the answer.
 
-I build full-stack applications and integrations with Python and React, along with APIs, webhooks, and AI features. For a business that already uses a CRM or n8n, the first question is which step needs help: finding information, answering a staff question, or changing a record. The answer determines the permissions and the approval flow.
+Do the same when the passages don't answer the question. A similarity score can drive that rule, but it doesn't measure truth. Set the limit with your own questions, and review what it accepts and what it rejects.
 
-A RAG project also needs a clear owner for ingestion, access checks, evaluation, and deployment after the first version ships. My [systems engineering and full-stack profile](https://mangel14.dev/en/cv) covers Python, React, APIs, Linux, and AI integration.
+## What to check before launch
 
-A custom build makes sense when the workflow needs tailored connectors, access rules, or a deployment that fits existing infrastructure. If the job is only to search one shared handbook, a simpler tool may be enough. Keep the first version on one job the team can measure.
+Ask the team to show that:
 
-## Usable limits, maintenance, and what to validate before launch
+- A user can open the exact passage behind an answer.
+- A user without permission can't retrieve the text or read it in a log.
+- A deleted document is gone from the index, its copies, and its caches.
+- The chatbot declines when the files don't answer the question.
+- The test questions run again after every change to the model, the prompt, or the way documents are split.
 
-RAG can still give a wrong answer. The search may miss the right passage, the source may be stale, or the model may stretch a narrow rule into a broad claim. Citations make review easier. They don't prove the answer is correct, or that the user was allowed to see the source.
-
-Source quality sets a ceiling as well. Poor scans, broken tables, duplicate documents, and missing owners all weaken retrieval. If two company documents conflict, the chatbot can surface the conflict, but it can't decide which policy the company intends to follow.
-
-Some questions aren't document questions. "What is the current status of this order?" needs a live system lookup. "Should we approve this exception?" needs a person. Define which requests the chatbot answers, which need a system connection, and which go to someone.
-
-Maintenance continues after launch. Assign owners for source content and connectors. Track failed updates, stale documents, user feedback, and permission changes. When a file is removed, its passages must leave the search index too.
-
-Model and retrieval changes need tests. A new embedding model may require a rebuilt index, and a prompt change can alter how answers cite evidence. Run the test set before every release, and treat permission checks as a release blocker rather than one score among many.
-
-Self-hosted Linux is one deployment option I work with. It moves responsibility to your team: server updates, backups, monitoring, and recovery each need a named owner. If the model is hosted elsewhere, your data leaves the server, so review that path separately.
-
-Before launch, ask the team to show that:
-
-- A user can trace an answer to the exact source passage.
-- A user without permission cannot retrieve restricted text.
-- A changed or removed document updates the search index.
-- The chatbot declines when approved evidence doesn't answer the question.
-- The team can review failures without exposing sensitive logs to too many people.
-
-These checks won't catch every failure. They make the failure modes visible and give the team a way to respond, which matters more than a demo built on questions the system already handles well.
-
-My default is to keep the chatbot read-only until retrieval, permissions, and source freshness pass tests with real users. Only then decide whether a narrow action belongs in the workflow. For an internal document assistant, "I can't confirm that" is a better answer than a confident one without evidence.
-
-## FAQ
-
-### What is a RAG chatbot for internal documents?
-
-It searches company documents before it answers, sends the selected passages to a language model, and writes a response from them. A well-built system shows its sources and checks that the user may read them. RAG doesn't guarantee accuracy, so the team needs tests for both retrieval and answers.
-
-### Can a RAG chatbot use CRM data?
-
-Yes, if the application connects to the CRM on purpose. The document index answers from contracts and policies, and the CRM connection returns current account fields. Keep the two sources separate so users can tell which record supports an answer. Any action that edits the CRM needs its own permission and approval.
-
-### Does self-hosting make internal documents private?
-
-No. Self-hosting controls where the application runs, not every path the data takes. A hosted language model, backups, logs, or vendor support access can still expose information outside your server. Map every system that receives data, then set access and retention rules for the whole flow.
-
-### How does a RAG chatbot know when to say it doesn't know?
-
-The application checks whether the retrieved passages meet rules you tested against your own questions. If the evidence is weak, missing, or in conflict, it returns a fallback instead of asking the model to guess. Similarity scores help, but they aren't a universal confidence measure. Review accepted and rejected answers with the people who own the documents.
-
-## Conclusion
-
-Build the smallest version that can prove its sources, its permissions, and its update path. Start with one document set and a read-only workflow, then test it with the people who own those files. If you're planning a custom build or evaluating a remote full-stack and AI engineer, define that first use case before you choose the architecture. You can send a short description of your case through the [contact section on mangel14.dev](https://mangel14.dev/en#contacto).
+Start with one department, a small set of documents with a known owner, and read-only access. If you're planning one, send me a short description of your case through the [contact section on mangel14.dev](https://mangel14.dev/en#contacto).
