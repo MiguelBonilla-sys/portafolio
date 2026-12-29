@@ -42,6 +42,14 @@ test("the watch page serves the player and the transcript in its HTML", async ()
   assert.equal((await get("/es/videos/does-not-exist")).res.status, 404);
 });
 
+test("the watch page and the article about Apex link to each other", async () => {
+  const article = "como-funciona-apex-hermes-fleet";
+  for (const locale of ["es", "en"]) {
+    assert.match((await get(`/${locale}/videos/${SLUG}`)).html, new RegExp(`href="/${locale}/blog/${article}"`));
+    assert.match((await get(`/${locale}/blog/${article}`)).html, new RegExp(`href="/${locale}/videos/${SLUG}"`));
+  }
+});
+
 test("the watch page declares a VideoObject with its key moments", async () => {
   for (const locale of ["es", "en"]) {
     const { html } = await get(`/${locale}/videos/${SLUG}`);

@@ -142,12 +142,26 @@ test("Coordenadas.co se referencia con su sitio y su página de LinkedIn, sin de
 test("the blog post author carries the same profile links as the home Person", () => {
   const jsonld = read("lib/jsonld.ts");
   const post = jsonld.slice(jsonld.indexOf("export function blogPostingSchema"));
-  assert.match(post.slice(0, post.indexOf("citation:")), /sameAs: \[GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL\]/);
-  assert.equal(jsonld.split("sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL]").length - 1, 2);
+  assert.match(post.slice(0, post.indexOf("citation:")), /sameAs: \[GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL, DEVTO_URL\]/);
+  assert.equal(jsonld.split("sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL, DEVTO_URL]").length - 1, 2);
   assert.match(read("app/llms.txt/route.ts"), /YouTube: \$\{YOUTUBE_URL\}/);
+  assert.match(read("app/llms.txt/route.ts"), /dev\.to: \$\{DEVTO_URL\}/);
 });
 
 // The project social cards only exist under the internal /proyectos/ route: /en/projects/<id>/opengraph-image is a 404.
 test("hire page loads project images from the internal route", () => {
   assert.match(read("app/[locale]/contratar/page.tsx"), /src=\{`\/\$\{locale\}\/proyectos\/\$\{p\.id\}\/opengraph-image`\}/);
+});
+
+test("links between pages of the site go straight to the page in the article's language", () => {
+  for (const locale of ["es", "en"]) {
+    const dir = new URL(`../content/blog/${locale}/`, import.meta.url);
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".mdx"))) {
+      const links = [...readFileSync(new URL(file, dir), "utf8").matchAll(/(?<!!)\[[^\]]*\]\((?:https:\/\/mangel14\.dev)?(\/[^)\s]*|(?<=dev))\)/g)].map((m) => m[1]);
+      for (const link of links) {
+        assert.match(link, new RegExp(`^/${locale}(?:[/#]|$)`), `${locale}/${file}: "${link}"`);
+        assert.doesNotMatch(link, locale === "es" ? /^\/es\/(projects|hire|privacy)/ : /^\/en\/(proyectos|contratar|privacidad)/, `${locale}/${file}: "${link}"`);
+      }
+    }
+  }
 });

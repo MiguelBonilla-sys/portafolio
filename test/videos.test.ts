@@ -49,6 +49,13 @@ test("titles and descriptions fit search results and are safe for the sitemap, w
   }
 });
 
+test("every related article exists in both languages", () => {
+  for (const v of videos) {
+    assert.ok(v.related.length > 0, `${v.slug}: a watch page without articles is a dead end`);
+    for (const slug of v.related) for (const locale of LOCALES) assert.ok(existsSync(new URL(`../content/blog/${locale}/${slug}.mdx`, import.meta.url)), `${locale}/${slug}`);
+  }
+});
+
 test("durations and links are written the way YouTube and schema.org expect", () => {
   assert.equal(isoDuration(100), "PT1M40S");
   assert.equal(isoDuration(3725), "PT1H2M5S");

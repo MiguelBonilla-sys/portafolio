@@ -1,5 +1,5 @@
 import { getPosts } from "@/lib/blog";
-import { getExperience, getProjects, getSkills, skillNames, EMAIL, GITHUB_URL, LINKEDIN_URL, YOUTUBE_URL } from "@/lib/content";
+import { getExperience, getProjects, getSkills, skillNames, EMAIL, GITHUB_URL, LINKEDIN_URL, YOUTUBE_URL, DEVTO_URL } from "@/lib/content";
 import { withOrgUrls } from "@/lib/orgs";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
 import { clock, videos, watchUrl } from "@/lib/videos";
@@ -37,6 +37,7 @@ export function GET() {
     `- LinkedIn: ${LINKEDIN_URL}`,
     `- GitHub: ${GITHUB_URL}`,
     `- YouTube: ${YOUTUBE_URL}`,
+    `- dev.to: ${DEVTO_URL}`,
     `- Hiring summary (English): ${absoluteUrl("en", "/contratar")} · Spanish: ${absoluteUrl("es", "/contratar")}`,
     `- Resume (English): ${absoluteUrl("en", "/cv")} · PDF: ${SITE_URL}/cv/miguel-bonilla-cv-en.pdf`,
     `- Portfolio (English): ${absoluteUrl("en", "/")}`,

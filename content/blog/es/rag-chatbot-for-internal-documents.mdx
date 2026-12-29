@@ -30,7 +30,7 @@ RAG compensa cuando la información es demasiado grande para caber en cada promp
 
 Trabajo con Python, React, Linux e integraciones de IA. Mi stack incluye ChromaDB, Redis, integraciones con LLM y Fedora Server para despliegues propios. Esas herramientas sirven para un sistema a medida, pero el diseño sigue dependiendo de los documentos y de quién puede leerlos.
 
-Alojarlo tú trae trabajo adicional. Una aplicación en tu servidor necesita un plan de actualizaciones, copias de seguridad, control de acceso y alguien que la mantenga. Mi [proyecto QuadShip](https://mangel14.dev/es/projects/quadship) es una plataforma de despliegue self-hosted y todavía está en pre-alfa: ninguna aplicación ha corrido en un host real.
+Alojarlo tú trae trabajo adicional. Una aplicación en tu servidor necesita un plan de actualizaciones, copias de seguridad, control de acceso y alguien que la mantenga. Mi [proyecto QuadShip](https://mangel14.dev/es/proyectos/quadship) es una plataforma de despliegue self-hosted y todavía está en pre-alfa: ninguna aplicación ha corrido en un host real.
 
 Un sistema RAG responde con los pasajes que encuentra, y aun así puede leerlos mal. Debe mostrar de dónde salió cada respuesta y decirlo cuando las fuentes no permiten contestar con claridad.
 
@@ -90,7 +90,7 @@ Si el sistema trata datos personales en Colombia, incluye la **Ley 1581 de 2012*
 
 Alojarlo tú te da control sobre dónde corre la aplicación. No resuelve todas las preguntas de privacidad. El modelo puede correr en la infraestructura de otro, y los registros o las copias de seguridad pueden tener datos personales. Traza el recorrido completo, incluidos el proveedor del modelo y las personas que operan el servidor.
 
-Mi [proyecto API Auth Gateway](https://mangel14.dev/es/projects/api-auth-hackaton) muestra el mismo principio. La API de inventario de activos de una universidad devolvía el inventario completo a cualquiera que lo pidiera, y no se podía modificar. El gateway exige iniciar sesión, consulta la API original en nombre del usuario y devuelve solo los activos que le pertenecen. También tiene un límite: filtra después de traer hasta 2.000 activos en cada petición, así que con más datos tendría que filtrar en el origen o guardar los resultados en caché.
+Mi [proyecto API Auth Gateway](https://mangel14.dev/es/proyectos/api-auth-hackaton) muestra el mismo principio. La API de inventario de activos de una universidad devolvía el inventario completo a cualquiera que lo pidiera, y no se podía modificar. El gateway exige iniciar sesión, consulta la API original en nombre del usuario y devuelve solo los activos que le pertenecen. También tiene un límite: filtra después de traer hasta 2.000 activos en cada petición, así que con más datos tendría que filtrar en el origen o guardar los resultados en caché.
 
 ![Control de permisos que protege documentos privados de una empresa en un chatbot RAG en Colombia.](/blog/rag-chatbot-for-internal-documents/distribb-body-1.webp)
 

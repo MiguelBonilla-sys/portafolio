@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/routing";
 import type { Project } from "@/types";
 import type { Post } from "@/lib/blog";
-import { getSkills, skillNames, GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL } from "@/lib/content";
+import { getSkills, skillNames, GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL, DEVTO_URL } from "@/lib/content";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
 import { COORDENADAS } from "@/lib/orgs";
 import { CATEGORY_LABEL } from "@/lib/taxonomy";
@@ -34,7 +34,7 @@ export function personSchema(locale: Locale) {
     description: description[locale],
     url: absoluteUrl(locale, "/"),
     image: `${SITE_URL}/avatar.png`,
-    sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL],
+    sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL, DEVTO_URL],
     // Solo una referencia: los datos de la empresa los declara su propio sitio
     worksFor: { "@type": "Organization", name: COORDENADAS.name, url: COORDENADAS.url, sameAs: [COORDENADAS.linkedin] },
     alumniOf: [
@@ -139,7 +139,7 @@ export function blogPostingSchema(locale: Locale, post: Post) {
       "@type": "Person",
       name: "Miguel Ángel Bonilla Torres",
       url: absoluteUrl(locale, "/"),
-      sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL],
+      sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL, YOUTUBE_URL, DEVTO_URL],
     },
     citation: post.sources.map((s) => s.url),
     // Proyectos del portafolio de los que trata el artículo

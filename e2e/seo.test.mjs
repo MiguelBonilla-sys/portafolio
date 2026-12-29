@@ -184,3 +184,20 @@ test("the home Person names the full name visibly and lists the unaccented spell
     assert.ok(html.includes(">Miguel Ángel Bonilla Torres<"), `${path}: full name visible`);
   }
 });
+
+test("every project is reachable from other projects, and the CV leads to the hiring page", async () => {
+  const main = async (path) => {
+    const html = await (await fetch(BASE + path)).text();
+    return html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  };
+  for (const [locale, projects, hire] of [["es", "/es/proyectos/", "/es/contratar"], ["en", "/en/projects/", "/en/hire"]]) {
+    const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
+    const paths = [...new Set([...sitemap.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]).filter((p) => p.startsWith(projects)))];
+    const pages = await Promise.all(paths.map(main));
+    for (const path of paths) {
+      const from = pages.filter((html, i) => paths[i] !== path && html.includes(`href="${path}"`)).length;
+      assert.ok(from >= 2, `${path}: linked from ${from} other projects`);
+    }
+    assert.ok((await main(`/${locale}/cv`)).includes(`href="${hire}"`), `${locale}: CV → ${hire}`);
+  }
+});

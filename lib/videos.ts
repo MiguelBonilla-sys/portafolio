@@ -22,6 +22,8 @@ export interface Video {
   thumbnail: string;
   /** Second each chapter starts at; the same in every language */
   chapterStarts: number[];
+  /** Slugs of the articles that go deeper; the ones still in draft are not shown */
+  related: string[];
   text: Record<Locale, VideoText>;
 }
 

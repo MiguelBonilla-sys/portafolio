@@ -38,6 +38,7 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
   const { locale } = (await params) as { locale: Locale };
   setRequestLocale(locale);
   const t = await getTranslations("cv");
+  const tFooter = await getTranslations("footer");
   const otherLocale = routing.locales.find((l) => l !== locale) ?? routing.defaultLocale;
 
   const experience = getExperience(locale);
@@ -67,6 +68,9 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
         </a>
         <Link href="/cv" locale={otherLocale} hrefLang={otherLocale} className="btn btn-ghost">
           {t("otherLang")}
+        </Link>
+        <Link href="/contratar" className="btn btn-ghost">
+          {tFooter("hire")}
         </Link>
       </div>
 

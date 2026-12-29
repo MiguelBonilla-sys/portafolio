@@ -7,7 +7,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { ArrowIcon, ExternalIcon, GithubIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
-import { getFeaturedProjects, getProject, getProjects } from "@/lib/content";
+import { getProject, getProjects } from "@/lib/content";
 import { breadcrumbSchema, projectSchema } from "@/lib/jsonld";
 import { metaDescription } from "@/lib/meta-description";
 import OrgText from "@/components/ui/OrgText";
@@ -56,8 +56,10 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proye
 
   const t = await getTranslations("projects");
   const href = { pathname: "/proyectos/[id]" as const, params: { id } };
-  // Al final se sugieren los destacados; desde uno de ellos, los otros tres
-  const others = getFeaturedProjects(locale).filter((p) => p.id !== id).slice(0, 3);
+  // The next three in the list, starting over at the end, so every project gets linked from others
+  const all = getProjects(locale);
+  const position = all.findIndex((p) => p.id === id);
+  const others = [...all.slice(position + 1), ...all.slice(0, position)].slice(0, 3);
 
   return (
     <article className={`shell ${styles.article}`}>

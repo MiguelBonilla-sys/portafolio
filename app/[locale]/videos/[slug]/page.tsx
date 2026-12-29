@@ -6,6 +6,7 @@ import { ExternalIcon } from "@/components/ui/icons";
 import VideoPlayer from "@/components/video/VideoPlayer";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { getPost } from "@/lib/blog";
 import { YOUTUBE_URL } from "@/lib/content";
 import { breadcrumbSchema, videoSchema } from "@/lib/jsonld";
 import { SITE_URL, absoluteUrl, alternatesFor, socialFor } from "@/lib/site";
@@ -44,6 +45,7 @@ export default async function VideoPage({ params }: PageProps<"/[locale]/videos/
 
   const t = await getTranslations("videos");
   const text = video.text[locale];
+  const related = video.related.flatMap((s) => getPost(locale, s) ?? []);
   const dateFmt = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "America/Bogota" });
 
   return (
@@ -108,6 +110,22 @@ export default async function VideoPage({ params }: PageProps<"/[locale]/videos/
           </section>
         ))}
       </section>
+
+      {related.length > 0 && (
+        <section className={styles.transcript} aria-labelledby="para-leer">
+          <h2 id="para-leer" className={styles.heading}>
+            {t("related")}
+          </h2>
+          {related.map((post) => (
+            <div key={post.slug} className={styles.chapter}>
+              <h3 className={styles.chapterTitle}>
+                <Link href={{ pathname: "/blog/[slug]", params: { slug: post.slug } }}>{post.title}</Link>
+              </h3>
+              <p>{post.description}</p>
+            </div>
+          ))}
+        </section>
+      )}
     </article>
   );
 }

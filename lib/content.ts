@@ -18,6 +18,7 @@ export const GITHUB_URL = "https://github.com/MiguelBonilla-sys";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/miguel-bonilla-sys";
 export const X_URL = "https://x.com/_mangel14_";
 export const YOUTUBE_URL = "https://www.youtube.com/@mangel14";
+export const DEVTO_URL = "https://dev.to/mangel14";
 export const UPWORK_URL = "https://www.upwork.com/freelancers/~017e4436a4d034717b";
 export const EMAIL = "miguelangelboto09@gmail.com";
 
@@ -31,10 +32,6 @@ export function getProject(locale: Locale, id: string): Project | undefined {
 
 export function getExperience(locale: Locale): ExperienceItem[] {
   return experience[locale];
-}
-
-export function getFeaturedProjects(locale: Locale): Project[] {
-  return projects[locale].filter((p) => p.featured);
 }
 
 export interface LocalizedSkillCategory {
